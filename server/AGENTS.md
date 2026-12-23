@@ -25,6 +25,7 @@ This file applies to the `server` package.
 
 - Follow `analysis_options.yaml`.
 - Prefer primary constructors and declaring parameters.
+- Use `snake_case` for JSON:API resource attributes and `lowerCamelCase` for the corresponding Dart properties. For example, map `interval_distance` to `intervalDistance`.
 - Use ALL_CAPS for SQL keywords.
 - Always write SQL as multiline text blocks.
 - Split SQL across lines by clause: verb, tables, `WHERE`, and `RETURNING`.

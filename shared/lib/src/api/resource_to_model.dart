@@ -21,8 +21,12 @@ extension ModelResource on Resource {
     },
   );
 
-  User toUser() =>
-      User(id, name: attributes['name'] as String, email: attributes['email'] as String);
+  User toUser() => User(
+    id,
+    name: attributes['name'] as String,
+    email: attributes['email'] as String,
+    sampleGaragePromptDisabled: attributes['sample_garage_prompt_disabled'] as bool? ?? false,
+  );
 
   Session toSession() {
     final redirect = attributes['redirect'];
