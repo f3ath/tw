@@ -19,6 +19,9 @@ class const GarageScreen({
   super.key,
   required final Future<void> Function() onLogout,
   required final String userName,
+
+  /// Called once if the first successful load is empty. Return true to reload.
+  final Future<bool> Function(BuildContext)? onEmptyGarage,
   final Now now = DateTime.now,
 }) extends StatefulWidget {
   static ValueKey<String> vehicleCardKey(String vehicleId) => ValueKey('vehicle-$vehicleId');
@@ -45,7 +48,18 @@ class _GarageScreenState extends State<GarageScreen> {
     super.initState();
     _repo = AppDependencies.read(context).vehicleRepo;
     _model = ListViewModel<Vehicle>(fetch: _repo.list);
+    if (widget.onEmptyGarage != null) _model.addListener(_onFirstLoad);
     _model.load();
+  }
+
+  Future<void> _onFirstLoad() async {
+    if (_model.isLoading || _model.hasError) return;
+    _model.removeListener(_onFirstLoad);
+    final onEmptyGarage = widget.onEmptyGarage;
+    if (onEmptyGarage == null || _model.items.isNotEmpty) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    final refresh = await onEmptyGarage(context);
+    if (mounted && refresh) await _model.load();
   }
 
   @override

@@ -8,9 +8,12 @@ import 'package:app/app/app.dart';
 import 'package:app/app/app_dependencies.dart';
 import 'package:app/testing/in_memory_user_repo.dart';
 import 'package:app/testing/stub.dart';
+import 'package:app/ui/garage/sample_garage_dialog.dart';
 import 'package:app/testing/samples.dart' as samples;
 
 import '../robots.dart';
+
+final _samplePrompt = find.byType(SampleGarageDialog);
 
 void main() {
   group('TwApp', () {
@@ -29,6 +32,8 @@ void main() {
     });
 
     _testSessionFlows();
+    _testSampleGaragePrompt();
+    _testSampleGarageErrors();
     _testOperationRepository();
 
     testWidgets('the garage shares user preferences and sample data with the app', (tester) async {
@@ -80,6 +85,7 @@ void _testSessionFlows() {
     await tester.pumpAndSettle();
 
     expect(GarageRobot(tester).userNameText.data, samples.sampleUser.name);
+    expect(_samplePrompt, findsNothing);
   });
 
   testWidgets('Login opens Garage, Logout returns to Welcome', (WidgetTester tester) async {
@@ -111,10 +117,126 @@ void _testSessionFlows() {
     expect(findGarageScreen, findsOneWidget);
     expect(garage.userNameText.data, equals('User Name'));
 
+    await _choose(tester, 'Not now');
     await garage.tapLogoutButton(pump: .settle);
 
     expect(findWelcomeScreen, findsOneWidget);
     expect(findGarageScreen, findsNothing);
+  });
+}
+
+Future<TwApp> _loginToEmptyGarage(WidgetTester tester) async {
+  final app = _emptyApp();
+  await tester.pumpWidget(app);
+  await tester.pumpAndSettle();
+  await WelcomeRobot(tester).tapLoginButton(pump: .settle);
+  return app;
+}
+
+Future<void> _choose(WidgetTester tester, String action, {PumpMode pump = .settle}) async {
+  final garage = GarageRobot(tester);
+  await garage.tapAlertDialogButton(action);
+  await garage.pumpAfterAction(pump);
+}
+
+void _testSampleGaragePrompt() {
+  testWidgets('declining leaves the garage empty and offers the sample on the next login', (
+    tester,
+  ) async {
+    final app = await _loginToEmptyGarage(tester);
+    expect(_samplePrompt, findsOneWidget);
+    expect(await app.vehicleRepo.list(), isEmpty);
+
+    final garage = GarageRobot(tester);
+    await _choose(tester, 'Not now');
+    expect(_samplePrompt, findsNothing);
+    expect(await app.vehicleRepo.list(), isEmpty);
+
+    await garage.tapLogoutButton(pump: .settle);
+    await WelcomeRobot(tester).tapLoginButton(pump: .settle);
+    expect(_samplePrompt, findsOneWidget);
+  });
+
+  for (final action in ['Not now', 'Add sample vehicle']) {
+    testWidgets('saves the opt-out with "$action" and only creates on approval', (tester) async {
+      final app = await _loginToEmptyGarage(tester);
+      final garage = GarageRobot(tester);
+      await tester.tap(find.text("Don't show again"));
+      await tester.pump();
+      await _choose(tester, action);
+
+      if (action == 'Add sample vehicle') {
+        final vehicle = (await app.vehicleRepo.list()).single;
+        expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
+        await garage.tapVehicleMenuDelete(vehicle.id);
+        await _choose(tester, 'Delete');
+      }
+      expect(await app.vehicleRepo.list(), isEmpty);
+      expect(_samplePrompt, findsNothing);
+      await garage.tapLogoutButton(pump: .settle);
+      await WelcomeRobot(tester).tapLoginButton(pump: .settle);
+      expect(findGarageScreen, findsOneWidget);
+      expect(_samplePrompt, findsNothing);
+    });
+  }
+}
+
+void _testSampleGarageErrors() {
+  testWidgets('only offers a sample after the first successful empty load', (tester) async {
+    final app = _emptyApp();
+    final pending = (app.vehicleRepo as InMemoryVehicleRepo).pauseNextList();
+    await tester.pumpWidget(app);
+    await tester.pumpAndSettle();
+    await WelcomeRobot(tester).tapLoginButton();
+    await tester.pump();
+    expect(_samplePrompt, findsNothing);
+    pending.completeError(Exception('Offline'));
+    await tester.pumpAndSettle();
+    expect(_samplePrompt, findsNothing);
+    await GarageRobot(tester).tapRetry(pump: .settle);
+    expect(_samplePrompt, findsOneWidget);
+  });
+
+  testWidgets('a failed sample creation can be retried', (tester) async {
+    final app = await _loginToEmptyGarage(tester);
+    final pending = (app.vehicleRepo as InMemoryVehicleRepo).pauseNextCreate();
+    final garage = GarageRobot(tester);
+    await _choose(tester, 'Add sample vehicle', pump: .frame);
+    pending.completeError(Exception('Offline'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Could not add'), findsOneWidget);
+    await _choose(tester, 'Add sample vehicle');
+    final vehicle = (await app.vehicleRepo.list()).single;
+    expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
+  });
+
+  testWidgets('closing after a partial failure shows the saved vehicle', (tester) async {
+    final app = await _loginToEmptyGarage(tester);
+    final pending = (app.scheduleRepo as InMemoryScheduleRepo).pauseNextCreate();
+    final garage = GarageRobot(tester);
+    await _choose(tester, 'Add sample vehicle', pump: .frame);
+    pending.completeError(Exception('Offline'));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    final vehicle = (await app.vehicleRepo.list()).single;
+    expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
+  });
+
+  testWidgets('refreshes the garage if another vehicle appeared before approval', (tester) async {
+    final app = await _loginToEmptyGarage(tester);
+    final vehicle = samples.santaFe;
+    await app.vehicleRepo.create(
+      id: vehicle.id,
+      name: vehicle.name,
+      mileageUnit: vehicle.mileageUnit,
+      manufactureDate: vehicle.manufactureDate,
+    );
+    final garage = GarageRobot(tester);
+    await _choose(tester, 'Add sample vehicle');
+    expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
+    expect(_samplePrompt, findsNothing);
   });
 }
 
@@ -142,6 +264,7 @@ void _testOperationRepository() {
     );
     await tester.pumpAndSettle();
     await welcome.tapLoginButton(pump: .settle);
+    expect(_samplePrompt, findsNothing);
     await garage.tapVehicleMenuServices(samples.fourRunner.id);
 
     await services.tapServiceCard(samples.fourRunnerTireService.id);

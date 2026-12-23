@@ -9,6 +9,7 @@ import 'package:app/app/operation_repo.dart';
 import 'package:shared/model.dart';
 import 'package:app/ui/error_retry_view.dart';
 import 'package:app/ui/garage/garage_screen.dart';
+import 'package:app/ui/garage/sample_garage_dialog.dart';
 import 'package:app/ui/loading_view.dart';
 import 'package:app/ui/theme/app_theme.dart';
 import 'package:app/ui/welcome/welcome_screen.dart';
@@ -66,10 +67,16 @@ class _TwAppState() extends State<TwApp> {
         ),
       );
     }
-    final user = _restoration == null ? _user : snapshot.data;
-    return user != null
-        ? GarageScreen(onLogout: logout, userName: user.name)
-        : WelcomeScreen(onLogin: login);
+    final fromLogin = _restoration == null;
+    final user = fromLogin ? _user : snapshot.data;
+    if (user == null) return WelcomeScreen(onLogin: login);
+    return GarageScreen(
+      onLogout: logout,
+      userName: user.name,
+      onEmptyGarage: fromLogin && !user.sampleGaragePromptDisabled
+          ? (context) => SampleGarageDialog.show(context, user.id)
+          : null,
+    );
   }
 
   Future<void> login() async {
