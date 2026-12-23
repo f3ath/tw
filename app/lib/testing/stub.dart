@@ -8,9 +8,10 @@ import 'package:app/app/vehicle_repo.dart';
 import 'package:app/app/schedule_repo.dart';
 import 'package:app/app/service_repo.dart';
 import 'package:app/app/operation_repo.dart';
+import 'package:app/testing/in_memory_user_repo.dart';
 import 'package:app/testing/request_gate.dart';
 
-class InMemoryAuthService({required final User _user}) implements AuthService {
+class InMemoryAuthService({required final InMemoryUserRepo _userRepo}) implements AuthService {
   @override
   Future<User?> restoreSession() async => null;
 
@@ -18,7 +19,7 @@ class InMemoryAuthService({required final User _user}) implements AuthService {
   Future<User> login({
     Duration pollInterval = const Duration(seconds: 1),
     Duration pollTimeout = const Duration(seconds: 10),
-  }) async => _user;
+  }) async => _userRepo.user;
 
   @override
   Future<void> logout() async {}

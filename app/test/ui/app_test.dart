@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 import 'package:app/app/auth_service.dart';
 import 'package:app/app/app.dart';
+import 'package:app/testing/in_memory_user_repo.dart';
 import 'package:app/testing/stub.dart';
 import 'package:app/testing/samples.dart' as samples;
 
@@ -19,7 +20,7 @@ void main() {
 
       await tester.pumpWidget(
         TwApp(
-          authService: InMemoryAuthService(user: samples.sampleUser),
+          authService: InMemoryAuthService(userRepo: InMemoryUserRepo(samples.sampleUser)),
           vehicleRepo: InMemoryVehicleRepo(),
           scheduleRepo: InMemoryScheduleRepo(),
           serviceRepo: InMemoryServiceRepo(),
@@ -117,7 +118,7 @@ void _testOperationRepository() {
     final operations = OperationRobot(tester);
     await tester.pumpWidget(
       TwApp(
-        authService: InMemoryAuthService(user: samples.sampleUser),
+        authService: InMemoryAuthService(userRepo: InMemoryUserRepo(samples.sampleUser)),
         vehicleRepo: vehicleRepo,
         scheduleRepo: InMemoryScheduleRepo(),
         serviceRepo: serviceRepo,
