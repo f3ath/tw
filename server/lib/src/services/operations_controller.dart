@@ -7,6 +7,7 @@ import 'package:server/src/db/duplicate_id.dart';
 import 'package:server/src/db/invalid_record.dart';
 import 'package:server/src/json_api/base_controller.dart';
 import 'package:server/src/services/operation_resource.dart';
+import 'package:server/src/services/operation_record.dart';
 import 'package:server/src/services/operations_dao.dart';
 import 'package:shared/api.dart';
 import 'package:shared/resource_id.dart';

@@ -1,5 +1,5 @@
 import 'package:json_api/document.dart';
-import 'package:server/src/services/operations_dao.dart';
+import 'package:server/src/services/operation_record.dart';
 import 'package:shared/api.dart';
 
 class OperationResource(OperationRecord record) extends Resource {

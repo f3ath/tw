@@ -1,7 +1,7 @@
 import 'package:postgres/postgres.dart';
 import 'package:server/src/db/database.dart';
 import 'package:server/src/db/duplicate_id.dart';
-import 'package:server/src/services/services_dao.dart';
+import 'package:server/src/schedules/schedule_record.dart';
 import 'package:shared/time.dart';
 
 class SchedulesDAO(final Database _database, {final Now _now = DateTime.now}) {
@@ -22,7 +22,7 @@ INSERT INTO schedules (id, vehicle_id, name, interval_distance, interval_months,
 SELECT @id:uuid, id, @name:text, @interval_distance:int4, @interval_months:int4, @details:text, @is_archived:boolean, @now:timestamp, @now:timestamp
 FROM vehicles
 WHERE id = @vehicle_id:uuid
-RETURNING id, vehicle_id, name, interval_distance, interval_months, details, is_archived
+RETURNING *
 '''),
         parameters: {
           'id': id,
@@ -38,7 +38,7 @@ RETURNING id, vehicle_id, name, interval_distance, interval_months, details, is_
     } on UniqueViolationException {
       throw DuplicateId();
     }
-    return rows.isEmpty ? null : ScheduleRecord.fromMap(rows.single.toColumnMap());
+    return rows.isEmpty ? null : ScheduleRecord.fromRow(rows.single);
   }
 
   Future<List<ScheduleRecord>> fetchByVehicleId({required String vehicleId}) async {
@@ -63,30 +63,30 @@ ORDER BY schedule.created_at
 '''),
       parameters: {'vehicle_id': vehicleId},
     );
-    return rows.map((row) => ScheduleRecord.fromMap(row.toColumnMap())).toList();
+    return rows.map(ScheduleRecord.fromRow).toList();
   }
 
   Future<ScheduleRecord?> fetchById({required String id}) async {
     final rows = await _database.execute(
       Sql.named('''
-SELECT id, vehicle_id, name, interval_distance, interval_months, details, is_archived
+SELECT *
 FROM schedules
 WHERE id = @id:uuid
 '''),
       parameters: {'id': id},
     );
-    return rows.isEmpty ? null : ScheduleRecord.fromMap(rows.single.toColumnMap());
+    return rows.isEmpty ? null : ScheduleRecord.fromRow(rows.single);
   }
 
   Future<List<ScheduleRecord>> fetchAll() async {
     final rows = await _database.execute(
       Sql.named('''
-SELECT id, vehicle_id, name, interval_distance, interval_months, details, is_archived
+SELECT *
 FROM schedules
 ORDER BY created_at
 '''),
     );
-    return rows.map((row) => ScheduleRecord.fromMap(row.toColumnMap())).toList();
+    return rows.map(ScheduleRecord.fromRow).toList();
   }
 
   Future<ScheduleRecord?> update({
@@ -107,7 +107,7 @@ SET name = @name:text,
     is_archived = @is_archived:boolean,
     updated_at = @now:timestamp
 WHERE id = @id:uuid
-RETURNING id, vehicle_id, name, interval_distance, interval_months, details, is_archived
+RETURNING *
 '''),
       parameters: {
         'id': id,
@@ -122,7 +122,7 @@ RETURNING id, vehicle_id, name, interval_distance, interval_months, details, is_
     if (rows.isEmpty) {
       return null;
     }
-    return ScheduleRecord.fromMap(rows.single.toColumnMap());
+    return ScheduleRecord.fromRow(rows.single);
   }
 
   Future<bool> delete({required String id}) async {
@@ -136,40 +136,6 @@ RETURNING id
     );
     return rows.isNotEmpty;
   }
-}
-
-class const ScheduleRecord({
-  required final String id,
-  required final String vehicleId,
-  required final String name,
-  required final int? intervalDistance,
-  required final int? intervalMonths,
-  required final String details,
-  final bool isArchived = false,
-  final ServiceRecord? lastPerformed,
-}) {
-  static ScheduleRecord fromMap(Map<String, dynamic> map) => ScheduleRecord(
-    id: map['id'] as String,
-    vehicleId: map['vehicle_id'] as String,
-    name: map['name'] as String,
-    intervalDistance: map['interval_distance'] as int?,
-    intervalMonths: map['interval_months'] as int?,
-    details: map['details'] as String,
-    isArchived: map['is_archived'] as bool,
-    lastPerformed: map['performed_id'] == null
-        ? null
-        : ServiceRecord.fromMap(map, prefix: 'performed_'),
-  );
-
-  Map<String, dynamic> toMap() => {
-    'id': id,
-    'vehicle_id': vehicleId,
-    'name': name,
-    'interval_distance': intervalDistance,
-    'interval_months': intervalMonths,
-    'details': details,
-    'is_archived': isArchived,
-  };
 }
 
 typedef SchedulesTDAOProvider = SchedulesDAO Function(String ownerId);

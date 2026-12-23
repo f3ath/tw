@@ -10,6 +10,7 @@ import 'package:server/src/auth/oauth_controller.dart';
 import 'package:server/src/auth/request_ext.dart';
 import 'package:server/src/auth/session_access_policy.dart';
 import 'package:server/src/auth/sessions_controller.dart';
+import 'package:server/src/auth/session_record.dart';
 import 'package:server/src/auth/sessions_dao.dart';
 import 'package:server/src/auth/token_hash.dart';
 import 'package:server/src/db/apply_migrations.dart';
