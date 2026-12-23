@@ -1,3 +1,4 @@
+import 'package:shared/api.dart';
 import 'package:test/test.dart';
 
 import 'harness.dart';
