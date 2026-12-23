@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:app/app/app_dependencies.dart';
 import 'package:shared/model.dart';
 import 'package:shared/time.dart';
 import 'package:shared/resource_id.dart';
@@ -9,6 +8,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/garage/vehicle_form_screen.dart';
 
 import '../../robots.dart';
+import '../test_dependencies.dart';
 
 void main() {
   group('VehicleFormScreen', () {
@@ -257,11 +257,8 @@ class Harness({final Vehicle? vehicle, Iterable<Vehicle> initialVehicles = const
 
   Future<void> pumpForm(WidgetTester tester) async {
     await tester.pumpWidget(
-      AppDependencies(
+      testDependencies(
         vehicleRepo: repo,
-        scheduleRepo: InMemoryScheduleRepo(),
-        serviceRepo: InMemoryServiceRepo(),
-        operationRepo: InMemoryOperationRepo(),
         child: MaterialApp(navigatorKey: _navigatorKey, home: const Scaffold()),
       ),
     );

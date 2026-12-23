@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:app/app/auth_service.dart';
+import 'package:app/app/user_repo.dart';
 import 'package:app/app/vehicle_repo.dart';
 import 'package:app/app/schedule_repo.dart';
 import 'package:app/app/service_repo.dart';
@@ -15,6 +16,7 @@ import 'package:app/ui/welcome/welcome_screen.dart';
 class const TwApp({
   super.key,
   required final AuthService authService,
+  required final UserRepo userRepo,
   required final VehicleRepo vehicleRepo,
   required final ScheduleRepo scheduleRepo,
   required final ServiceRepo serviceRepo,
@@ -36,6 +38,7 @@ class _TwAppState() extends State<TwApp> {
 
   @override
   Widget build(BuildContext context) => AppDependencies(
+    userRepo: widget.userRepo,
     vehicleRepo: widget.vehicleRepo,
     scheduleRepo: widget.scheduleRepo,
     serviceRepo: widget.serviceRepo,

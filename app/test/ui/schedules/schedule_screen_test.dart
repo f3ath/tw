@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:app/app/app_dependencies.dart';
 import 'package:shared/model.dart';
 import 'package:app/testing/samples.dart' as samples;
 import 'package:app/testing/stub.dart';
@@ -9,6 +8,7 @@ import 'package:app/ui/delete_confirmation_dialog.dart';
 import 'package:app/ui/schedules/schedule_form_screen.dart';
 
 import '../../robots.dart';
+import '../test_dependencies.dart';
 
 void main() {
   group('ScheduleScreen', () {
@@ -396,11 +396,8 @@ class Harness({required final Vehicle vehicle, Iterable<Schedule> initialSchedul
   final repo = InMemoryScheduleRepo(initialSchedules: initialSchedules);
 
   Future<void> pumpScreen(WidgetTester tester) => tester.pumpWidget(
-    AppDependencies(
-      vehicleRepo: InMemoryVehicleRepo(),
+    testDependencies(
       scheduleRepo: repo,
-      serviceRepo: InMemoryServiceRepo(),
-      operationRepo: InMemoryOperationRepo(),
       child: MaterialApp(home: ScheduleScreen(vehicle: vehicle)),
     ),
   );

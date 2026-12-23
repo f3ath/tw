@@ -5,6 +5,7 @@ import 'package:app/data/auth/login_window/open_login_window.dart';
 import 'package:app/data/backend_operation_repo.dart';
 import 'package:app/data/backend_schedule_repo.dart';
 import 'package:app/data/backend_service_repo.dart';
+import 'package:app/data/backend_user_repo.dart';
 import 'package:app/data/backend_vehicle_repo.dart';
 import 'package:app/testing/in_memory_user_repo.dart';
 import 'package:app/testing/samples.dart' as samples;
@@ -36,6 +37,7 @@ TwApp _realApp() {
       ),
       newWindow: openLoginWindow,
     ),
+    userRepo: BackendUserRepo(twApiClient),
     scheduleRepo: BackendScheduleRepo(twApiClient),
     serviceRepo: BackendServiceRepo(twApiClient),
     operationRepo: BackendOperationRepo(twApiClient),
@@ -49,6 +51,7 @@ TwApp _fakeApp() {
   final serviceRepo = stub.InMemoryServiceRepo(initialServices: samples.sampleServices);
   return TwApp(
     authService: stub.InMemoryAuthService(userRepo: userRepo),
+    userRepo: userRepo,
     vehicleRepo: stub.InMemoryVehicleRepo(initialVehicles: samples.sampleVehicles),
     scheduleRepo: scheduleRepo,
     serviceRepo: serviceRepo,

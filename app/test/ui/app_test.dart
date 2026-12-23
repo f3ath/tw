@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 import 'package:app/app/auth_service.dart';
 import 'package:app/app/app.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:app/testing/in_memory_user_repo.dart';
 import 'package:app/testing/stub.dart';
 import 'package:app/testing/samples.dart' as samples;
@@ -18,15 +19,7 @@ void main() {
       dispatcher.platformBrightnessTestValue = Brightness.light;
       addTearDown(dispatcher.clearPlatformBrightnessTestValue);
 
-      await tester.pumpWidget(
-        TwApp(
-          authService: InMemoryAuthService(userRepo: InMemoryUserRepo(samples.sampleUser)),
-          vehicleRepo: InMemoryVehicleRepo(),
-          scheduleRepo: InMemoryScheduleRepo(),
-          serviceRepo: InMemoryServiceRepo(),
-          operationRepo: InMemoryOperationRepo(),
-        ),
-      );
+      await tester.pumpWidget(_emptyApp());
       await tester.pumpAndSettle();
 
       final scheme = Theme.of(tester.element(findWelcomeScreen)).colorScheme;
@@ -37,20 +30,47 @@ void main() {
 
     _testSessionFlows();
     _testOperationRepository();
+
+    testWidgets('the garage shares user preferences and sample data with the app', (tester) async {
+      final users = InMemoryUserRepo(samples.sampleUser);
+      final app = _emptyApp(
+        authService: AuthServiceMock()..restoredUser = Future.value(users.user),
+        userRepo: users,
+      );
+      await tester.pumpWidget(app);
+      await tester.pumpAndSettle();
+
+      final dependencies = AppDependencies.read(tester.element(findGarageScreen));
+      await dependencies.userRepo.update(samples.sampleUser.id, sampleGaragePromptDisabled: true);
+      await dependencies.sampleGarageService.create();
+
+      expect(users.user.sampleGaragePromptDisabled, isTrue);
+      final vehicle = (await app.vehicleRepo.list()).single;
+      expect(await app.scheduleRepo.list(vehicle.id), isNotEmpty);
+      expect((await app.serviceRepo.list(vehicle.id)).first.operations, isNotEmpty);
+    });
   });
+}
+
+TwApp _emptyApp({AuthService? authService, InMemoryUserRepo? userRepo}) {
+  final users = userRepo ?? InMemoryUserRepo(samples.sampleUser);
+  final schedules = InMemoryScheduleRepo();
+  final services = InMemoryServiceRepo();
+  return TwApp(
+    authService: authService ?? InMemoryAuthService(userRepo: users),
+    userRepo: users,
+    vehicleRepo: InMemoryVehicleRepo(),
+    scheduleRepo: schedules,
+    serviceRepo: services,
+    operationRepo: InMemoryOperationRepo(scheduleRepo: schedules, serviceRepo: services),
+  );
 }
 
 void _testSessionFlows() {
   testWidgets('opens the garage when startup restores a user', (tester) async {
     final restoredUser = Completer<User?>();
     await tester.pumpWidget(
-      TwApp(
-        authService: AuthServiceMock()..restoredUser = restoredUser.future,
-        vehicleRepo: InMemoryVehicleRepo(),
-        scheduleRepo: InMemoryScheduleRepo(),
-        serviceRepo: InMemoryServiceRepo(),
-        operationRepo: InMemoryOperationRepo(),
-      ),
+      _emptyApp(authService: AuthServiceMock()..restoredUser = restoredUser.future),
     );
 
     expect(findWelcomeScreen, findsNothing);
@@ -67,18 +87,11 @@ void _testSessionFlows() {
     final garage = GarageRobot(tester);
 
     final authResult = Completer<User>();
+    const user = User('id', name: 'User Name', email: 'email');
     final authService = AuthServiceMock();
     authService.loginResult = authResult.future;
 
-    await tester.pumpWidget(
-      TwApp(
-        authService: authService,
-        vehicleRepo: InMemoryVehicleRepo(),
-        scheduleRepo: InMemoryScheduleRepo(),
-        serviceRepo: InMemoryServiceRepo(),
-        operationRepo: InMemoryOperationRepo(),
-      ),
-    );
+    await tester.pumpWidget(_emptyApp(authService: authService, userRepo: InMemoryUserRepo(user)));
 
     await tester.pumpAndSettle();
     expect(findWelcomeScreen, findsOneWidget);
@@ -90,7 +103,7 @@ void _testSessionFlows() {
 
     expect(welcome.loginButton.onPressed, isNull);
 
-    authResult.complete(User('id', name: 'User Name', email: 'email'));
+    authResult.complete(user);
 
     await tester.pumpAndSettle();
 
@@ -109,6 +122,7 @@ void _testOperationRepository() {
   testWidgets('passes the operation repository from login through garage and service history', (
     tester,
   ) async {
+    final userRepo = InMemoryUserRepo(samples.sampleUser);
     final vehicleRepo = InMemoryVehicleRepo(initialVehicles: samples.sampleVehicles);
     final serviceRepo = InMemoryServiceRepo(initialServices: samples.sampleServices);
     final operationRepo = InMemoryOperationRepo(initialOperations: samples.sampleOperations);
@@ -118,7 +132,8 @@ void _testOperationRepository() {
     final operations = OperationRobot(tester);
     await tester.pumpWidget(
       TwApp(
-        authService: InMemoryAuthService(userRepo: InMemoryUserRepo(samples.sampleUser)),
+        authService: InMemoryAuthService(userRepo: userRepo),
+        userRepo: userRepo,
         vehicleRepo: vehicleRepo,
         scheduleRepo: InMemoryScheduleRepo(),
         serviceRepo: serviceRepo,
