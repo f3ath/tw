@@ -7,7 +7,7 @@ import 'package:app/ui/list_view_model.dart';
 import 'package:app/ui/schedules/schedule_autocomplete_item.dart';
 import 'package:app/ui/schedules/schedule_summary.dart';
 import 'package:app/app/operation_repo.dart';
-import 'package:app/app/repository_provider.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/vehicle_service.dart';
 import 'package:app/app/vehicle_schedule.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
@@ -32,7 +32,7 @@ class const OperationFormScreen({
 }
 
 class _OperationFormScreenState extends State<OperationFormScreen> {
-  late final OperationRepo _repo = RepositoryProvider.read(context).operationRepo;
+  late final OperationRepo _repo = AppDependencies.read(context).operationRepo;
   late final ScheduleRepo _scheduleRepo;
   late final ListViewModel<Schedule> _schedules;
   late Future<void> _scheduleLoad;
@@ -58,7 +58,7 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
   @override
   void initState() {
     super.initState();
-    _scheduleRepo = RepositoryProvider.read(context).scheduleRepo;
+    _scheduleRepo = AppDependencies.read(context).scheduleRepo;
     _schedules = ListViewModel<Schedule>(
       fetch: () => _scheduleRepo.list(widget.vehicleService.vehicle.id),
     );

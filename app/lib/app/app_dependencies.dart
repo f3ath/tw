@@ -4,7 +4,7 @@ import 'package:app/app/schedule_repo.dart';
 import 'package:app/app/service_repo.dart';
 import 'package:app/app/operation_repo.dart';
 
-class const RepositoryProvider({
+class const AppDependencies({
   super.key,
   required super.child,
   required final VehicleRepo vehicleRepo,
@@ -12,14 +12,14 @@ class const RepositoryProvider({
   required final ServiceRepo serviceRepo,
   required final OperationRepo operationRepo,
 }) extends InheritedWidget {
-  static RepositoryProvider read(BuildContext context) {
-    final scope = context.getInheritedWidgetOfExactType<RepositoryProvider>();
+  static AppDependencies read(BuildContext context) {
+    final scope = context.getInheritedWidgetOfExactType<AppDependencies>();
     if (scope == null) {
-      throw FlutterError('RepositoryProvider must be placed above the Navigator.');
+      throw FlutterError('AppDependencies must be placed above the Navigator.');
     }
     return scope;
   }
 
   @override
-  bool updateShouldNotify(RepositoryProvider oldWidget) => false;
+  bool updateShouldNotify(AppDependencies oldWidget) => false;
 }

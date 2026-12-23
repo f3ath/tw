@@ -82,7 +82,7 @@ curl -fsS -o /dev/null https://web.twdiy.app/flutter_bootstrap.js
   Backend adapters in `lib/data/` translate ports into shared API-client calls.
 - `main.dart` separates real and fake composition. Real adapters share one
   `TwApiClient`; fake operation repositories share the service and schedule stores.
-- `RepositoryProvider` sits above `MaterialApp` / Navigator. Screens read and retain
+- `AppDependencies` sits above `MaterialApp` / Navigator. Screens read and retain
   their repositories without listening for replacements. Rebuilding a screen does
   not reload its list or replace its repository.
 - Screens own navigation, dialogs, and model disposal. Cards render resources and

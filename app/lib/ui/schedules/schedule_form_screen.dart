@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
-import 'package:app/app/repository_provider.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
 import 'package:app/app/schedule_repo.dart';
@@ -25,7 +25,7 @@ class const ScheduleFormScreen({
 }
 
 class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
-  late final ScheduleRepo _repo = RepositoryProvider.read(context).scheduleRepo;
+  late final ScheduleRepo _repo = AppDependencies.read(context).scheduleRepo;
   final _formKey = GlobalKey<FormState>();
   late final _distanceController = TextEditingController(
     text: widget.schedule?.intervalDistance?.toString(),

@@ -1,4 +1,4 @@
-import 'package:app/app/repository_provider.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/schedule_alerts.dart';
 import 'package:app/ui/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,7 +24,7 @@ class _VehicleDueSchedulesState extends State<VehicleDueSchedules> {
   }
 
   void _loadSchedules() {
-    _schedules = RepositoryProvider.read(context).scheduleRepo.list(widget.vehicle.id);
+    _schedules = AppDependencies.read(context).scheduleRepo.list(widget.vehicle.id);
   }
 
   @override

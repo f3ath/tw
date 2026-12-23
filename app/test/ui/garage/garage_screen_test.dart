@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:app/app/repository_provider.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:shared/model.dart';
 import 'package:shared/time.dart';
 import 'package:app/testing/stub.dart' as stub;
@@ -628,7 +628,7 @@ class Harness({Iterable<Vehicle>? initialVehicles}) {
 
   Future<void> pumpScreen(WidgetTester tester, {String userName = 'John Doe'}) async {
     await tester.pumpWidget(
-      RepositoryProvider(
+      AppDependencies(
         vehicleRepo: repo,
         scheduleRepo: scheduleRepo,
         serviceRepo: serviceRepo,

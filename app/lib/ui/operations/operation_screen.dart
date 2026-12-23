@@ -1,5 +1,5 @@
 import 'package:app/app/operation_repo.dart';
-import 'package:app/app/repository_provider.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/vehicle_service.dart';
 import 'package:app/ui/delete_and_refresh.dart';
 import 'package:app/ui/list_state_view.dart';
@@ -37,7 +37,7 @@ class _OperationScreenState extends State<OperationScreen> {
   @override
   void initState() {
     super.initState();
-    _repo = RepositoryProvider.read(context).operationRepo;
+    _repo = AppDependencies.read(context).operationRepo;
     _model = ListViewModel<Operation>(fetch: () => _repo.list(widget.vehicleService.service.id));
     _model.load();
   }

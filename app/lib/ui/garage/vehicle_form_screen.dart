@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
-import 'package:app/app/repository_provider.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
 import 'package:app/app/vehicle_repo.dart';
@@ -24,7 +24,7 @@ class const VehicleFormScreen({
 }
 
 class _VehicleFormScreenState extends State<VehicleFormScreen> {
-  late final VehicleRepo _repo = RepositoryProvider.read(context).vehicleRepo;
+  late final VehicleRepo _repo = AppDependencies.read(context).vehicleRepo;
   final _formKey = GlobalKey<FormState>();
   MileageUnit _mileageUnit = .mi;
   CalendarDate? _manufactureDate;

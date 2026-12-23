@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 import 'package:shared/time.dart';
 import 'package:shared/resource_id.dart';
-import 'package:app/app/repository_provider.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/vehicle_service.dart';
 import 'package:app/testing/samples.dart' as samples;
 import 'package:app/testing/stub.dart';
@@ -531,7 +531,7 @@ class Harness({
   late Future<bool?> result;
 
   Future<void> rebuild(WidgetTester tester) => tester.pumpWidget(
-    RepositoryProvider(
+    AppDependencies(
       vehicleRepo: InMemoryVehicleRepo(),
       scheduleRepo: scheduleRepo,
       serviceRepo: serviceRepo,

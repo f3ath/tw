@@ -3,7 +3,7 @@ import 'package:app/app/auth_service.dart';
 import 'package:app/app/vehicle_repo.dart';
 import 'package:app/app/schedule_repo.dart';
 import 'package:app/app/service_repo.dart';
-import 'package:app/app/repository_provider.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/operation_repo.dart';
 import 'package:shared/model.dart';
 import 'package:app/ui/error_retry_view.dart';
@@ -35,7 +35,7 @@ class _TwAppState() extends State<TwApp> {
   }
 
   @override
-  Widget build(BuildContext context) => RepositoryProvider(
+  Widget build(BuildContext context) => AppDependencies(
     vehicleRepo: widget.vehicleRepo,
     scheduleRepo: widget.scheduleRepo,
     serviceRepo: widget.serviceRepo,

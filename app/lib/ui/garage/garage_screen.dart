@@ -1,7 +1,7 @@
 import 'package:app/ui/delete_and_refresh.dart';
 import 'package:app/ui/open_and_refresh_on_change.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:app/app/repository_provider.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/vehicle_service.dart';
 import 'package:shared/model.dart';
 import 'package:app/app/vehicle_repo.dart';
@@ -43,7 +43,7 @@ class _GarageScreenState extends State<GarageScreen> {
   @override
   void initState() {
     super.initState();
-    _repo = RepositoryProvider.read(context).vehicleRepo;
+    _repo = AppDependencies.read(context).vehicleRepo;
     _model = ListViewModel<Vehicle>(fetch: _repo.list);
     _model.load();
   }

@@ -1,6 +1,6 @@
 import 'package:app/ui/delete_and_refresh.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:app/app/repository_provider.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:shared/model.dart';
 import 'package:app/app/schedule_repo.dart';
 import 'package:app/ui/list_view_model.dart';
@@ -32,7 +32,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   @override
   void initState() {
     super.initState();
-    _repo = RepositoryProvider.read(context).scheduleRepo;
+    _repo = AppDependencies.read(context).scheduleRepo;
     _model = ListViewModel<Schedule>(fetch: () => _repo.list(widget.vehicle.id));
     _model.load();
   }
