@@ -17,14 +17,13 @@ Use the Flutter 3.50 / Dart 3.14 toolchain. From the repository root:
 ```sh
 cd app
 flutter pub get
-flutter run -d chrome --dart-define=FAKE=true
+flutter run -d chrome
 ```
 
 Omit `cd app` if already in the app directory.
-Fake mode seeds users, vehicles, schedules, services, and operations without a server.
-Omit `--dart-define=FAKE=true` to use the deployed API at
-`https://api.twdiy.app/api/v0`. Set `--dart-define=API_URL=<url>` to choose a
-different backend. For a persistent local stack, see the
+The app uses the deployed API at `https://api.twdiy.app/api/v0` by default.
+Set `--dart-define=API_URL=<url>` to choose a different backend.
+For a persistent local stack, see the
 [Docker Compose setup](../README.md#local-web-app-and-persistent-database).
 
 Platform priority is web, then iOS, then Android; Linux/macOS support is optional.
@@ -80,9 +79,9 @@ curl -fsS -o /dev/null https://web.twdiy.app/flutter_bootstrap.js
 - `lib/app/` contains semantic repository/authentication ports and validated
   `VehicleService` / `VehicleSchedule` pairs. Models come from `shared/model.dart`.
   Backend adapters in `lib/data/` translate ports into shared API-client calls.
-- `main.dart` separates real and fake composition. Real adapters share one
-  `TwApiClient`; fake operation repositories share the service and schedule stores.
-- `RepositoryProvider` sits above `MaterialApp` / Navigator. Screens read and retain
+- `main.dart` wires the backend adapters to a shared `TwApiClient`.
+  Tests inject their own in-memory repositories.
+- `AppDependencies` sits above `MaterialApp` / Navigator. Screens read and retain
   their repositories without listening for replacements. Rebuilding a screen does
   not reload its list or replace its repository.
 - Screens own navigation, dialogs, and model disposal. Cards render resources and

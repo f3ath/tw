@@ -1,6 +1,6 @@
 import 'package:json_api/routing.dart';
 import 'package:json_api/server.dart';
-import 'package:server/src/auth/sessions_dao.dart';
+import 'package:server/src/auth/session_record.dart';
 import 'package:shared/api.dart';
 
 /// Controls access to API routes. Controllers enforce resource ownership.

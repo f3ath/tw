@@ -3,13 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 import 'package:shared/time.dart';
 import 'package:shared/resource_id.dart';
-import 'package:app/app/repository_provider.dart';
 import 'package:app/app/vehicle_service.dart';
 import 'package:app/testing/samples.dart' as samples;
 import 'package:app/testing/stub.dart';
 import 'package:app/ui/operations/operation_form_screen.dart';
 
 import '../../robots.dart';
+import '../test_dependencies.dart';
 
 void main() {
   group('OperationFormScreen', () {
@@ -531,8 +531,7 @@ class Harness({
   late Future<bool?> result;
 
   Future<void> rebuild(WidgetTester tester) => tester.pumpWidget(
-    RepositoryProvider(
-      vehicleRepo: InMemoryVehicleRepo(),
+    testDependencies(
       scheduleRepo: scheduleRepo,
       serviceRepo: serviceRepo,
       operationRepo: repo,

@@ -2,12 +2,12 @@ import 'package:postgres/postgres.dart';
 import 'package:server/src/db/database.dart';
 import 'package:server/src/db/duplicate_id.dart';
 import 'package:server/src/db/invalid_record.dart';
+import 'package:server/src/services/operation_record.dart';
 import 'package:shared/time.dart';
 
 class OperationsDAO(final ScopedDatabase _database, {final Now _now = DateTime.now}) {
   static const _select = '''
-SELECT operation.id, operation.service_id, operation.schedule_id,
-       operation.name, operation.details
+SELECT *
 FROM service_operations AS operation
 ''';
 
@@ -30,7 +30,7 @@ ORDER BY operation.created_at, operation.id
 '''),
           parameters: {'service_id': serviceId},
         );
-        return rows.map((row) => OperationRecord.fromMap(row.toColumnMap())).toList();
+        return rows.map(OperationRecord.fromRow).toList();
       });
 
   Future<List<OperationRecord>> fetchByServiceIds(List<String> serviceIds) async {
@@ -43,7 +43,7 @@ ORDER BY operation.created_at, operation.id
 '''),
       parameters: {'service_ids': serviceIds},
     );
-    return rows.map((row) => OperationRecord.fromMap(row.toColumnMap())).toList();
+    return rows.map(OperationRecord.fromRow).toList();
   }
 
   Future<OperationRecord?> fetchById(String id) =>
@@ -213,24 +213,8 @@ WHERE operation.id = @id:uuid
 '''),
       parameters: {'id': id},
     );
-    return rows.isEmpty ? null : OperationRecord.fromMap(rows.single.toColumnMap());
+    return rows.isEmpty ? null : OperationRecord.fromRow(rows.single);
   }
-}
-
-class const OperationRecord({
-  required final String id,
-  required final String serviceId,
-  required final String name,
-  required final String details,
-  final String? scheduleId,
-}) {
-  static OperationRecord fromMap(Map<String, dynamic> map) => OperationRecord(
-    id: map['id'] as String,
-    serviceId: map['service_id'] as String,
-    name: map['name'] as String,
-    details: map['details'] as String,
-    scheduleId: map['schedule_id'] as String?,
-  );
 }
 
 typedef OperationsDAOProvider = OperationsDAO Function(String ownerId);

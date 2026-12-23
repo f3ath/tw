@@ -1,5 +1,5 @@
 import 'package:app/app/create_conflict.dart';
-import 'package:app/app/repository_provider.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/service_repo.dart';
 import 'package:app/ui/form/date_form_field.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
@@ -27,7 +27,7 @@ class const ServiceFormScreen({
 }
 
 class _ServiceFormScreenState extends State<ServiceFormScreen> {
-  late final ServiceRepo _repo = RepositoryProvider.read(context).serviceRepo;
+  late final ServiceRepo _repo = AppDependencies.read(context).serviceRepo;
   final _formKey = GlobalKey<FormState>();
   late CalendarDate _date;
   late int _odometer;

@@ -2,6 +2,7 @@ import 'package:postgres/postgres.dart';
 import 'package:server/src/db/database.dart';
 import 'package:server/src/db/duplicate_id.dart';
 import 'package:server/src/db/invalid_record.dart';
+import 'package:server/src/services/service_record.dart';
 import 'package:shared/time.dart';
 
 class ServicesDAO(final ScopedDatabase _database, {final Now _now = DateTime.now}) {
@@ -37,7 +38,7 @@ RETURNING *
     } on UniqueViolationException {
       throw DuplicateId();
     }
-    return rows.isEmpty ? null : ServiceRecord.fromMap(rows.single.toColumnMap());
+    return rows.isEmpty ? null : ServiceRecord.fromRow(rows.single);
   });
 
   Future<List<ServiceRecord>> fetchByVehicleId({required String vehicleId}) async {
@@ -50,7 +51,7 @@ ORDER BY date DESC
 '''),
       parameters: {'vehicle_id': vehicleId},
     );
-    return rows.map((row) => ServiceRecord.fromMap(row.toColumnMap())).toList();
+    return rows.map(ServiceRecord.fromRow).toList();
   }
 
   Future<ServiceRecord?> update({
@@ -98,7 +99,7 @@ RETURNING *
         'now': _now(),
       },
     );
-    return rows.isEmpty ? null : ServiceRecord.fromMap(rows.single.toColumnMap());
+    return rows.isEmpty ? null : ServiceRecord.fromRow(rows.single);
   });
 
   Future<bool> _validate(
@@ -153,26 +154,6 @@ RETURNING id
       parameters: {'id': id},
     );
     return rows.isNotEmpty;
-  }
-}
-
-class const ServiceRecord({
-  required final String id,
-  required final String vehicleId,
-  required final CalendarDate date,
-  required final int odometer,
-  required final String details,
-}) {
-  static ServiceRecord fromMap(Map<String, dynamic> map, {String prefix = ''}) {
-    T read<T>(String column) => map['$prefix$column'] as T;
-
-    return ServiceRecord(
-      id: read('id'),
-      vehicleId: read('vehicle_id'),
-      date: CalendarDate.fromDateTime(read('date')),
-      odometer: read('odometer'),
-      details: read('details'),
-    );
   }
 }
 

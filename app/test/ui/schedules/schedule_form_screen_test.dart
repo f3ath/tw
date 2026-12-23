@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:app/app/repository_provider.dart';
 import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
 import 'package:app/testing/samples.dart' as samples;
@@ -8,6 +7,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/schedules/schedule_form_screen.dart';
 
 import '../../robots.dart';
+import '../test_dependencies.dart';
 
 void main() {
   group('ScheduleFormScreen', () {
@@ -291,11 +291,8 @@ class Harness({
 
   Future<void> pumpForm(WidgetTester tester) async {
     await tester.pumpWidget(
-      RepositoryProvider(
-        vehicleRepo: InMemoryVehicleRepo(),
+      testDependencies(
         scheduleRepo: repo,
-        serviceRepo: InMemoryServiceRepo(),
-        operationRepo: InMemoryOperationRepo(),
         child: MaterialApp(navigatorKey: _navigatorKey, home: const Scaffold()),
       ),
     );

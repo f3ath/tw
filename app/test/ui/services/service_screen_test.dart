@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:app/app/repository_provider.dart';
 import 'package:shared/model.dart';
 import 'package:shared/time.dart';
 import 'package:app/testing/samples.dart' as samples;
@@ -8,6 +7,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/services/service_screen.dart';
 
 import '../../robots.dart';
+import '../test_dependencies.dart';
 
 void main() {
   group('ServiceScreen', () {
@@ -601,9 +601,7 @@ class Harness({
   );
 
   Future<void> pumpScreen(WidgetTester tester) => tester.pumpWidget(
-    RepositoryProvider(
-      vehicleRepo: InMemoryVehicleRepo(),
-      scheduleRepo: InMemoryScheduleRepo(),
+    testDependencies(
       serviceRepo: repo,
       operationRepo: operationRepo,
       child: MaterialApp(home: ServiceScreen(vehicle: vehicle)),

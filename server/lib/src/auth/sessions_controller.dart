@@ -7,6 +7,7 @@ import 'package:json_api/server.dart';
 import 'package:server/src/auth/request_ext.dart';
 import 'package:server/src/auth/token_hash.dart';
 import 'package:server/src/auth/session_resource.dart';
+import 'package:server/src/auth/session_record.dart';
 import 'package:server/src/auth/sessions_dao.dart';
 import 'package:server/src/auth/oauth/oauth.dart';
 import 'package:server/src/http/responses.dart';

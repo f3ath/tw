@@ -14,6 +14,7 @@ import 'package:server/src/services/service_resource.dart';
 import 'package:server/src/services/services_dao.dart';
 import 'package:server/src/validation/date.dart';
 import 'package:server/src/vehicles/vehicle_resource.dart';
+import 'package:server/src/vehicles/vehicle_record.dart';
 import 'package:server/src/vehicles/vehicles_dao.dart';
 import 'package:shared/api.dart' show MileageUnit;
 import 'package:shared/resource_id.dart';

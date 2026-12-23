@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:app/app/repository_provider.dart';
 import 'package:shared/model.dart';
 import 'package:shared/time.dart';
 import 'package:app/testing/stub.dart' as stub;
@@ -10,6 +9,7 @@ import 'package:app/ui/delete_confirmation_dialog.dart';
 import 'package:app/ui/garage/vehicle_form_screen.dart';
 
 import '../../robots.dart';
+import '../test_dependencies.dart';
 
 void main() {
   group('GarageScreen', () {
@@ -628,7 +628,7 @@ class Harness({Iterable<Vehicle>? initialVehicles}) {
 
   Future<void> pumpScreen(WidgetTester tester, {String userName = 'John Doe'}) async {
     await tester.pumpWidget(
-      RepositoryProvider(
+      testDependencies(
         vehicleRepo: repo,
         scheduleRepo: scheduleRepo,
         serviceRepo: serviceRepo,

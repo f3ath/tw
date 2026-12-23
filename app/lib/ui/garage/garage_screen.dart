@@ -1,7 +1,7 @@
 import 'package:app/ui/delete_and_refresh.dart';
 import 'package:app/ui/open_and_refresh_on_change.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:app/app/repository_provider.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/vehicle_service.dart';
 import 'package:shared/model.dart';
 import 'package:app/app/vehicle_repo.dart';
@@ -19,6 +19,9 @@ class const GarageScreen({
   super.key,
   required final Future<void> Function() onLogout,
   required final String userName,
+
+  /// Called once if the first successful load is empty. Return true to reload.
+  final Future<bool> Function(BuildContext)? onEmptyGarage,
   final Now now = DateTime.now,
 }) extends StatefulWidget {
   static ValueKey<String> vehicleCardKey(String vehicleId) => ValueKey('vehicle-$vehicleId');
@@ -43,9 +46,20 @@ class _GarageScreenState extends State<GarageScreen> {
   @override
   void initState() {
     super.initState();
-    _repo = RepositoryProvider.read(context).vehicleRepo;
+    _repo = AppDependencies.read(context).vehicleRepo;
     _model = ListViewModel<Vehicle>(fetch: _repo.list);
+    if (widget.onEmptyGarage != null) _model.addListener(_onFirstLoad);
     _model.load();
+  }
+
+  Future<void> _onFirstLoad() async {
+    if (_model.isLoading || _model.hasError) return;
+    _model.removeListener(_onFirstLoad);
+    final onEmptyGarage = widget.onEmptyGarage;
+    if (onEmptyGarage == null || _model.items.isNotEmpty) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    final refresh = await onEmptyGarage(context);
+    if (mounted && refresh) await _model.load();
   }
 
   @override

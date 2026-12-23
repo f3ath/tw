@@ -1,5 +1,5 @@
 import 'package:json_api/document.dart';
-import 'package:server/src/schedules/schedules_dao.dart';
+import 'package:server/src/schedules/schedule_record.dart';
 import 'package:server/src/services/service_resource.dart';
 import 'package:shared/api.dart';
 import 'package:shared/time.dart';
