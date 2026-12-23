@@ -7,9 +7,6 @@ import 'package:app/data/backend_schedule_repo.dart';
 import 'package:app/data/backend_service_repo.dart';
 import 'package:app/data/backend_user_repo.dart';
 import 'package:app/data/backend_vehicle_repo.dart';
-import 'package:app/testing/in_memory_user_repo.dart';
-import 'package:app/testing/samples.dart' as samples;
-import 'package:app/testing/stub.dart' as stub;
 import 'package:http/http.dart' as http;
 import 'package:http_interop_http/http_interop_http.dart';
 import 'package:json_api/routing.dart';
@@ -18,17 +15,10 @@ import 'package:shared/api.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  const fake = bool.fromEnvironment('FAKE');
-  runApp(fake ? _fakeApp() : _realApp());
-}
-
-TwApp _realApp() {
   const apiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.twdiy.app/api/v0');
   final baseUri = Uri.parse(apiUrl);
-  final uriDesign = StandardUriDesign(baseUri);
-  final handler = http.Client().sendInterop;
-  final twApiClient = TwApiClient(uriDesign, handler);
-  return TwApp(
+  final twApiClient = TwApiClient(StandardUriDesign(baseUri), http.Client().sendInterop);
+  final app = TwApp(
     authService: BackendAuthService(
       authApi: ApiClientAdapter(
         twApiClient,
@@ -43,22 +33,5 @@ TwApp _realApp() {
     operationRepo: BackendOperationRepo(twApiClient),
     vehicleRepo: BackendVehicleRepo(twApiClient),
   );
-}
-
-TwApp _fakeApp() {
-  final userRepo = InMemoryUserRepo(samples.sampleUser);
-  final scheduleRepo = stub.InMemoryScheduleRepo(initialSchedules: samples.sampleSchedules);
-  final serviceRepo = stub.InMemoryServiceRepo(initialServices: samples.sampleServices);
-  return TwApp(
-    authService: stub.InMemoryAuthService(userRepo: userRepo),
-    userRepo: userRepo,
-    vehicleRepo: stub.InMemoryVehicleRepo(initialVehicles: samples.sampleVehicles),
-    scheduleRepo: scheduleRepo,
-    serviceRepo: serviceRepo,
-    operationRepo: stub.InMemoryOperationRepo(
-      initialOperations: samples.sampleOperations,
-      serviceRepo: serviceRepo,
-      scheduleRepo: scheduleRepo,
-    ),
-  );
+  runApp(app);
 }
