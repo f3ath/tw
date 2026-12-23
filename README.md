@@ -3,12 +3,12 @@
 The repository contains the Flutter [app](app/README.md), the Dart
 [server](server/README.md), and the shared API client and models in `shared/`.
 
-Install dependencies in each package before running checks:
+Install dependencies for all three packages from the repository root.
+The Pub workspace uses Flutter to resolve dependencies and shares one
+`pubspec.lock`. Commit the root lockfile when dependencies change.
 
 ```sh
-(cd app && flutter pub get)
-(cd shared && dart pub get)
-(cd server && dart pub get)
+flutter pub get
 ```
 
 Run these commands from the repository root with Make, Dart, Flutter, and Docker
@@ -49,6 +49,8 @@ make push-server
 ```
 
 `build-server` includes both the server and its local `shared` dependency.
+The Docker build uses the root lockfile and limits the workspace to these
+two packages inside the image so it can use the standalone Dart SDK.
 `push-server` builds first, then pushes `REGISTRY/SERVER_IMAGE:SERVER_TAG`.
 Authenticate with `docker login` separately if the registry requires it.
 Use a new tag for each deployment.

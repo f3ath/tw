@@ -1,4 +1,6 @@
 **
+!pubspec.yaml
+!pubspec.lock
 !server/
 !server/pubspec.*
 !server/bin/
