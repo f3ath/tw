@@ -12,4 +12,15 @@ extension UsersApi on TwApiClient {
     )).resource;
     return resource?.toUser();
   }
+
+  Future<User> updateUser(String id, {required bool sampleGaragePromptDisabled}) async {
+    final response = await _jsonApi.updateResource(
+      ResourceType.users,
+      id,
+      attributes: {'sample_garage_prompt_disabled': sampleGaragePromptDisabled},
+    );
+    final resource = response.resource;
+    if (resource == null) throw InvalidResponse('Missing updated user');
+    return resource.toUser();
+  }
 }

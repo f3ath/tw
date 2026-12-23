@@ -11,6 +11,7 @@ import 'package:server/src/services/operations_controller.dart';
 import 'package:server/src/services/operations_dao.dart';
 import 'package:server/src/services/services_controller.dart';
 import 'package:server/src/services/services_dao.dart';
+import 'package:server/src/users/users_controller.dart';
 import 'package:server/src/users/users_dao.dart';
 import 'package:server/src/vehicles/vehicles_controller.dart';
 import 'package:server/src/vehicles/vehicles_dao.dart';
@@ -34,6 +35,7 @@ Map<String, Controller> createApiControllers({
 
   return {
     ResourceType.sessions: SessionsController(oauth, sessions, users, uriFor),
+    ResourceType.users: UsersController(users),
     ResourceType.vehicles: VehiclesController(
       vehicles,
       schedules,

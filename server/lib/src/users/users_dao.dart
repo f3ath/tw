@@ -14,8 +14,23 @@ WHERE id = @id:uuid
 '''),
       parameters: {'id': id},
     );
-    if (rows.isEmpty) return null;
-    return UserRecord.fromRow(rows.single);
+    return rows.isEmpty ? null : UserRecord.fromRow(rows.single);
+  }
+
+  Future<UserRecord?> updatePreferences(
+    String id, {
+    required bool sampleGaragePromptDisabled,
+  }) async {
+    final rows = await database.execute(
+      Sql.named('''
+UPDATE users
+SET sample_garage_prompt_disabled = @disabled:boolean, updated_at = @now:timestamp
+WHERE id = @id:uuid
+RETURNING *
+'''),
+      parameters: {'id': id, 'disabled': sampleGaragePromptDisabled, 'now': _now()},
+    );
+    return rows.isEmpty ? null : UserRecord.fromRow(rows.single);
   }
 
   Future<UserRecord> createOrUpdate({required String email, required String name}) async {
