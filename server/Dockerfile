@@ -1,11 +1,14 @@
 FROM dart:stable AS build
 
+WORKDIR /workspace
+
+COPY pubspec.yaml pubspec.lock ./
+COPY shared/pubspec.yaml shared/
+COPY server/pubspec.yaml server/
+# Resolve only the Dart packages so the builder doesn't need Flutter.
+RUN echo 'workspace: [server, shared]' > pubspec_overrides.yaml && dart pub get
+
 WORKDIR /workspace/server
-
-COPY shared/pubspec.* ../shared/
-COPY server/pubspec.* ./
-RUN dart pub get
-
 COPY shared/lib/ ../shared/lib/
 COPY server/bin/ bin/
 COPY server/lib/ lib/

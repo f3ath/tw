@@ -1,4 +1,5 @@
 name: shared
+resolution: workspace
 
 environment:
   sdk: ^3.13.0
