@@ -5,6 +5,7 @@ import 'package:app/app/vehicle_repo.dart';
 import 'package:app/app/schedule_repo.dart';
 import 'package:app/app/service_repo.dart';
 import 'package:app/app/operation_repo.dart';
+import 'package:app/data/open_web_link.dart';
 
 class const AppDependencies({
   super.key,
@@ -14,6 +15,7 @@ class const AppDependencies({
   required final ScheduleRepo scheduleRepo,
   required final ServiceRepo serviceRepo,
   required final OperationRepo operationRepo,
+  final Future<bool> Function(Uri) openLink = openWebLink,
 }) extends InheritedWidget {
   SampleGarageService get sampleGarageService => SampleGarageService(
     vehicleRepo: vehicleRepo,

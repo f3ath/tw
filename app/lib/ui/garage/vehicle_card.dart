@@ -1,3 +1,5 @@
+import 'package:app/app/app_dependencies.dart';
+import 'package:app/ui/garage/vehicle_details.dart';
 import 'package:app/ui/garage/vehicle_due_schedules.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
@@ -31,6 +33,7 @@ class const VehicleCard({
             ),
           ),
           VehicleDueSchedules(key: ValueKey(vehicle.id), vehicle: vehicle, asOf: asOf),
+          VehicleDetails(details: vehicle.details, onOpenLink: (uri) => _openLink(context, uri)),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Align(
@@ -46,6 +49,13 @@ class const VehicleCard({
         ],
       ),
     );
+  }
+
+  Future<void> _openLink(BuildContext context, Uri uri) async {
+    final opened = await AppDependencies.read(context).openLink(uri);
+    if (opened || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Could not open link.')));
   }
 }
 

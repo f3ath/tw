@@ -26,7 +26,7 @@ void main() {
       expect(find.text('1 yr 0 mon old'), findsOneWidget);
     });
 
-    testWidgets('shows overdue and due-soon schedules on the matching vehicle card', (
+    testWidgets('shows overdue and due-soon schedules above the matching vehicle details', (
       tester,
     ) async {
       final vehicle = Vehicle(
@@ -34,6 +34,7 @@ void main() {
         name: 'Civic',
         manufactureDate: CalendarDate(2008),
         mileageUnit: .km,
+        details: '## Engine',
         odometer: Odometer(date: CalendarDate(2009, 10, 14), value: 20000),
       );
       final harness = Harness(initialVehicles: [vehicle, samples.santaFe]);
@@ -60,15 +61,23 @@ void main() {
 
       await harness.pumpLoadedScreen(tester);
 
-      final card = GarageRobot(tester).findVehicleCard(vehicle.id);
-      final overdue = find.descendant(
-        of: card,
-        matching: find.text('Oil change — overdue by 200 km'),
-      );
-      final soon = find.descendant(of: card, matching: find.text('Brakes — due in 1 day'));
-      expect(overdue, findsOneWidget);
-      expect(soon, findsOneWidget);
-      expect(tester.getTopLeft(overdue).dy, lessThan(tester.getTopLeft(soon).dy));
+      final garage = GarageRobot(tester);
+      final card = garage.findVehicleCard(vehicle.id);
+      Finder cardText(String text) =>
+          find.descendant(of: card, matching: find.text(text, findRichText: true));
+
+      final overdue = cardText('Oil change — overdue by 200 km');
+      final soon = cardText('Brakes — due in 1 day');
+      final details = cardText('Engine');
+      final logService = garage.findVehicleNewServiceButton(vehicle.id);
+
+      void expectAbove(Finder upper, Finder lower) {
+        expect(tester.getRect(upper).bottom, lessThanOrEqualTo(tester.getRect(lower).top));
+      }
+
+      expectAbove(overdue, soon);
+      expectAbove(soon, details);
+      expectAbove(details, logService);
       expect(find.text('Check the pads'), findsNothing);
       expect(find.text('Replace the filter'), findsNothing);
     });
@@ -262,6 +271,7 @@ void main() {
         expect(findVehicleFormScreen, findsOne);
 
         await form.enterName('New Name');
+        await form.enterDetails('- Winter tires');
         await form.selectDayAndConfirm('13');
         await form.saveForm(pump: .settle);
 
@@ -269,6 +279,7 @@ void main() {
         expect(findVehicleFormScreen, findsNothing);
         expect(find.text(vehicle.name), findsNothing);
         expect(find.text('New Name'), findsOne);
+        expect(find.text('Winter tires', findRichText: true), findsOneWidget);
         expect(harness.repo.listCalls, equals(2));
       });
     });
