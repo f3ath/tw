@@ -14,6 +14,7 @@ class BackendVehicleRepo(final TwApiClient _client) implements VehicleRepo {
     required String name,
     required CalendarDate manufactureDate,
     required MileageUnit mileageUnit,
+    String details = '',
   }) async {
     try {
       await _client.createVehicle(
@@ -21,6 +22,7 @@ class BackendVehicleRepo(final TwApiClient _client) implements VehicleRepo {
         name: name,
         manufactureDate: manufactureDate,
         mileageUnit: mileageUnit,
+        details: details,
       );
     } on RequestFailure catch (error) {
       if (error.rawResponse.httpResponse.statusCode != 409) rethrow;
@@ -34,12 +36,14 @@ class BackendVehicleRepo(final TwApiClient _client) implements VehicleRepo {
     required String name,
     required CalendarDate manufactureDate,
     MileageUnit? mileageUnit,
+    String? details,
   }) async {
     await _client.updateVehicle(
       id,
       name: name,
       manufactureDate: manufactureDate,
       mileageUnit: mileageUnit,
+      details: details,
     );
   }
 

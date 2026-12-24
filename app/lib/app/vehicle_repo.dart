@@ -9,6 +9,7 @@ abstract interface class VehicleRepo {
     required String name,
     required CalendarDate manufactureDate,
     required MileageUnit mileageUnit,
+    String details = '',
   });
 
   Future<void> update(
@@ -16,6 +17,7 @@ abstract interface class VehicleRepo {
     required String name,
     required CalendarDate manufactureDate,
     MileageUnit? mileageUnit,
+    String? details,
   });
 
   Future<void> delete(String id);
