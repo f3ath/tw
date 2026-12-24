@@ -125,3 +125,9 @@ docker compose --env-file .env.local -f compose.local.yaml down
 
 A normal shutdown preserves PostgreSQL data in the `tw-local_postgres-data`
 volume. Use `down --volumes` only when you intend to erase the local database.
+
+## Connect to Postgres running in Docker
+
+```shell
+psql postgresql://tw_system:tw_system@localhost:5432/tw_e2e
+```

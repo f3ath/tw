@@ -122,7 +122,8 @@ deploy-ingress:
 	$(call deploy-chart,$(INGRESS_RELEASE),helm/ingress,INGRESS_VALUES_FILE)
 
 build-web:
-	cd "$(ROOT)/app" && $(FLUTTER) build web --release $(WEB_BUILD_FLAGS)
+	cd "$(ROOT)/app" && $(FLUTTER) build web --release \
+	  --dart-define=BUILD_TIME="$$(date -u '+%Y-%m-%d %H:%M UTC')" $(WEB_BUILD_FLAGS)
 	$(DOCKER) build $(if $(strip $(WEB_PLATFORM)),--platform "$(WEB_PLATFORM)") -f "$(ROOT)/app/Dockerfile" -t "$(WEB_IMAGE_REF)" "$(ROOT)"
 
 build-local-web:
