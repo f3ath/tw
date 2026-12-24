@@ -164,6 +164,7 @@ class VehicleFormRobot(super.tester) extends TestRobot {
   final findNameField = find.byKey(VehicleFormScreen.nameFieldKey);
   final findMileageUnitField = find.byKey(VehicleFormScreen.mileageUnitFieldKey);
   final findDateField = find.byKey(VehicleFormScreen.dateFieldKey);
+  final findDetailsField = find.byKey(VehicleFormScreen.detailsFieldKey);
   final findDatePickerDialog = find.byType(DatePickerDialog);
   final findSaveButton = find.byKey(VehicleFormScreen.saveButtonKey);
 
@@ -188,6 +189,8 @@ class VehicleFormRobot(super.tester) extends TestRobot {
   Future<void> saveForm({PumpMode pump = .frame}) => _tapSave(findSaveButton, pump: pump);
 
   Future<void> enterName(String name) => _enterText(findNameField, name);
+
+  Future<void> enterDetails(String value) => _enterText(findDetailsField, value);
 
   Future<void> selectDayAndConfirm(String day) =>
       _selectDatePickerDay(findDateField, day, confirm: true);

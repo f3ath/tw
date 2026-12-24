@@ -12,26 +12,29 @@ import '../test_dependencies.dart';
 
 void main() {
   group('VehicleFormScreen', () {
-    testWidgets('can scroll to Save in a short viewport', (tester) async {
+    testWidgets('can scroll and save multiline details in a short viewport', (tester) async {
       tester.view.physicalSize = const Size(400, 250);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final harness = Harness();
+      final vehicle = samples.santaFe;
+      final harness = Harness(vehicle: vehicle, initialVehicles: [vehicle]);
+      final form = VehicleFormRobot(tester);
       await harness.pumpForm(tester);
 
-      final save = find.byKey(VehicleFormScreen.saveButtonKey);
-      await tester.scrollUntilVisible(
-        save,
-        100,
-        scrollable: find
-            .descendant(of: find.byType(ListView), matching: find.byType(Scrollable))
-            .first,
-      );
+      const details = 'One\nTwo\nThree\nFour\nFive';
+      final scrollable = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(form.findDetailsField, 100, scrollable: scrollable);
+      await form.enterDetails(details);
       await tester.pumpAndSettle();
 
-      expect(save.hitTestable(), findsOneWidget);
-      expect(tester.takeException(), isNull);
+      await tester.scrollUntilVisible(form.findSaveButton, 100, scrollable: scrollable);
+      await tester.pumpAndSettle();
+      await form.saveForm(pump: .settle);
+
+      final saved = harness.repo.vehicles[vehicle.id]!;
+      expect(saved.details, details);
+      expect(saved.name, vehicle.name);
     });
 
     group('Creation', () {
@@ -96,13 +99,15 @@ void main() {
         });
       });
 
-      testWidgets('saves trimmed name, date, and mileage unit and returns success', (tester) async {
+      testWidgets('trims the name and preserves multiline details on save', (tester) async {
         final harness = Harness();
         final form = VehicleFormRobot(tester);
         await harness.pumpForm(tester);
         await form.enterName('  Ford T  ');
         await form.selectDayAndConfirm('13');
         await form.selectMileageUnit('km');
+        const details = 'Oil\n  0W-20\n';
+        await form.enterDetails(details);
 
         await form.saveForm(pump: .settle);
 
@@ -110,6 +115,7 @@ void main() {
         expect(await harness.result, isTrue);
         final created = harness.repo.vehicles.values.single;
         expect(created.name, equals('Ford T'));
+        expect(created.details, details);
         expect(created.manufactureDate, equals(CalendarDate(2009, 10, 13)));
         expect(created.mileageUnit, equals(MileageUnit.km));
       });
@@ -133,6 +139,7 @@ void main() {
         expect(form.dateError, isNull);
         expect(form.saveButton.enabled, isFalse);
         expect(tester.widget<TextFormField>(form.findNameField).enabled, isFalse);
+        expect(tester.widget<TextFormField>(form.findDetailsField).enabled, isFalse);
         expect(
           tester.widget<DropdownButtonFormField<MileageUnit>>(form.findMileageUnitField).onChanged,
           isNull,
@@ -172,6 +179,27 @@ void main() {
     });
 
     group('Editing', () {
+      for (final (action, details) in [('edits', 'New notes\n  Second line'), ('clears', '')]) {
+        testWidgets('prefills and $action details', (tester) async {
+          final vehicle = Vehicle(
+            'car',
+            name: 'Civic',
+            manufactureDate: CalendarDate(2008),
+            mileageUnit: .mi,
+            details: 'Original\n  notes',
+          );
+          final harness = Harness(vehicle: vehicle, initialVehicles: [vehicle]);
+          final form = VehicleFormRobot(tester);
+          await harness.pumpForm(tester);
+          expect(find.text(vehicle.details), findsOneWidget);
+
+          await form.enterDetails(details);
+          await form.saveForm(pump: .settle);
+
+          expect(harness.repo.vehicles[vehicle.id]!.details, details);
+        });
+      }
+
       testWidgets('prefills properties and allows changing mileage units', (tester) async {
         final vehicle = samples.santaFe;
         final harness = Harness(vehicle: vehicle, initialVehicles: samples.sampleVehicles);

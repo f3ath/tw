@@ -20,6 +20,7 @@ class const VehicleFormScreen({
   static const nameFieldKey = ValueKey('vehicle-name-field');
   static const mileageUnitFieldKey = ValueKey('vehicle-mileage-unit-field');
   static const dateFieldKey = ValueKey('vehicle-date-field');
+  static const detailsFieldKey = ValueKey('vehicle-details-field');
   static const saveButtonKey = ValueKey('vehicle-save-button');
 }
 
@@ -29,6 +30,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
   MileageUnit _mileageUnit = .mi;
   CalendarDate? _manufactureDate;
   String _name = '';
+  String _details = '';
   final _submission = FormSubmissionController();
   late final _draftId = ResourceId.generate();
 
@@ -101,6 +103,16 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
                 },
               ),
               const SizedBox(height: 16),
+              TextFormField(
+                key: VehicleFormScreen.detailsFieldKey,
+                initialValue: widget.vehicle?.details,
+                enabled: !_submission.isSubmitting,
+                decoration: const InputDecoration(labelText: 'Details (optional)'),
+                minLines: 3,
+                maxLines: 5,
+                onSaved: (value) => _details = value ?? '',
+              ),
+              const SizedBox(height: 16),
               FilledButton(
                 key: VehicleFormScreen.saveButtonKey,
                 onPressed: _submission.isSubmitting ? null : _saveForm,
@@ -157,6 +169,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
       await _repo.update(
         vehicle.id,
         name: _name,
+        details: _details,
         manufactureDate: _manufactureDate!,
         mileageUnit: _mileageUnit,
       );
@@ -164,6 +177,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
       await _repo.create(
         id: _draftId,
         name: _name,
+        details: _details,
         manufactureDate: _manufactureDate!,
         mileageUnit: _mileageUnit,
       );
