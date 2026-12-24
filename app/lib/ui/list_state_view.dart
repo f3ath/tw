@@ -13,6 +13,7 @@ class const ListStateView<T>({
   required final String errorMessage,
   required final String emptyMessage,
   required final Widget Function(T item) itemBuilder,
+  final EdgeInsetsGeometry? padding,
   final MainAxisSize errorMainAxisSize = MainAxisSize.min,
 }) extends StatelessWidget {
   @override
@@ -36,6 +37,7 @@ class const ListStateView<T>({
         return Center(child: Text(emptyMessage, key: emptyTextKey));
       }
       return ListView.builder(
+        padding: padding,
         itemCount: items.length,
         itemBuilder: (_, index) => itemBuilder(items[index]),
       );

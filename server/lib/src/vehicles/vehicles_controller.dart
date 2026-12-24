@@ -37,7 +37,7 @@ class VehiclesController(
   @override
   Future<Response> createResource(Request request, Target target, NewResource newResource) async {
     final resource = newResource.toResource(ResourceId.generate);
-    final attributes = resource.attributes;
+    final attributes = {'mileage_unit': MileageUnit.mi.name, 'details': '', ...resource.attributes};
     final name = _parseName(attributes['name']);
     final manufactureDate = parseDate(attributes['manufacture_date'], now: _now);
     if (name == null) {
@@ -46,18 +46,19 @@ class VehiclesController(
     if (manufactureDate == null) {
       return badRequest(OutboundErrorDocument([ErrorObject(title: 'Invalid date')]));
     }
-    final mileageUnit = resource.attributes.containsKey('mileage_unit')
-        ? resource.attributes['mileage_unit']
-        : MileageUnit.mi.name;
+    final mileageUnit = attributes['mileage_unit'];
     if (mileageUnit is! String || !MileageUnit.values.asNameMap().containsKey(mileageUnit)) {
       return badRequest();
     }
+    final details = attributes['details'];
+    if (details is! String) return badRequest();
     final VehicleRecord vehicle;
     try {
       vehicle = await _ownedVehicles(request.userId).create(
         id: resource.id,
         mileageUnit: MileageUnit.values.byName(mileageUnit),
         name: name,
+        details: details,
         manufactureDate: manufactureDate,
       );
     } on DuplicateId {
@@ -88,8 +89,10 @@ class VehiclesController(
     }
     final mileageUnit = unit is String ? MileageUnit.values.byName(unit) : null;
     final name = _parseName(attributes['name']);
+    final details = attributes['details'];
     final manufactureDate = parseDate(attributes['manufacture_date'], now: _now);
     if ((attributes.containsKey('name') && name == null) ||
+        (attributes.containsKey('details') && details is! String) ||
         (attributes.containsKey('manufacture_date') && manufactureDate == null)) {
       return badRequest();
     }
@@ -98,6 +101,7 @@ class VehiclesController(
       vehicle = await _ownedVehicles(request.userId).update(
         id: target.id,
         name: name,
+        details: details as String?,
         manufactureDate: manufactureDate,
         mileageUnit: mileageUnit,
       );

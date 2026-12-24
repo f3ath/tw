@@ -6,6 +6,7 @@ import 'package:shared/time.dart';
 class const VehicleRecord({
   required final String id,
   required final String name,
+  required final String details,
   required final String ownerId,
   required final CalendarDate manufactureDate,
   required final MileageUnit mileageUnit,
@@ -16,6 +17,7 @@ class const VehicleRecord({
   factory fromMap(Map<String, dynamic> map) => VehicleRecord(
     id: map['id'] as String,
     name: map['name'] as String,
+    details: map['details'] as String,
     ownerId: map['owner_id'] as String,
     manufactureDate: CalendarDate.fromDateTime(map['manufacture_date'] as DateTime),
     mileageUnit: MileageUnit.values.byName(map['mileage_unit'] as String),

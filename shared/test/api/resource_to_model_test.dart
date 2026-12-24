@@ -37,7 +37,7 @@ void main() {
     expect(resource.toSchedule().nextDue, (date: CalendarDate(2026, 7, 10), odometer: null));
   });
 
-  group('Vehicle odometer parsing', () {
+  group('Vehicle parsing', () {
     late Resource resource;
 
     setUp(() {
@@ -47,6 +47,17 @@ void main() {
           'manufacture_date': '2020-05-01',
           'mileage_unit': 'mi',
         });
+    });
+
+    test('defaults omitted details to an empty string', () {
+      expect(resource.toVehicle().details, isEmpty);
+    });
+
+    test('preserves multiline details', () {
+      const details = '## Engine\n- Oil\n  - 0W-20\n';
+      resource.attributes['details'] = details;
+
+      expect(resource.toVehicle().details, details);
     });
 
     test('preserves the reading and its calendar date', () {

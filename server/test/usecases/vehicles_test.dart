@@ -58,23 +58,53 @@ void main() {
         mileageUnit: unit,
       );
       expect(ResourceId.isValid(created.id), isTrue);
-      expect(created.name, 'Civic');
-      expect(created.manufactureDate, manufactured);
-      expect(created.mileageUnit, unit);
 
       final fetched = await client.fetchVehicle(created.id);
-      expect(fetched.id, created.id);
-      expect(fetched.name, created.name);
-      expect(fetched.manufactureDate, created.manufactureDate);
-      expect(fetched.mileageUnit, unit);
-
       final listed = (await client.listVehicles()).single;
+      expect(fetched.id, created.id);
       expect(listed.id, created.id);
-      expect(listed.name, created.name);
-      expect(listed.manufactureDate, created.manufactureDate);
-      expect(listed.mileageUnit, unit);
+      for (final vehicle in [created, fetched, listed]) {
+        expect(vehicle.name, 'Civic');
+        expect(vehicle.details, isEmpty);
+        expect(vehicle.manufactureDate, manufactured);
+        expect(vehicle.mileageUnit, unit);
+      }
     });
   }
+
+  test('creating a vehicle preserves multiline details', () async {
+    final client = await harness.login();
+    const details = '## Engine\n- Oil\n  - 0W-20\n';
+    final created = await client.createVehicle(
+      name: 'Civic',
+      manufactureDate: manufactured,
+      details: details,
+    );
+
+    expect(created.details, details);
+    expect((await client.fetchVehicle(created.id)).details, details);
+    expect((await client.listVehicles()).single.details, details);
+  });
+
+  test('vehicle updates preserve details until explicitly replaced or cleared', () async {
+    final client = await harness.login();
+    final vehicle = await client.createVehicle(
+      name: 'Civic',
+      manufactureDate: manufactured,
+      details: 'Original',
+    );
+    final id = vehicle.id;
+
+    const details = '## Tires\n- Front\n  - 32 psi\n';
+    final updated = await client.updateVehicle(id, details: details);
+    expect(updated!.details, details);
+
+    await client.updateVehicle(id, name: 'Renamed');
+    expect((await client.fetchVehicle(id)).details, details);
+
+    await client.updateVehicle(id, details: '');
+    expect((await client.fetchVehicle(id)).details, isEmpty);
+  });
 
   test('persist an explicit vehicle ID', () async {
     final client = await harness.login();

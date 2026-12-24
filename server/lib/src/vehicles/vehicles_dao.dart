@@ -10,6 +10,7 @@ class VehiclesDAO(final ScopedDatabase _database, {final Now _now = DateTime.now
   Future<VehicleRecord> create({
     required String id,
     required String name,
+    required String details,
     required CalendarDate manufactureDate,
     required MileageUnit mileageUnit,
   }) async {
@@ -17,13 +18,15 @@ class VehiclesDAO(final ScopedDatabase _database, {final Now _now = DateTime.now
     try {
       rows = await _database.execute(
         Sql.named('''
-INSERT INTO vehicles (id, name, manufacture_date, mileage_unit, created_at, updated_at)
-VALUES (@id:uuid, @name:text, @manufacture_date:date, @mileage_unit:text, @now:timestamp, @now:timestamp)
+INSERT INTO vehicles (id, name, details, manufacture_date, mileage_unit, created_at, updated_at)
+VALUES (@id:uuid, @name:text, @details:text, @manufacture_date:date, @mileage_unit:text,
+        @now:timestamp, @now:timestamp)
 RETURNING *
 '''),
         parameters: {
           'id': id,
           'name': name,
+          'details': details,
           'manufacture_date': manufactureDate.toDateTime(),
           'mileage_unit': mileageUnit.name,
           'now': _now(),
@@ -38,7 +41,8 @@ RETURNING *
   Future<List<VehicleRecord>> fetchAll() async {
     final rows = await _database.execute(
       Sql.named('''
-SELECT vehicle.id, vehicle.name, vehicle.owner_id, vehicle.manufacture_date, vehicle.mileage_unit,
+SELECT vehicle.id, vehicle.name, vehicle.details, vehicle.owner_id,
+       vehicle.manufacture_date, vehicle.mileage_unit,
        last_service.id AS last_service_id, last_service.vehicle_id AS last_service_vehicle_id,
        last_service.date AS last_service_date,
        last_service.odometer AS last_service_odometer, last_service.details AS last_service_details
@@ -88,6 +92,7 @@ SELECT EXISTS (
   Future<VehicleRecord?> update({
     required String id,
     String? name,
+    String? details,
     CalendarDate? manufactureDate,
     MileageUnit? mileageUnit,
   }) => _database.runTx((session) async {
@@ -118,6 +123,7 @@ LIMIT 1
       Sql.named('''
 UPDATE vehicles
 SET name = COALESCE(@name:text, name),
+    details = COALESCE(@details:text, details),
     manufacture_date = COALESCE(@manufacture_date:date, manufacture_date),
     mileage_unit = COALESCE(@mileage_unit:text, mileage_unit),
     updated_at = @now:timestamp
@@ -127,6 +133,7 @@ RETURNING *
       parameters: {
         'id': id,
         'name': name,
+        'details': details,
         'manufacture_date': manufactureDate?.toDateTime(),
         'mileage_unit': mileageUnit?.name,
         'now': _now(),

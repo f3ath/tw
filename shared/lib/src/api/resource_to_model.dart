@@ -7,6 +7,7 @@ extension ModelResource on Resource {
   Vehicle toVehicle() => Vehicle(
     id,
     name: attributes['name'] as String,
+    details: attributes['details'] as String? ?? '',
     manufactureDate:
         CalendarDate.tryParse(attributes['manufacture_date']) ??
         (throw const FormatException('Invalid manufacture_date')),

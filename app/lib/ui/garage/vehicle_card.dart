@@ -1,3 +1,5 @@
+import 'package:app/app/app_dependencies.dart';
+import 'package:app/ui/garage/vehicle_details.dart';
 import 'package:app/ui/garage/vehicle_due_schedules.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
@@ -24,28 +26,36 @@ class const VehicleCard({
             titleAlignment: ListTileTitleAlignment.top,
             title: Text(vehicle.name),
             subtitle: Text('${age.years > 0 ? '${age.years} yr ' : ''}${age.months} mon old'),
-            trailing: _VehicleMenu(
-              vehicleId: vehicle.id,
-              vehicleName: vehicle.name,
-              onAction: onAction,
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _logServiceButton(),
+                _VehicleMenu(vehicleId: vehicle.id, vehicleName: vehicle.name, onAction: onAction),
+              ],
             ),
           ),
           VehicleDueSchedules(key: ValueKey(vehicle.id), vehicle: vehicle, asOf: asOf),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                key: VehicleCard.newServiceButtonKey(vehicle.id),
-                onPressed: () => onAction(VehicleAction.newService),
-                icon: const Icon(Icons.add),
-                label: const Text('Log Service'),
-              ),
-            ),
-          ),
+          VehicleDetails(details: vehicle.details, onOpenLink: (uri) => _openLink(context, uri)),
         ],
       ),
     );
+  }
+
+  Widget _logServiceButton() => IconButton(
+    key: newServiceButtonKey(vehicle.id),
+    tooltip: 'Log Service',
+    onPressed: () => onAction(VehicleAction.newService),
+    icon: const Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [Icon(Icons.add, size: 18), Icon(Icons.build_outlined, size: 22)],
+    ),
+  );
+
+  Future<void> _openLink(BuildContext context, Uri uri) async {
+    final opened = await AppDependencies.read(context).openLink(uri);
+    if (opened || !context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('Could not open link.')));
   }
 }
 

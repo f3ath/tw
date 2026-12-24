@@ -49,12 +49,18 @@ class InMemoryVehicleRepo({Iterable<Vehicle> initialVehicles = const []}) implem
     required String name,
     required CalendarDate manufactureDate,
     required MileageUnit mileageUnit,
+    String details = '',
   }) async {
     createIds.add(id);
     await _createGate.wait();
     if (vehicles.containsKey(id)) throw const CreateConflict();
-    final v = Vehicle(id, name: name, manufactureDate: manufactureDate, mileageUnit: mileageUnit);
-    vehicles[v.id] = v;
+    vehicles[id] = Vehicle(
+      id,
+      name: name,
+      manufactureDate: manufactureDate,
+      mileageUnit: mileageUnit,
+      details: details,
+    );
   }
 
   @override
@@ -70,17 +76,19 @@ class InMemoryVehicleRepo({Iterable<Vehicle> initialVehicles = const []}) implem
     required String name,
     required CalendarDate manufactureDate,
     MileageUnit? mileageUnit,
+    String? details,
   }) async {
     await _updateGate.wait();
-    final v = vehicles[id];
-    if (v == null) {
+    final existing = vehicles[id];
+    if (existing == null) {
       throw StateError('Vehicle not found');
     }
     vehicles[id] = Vehicle(
       id,
       name: name,
       manufactureDate: manufactureDate,
-      mileageUnit: mileageUnit ?? v.mileageUnit,
+      mileageUnit: mileageUnit ?? existing.mileageUnit,
+      details: details ?? existing.details,
     );
   }
 
