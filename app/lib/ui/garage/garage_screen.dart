@@ -40,6 +40,11 @@ class const GarageScreen({
 }
 
 class _GarageScreenState extends State<GarageScreen> {
+  static const _addVehicleButtonHeight = 56.0; // Material 3 extended FAB default.
+
+  // Let the last card scroll above Add Vehicle with the same gap above and below the button.
+  static const _addVehicleClearance = _addVehicleButtonHeight + 2 * kFloatingActionButtonMargin;
+
   late final VehicleRepo _repo;
   late final ListViewModel<Vehicle> _model;
 
@@ -98,6 +103,9 @@ class _GarageScreenState extends State<GarageScreen> {
       ),
       body: ListStateView<Vehicle>(
         model: _model,
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.paddingOf(context).bottom + _addVehicleClearance,
+        ),
         loadingIndicatorKey: GarageScreen.loadingIndicatorKey,
         errorTextKey: GarageScreen.errorTextKey,
         retryButtonKey: GarageScreen.retryButtonKey,

@@ -13,6 +13,30 @@ import '../test_dependencies.dart';
 
 void main() {
   group('GarageScreen', () {
+    testWidgets('long details can scroll clear of Add Vehicle on a narrow screen', (tester) async {
+      tester.view.physicalSize = const Size(320, 600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final vehicle = Vehicle(
+        'vehicle-id',
+        name: 'Civic',
+        manufactureDate: CalendarDate(2008),
+        mileageUnit: .mi,
+        details: '- Inspect tires\n' * 30,
+      );
+      await Harness(initialVehicles: [vehicle]).pumpLoadedScreen(tester, userName: 'Sam');
+      final garage = GarageRobot(tester);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -2000));
+      await tester.pumpAndSettle();
+
+      final logService = garage.findVehicleNewServiceButton(vehicle.id);
+      final addVehicle = garage.findNewVehicleButton;
+      expect(logService.hitTestable(), findsOneWidget);
+      expect(tester.getRect(logService).bottom, lessThan(tester.getRect(addVehicle).top));
+    });
+
     testWidgets('shows vehicle age using the injected clock', (tester) async {
       final vehicle = Vehicle(
         'vehicle-id',

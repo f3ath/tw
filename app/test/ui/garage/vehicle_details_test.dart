@@ -1,8 +1,15 @@
 import 'package:app/ui/garage/vehicle_details.dart';
+import 'package:app/ui/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  testWidgets('details remain readable on a dark card', (tester) async {
+    await pumpDetails(tester, '## Engine\n- Coolant\n\n[Manual](https://example.com)');
+
+    await expectLater(tester, meetsGuideline(textContrastGuideline));
+  });
+
   testWidgets('renders headings and list items without Markdown markers', (tester) async {
     await pumpDetails(tester, '## Engine\n- Oil\n- Coolant');
 
@@ -49,7 +56,10 @@ Future<void> pumpDetails(WidgetTester tester, String details, {ValueChanged<Uri>
   final widget = VehicleDetails(details: details, onOpenLink: onOpenLink ?? (_) {});
   return tester.pumpWidget(
     MaterialApp(
-      home: Scaffold(body: Center(child: widget)),
+      theme: AppTheme.dark,
+      home: Scaffold(
+        body: Center(child: Card(child: widget)),
+      ),
     ),
   );
 }
