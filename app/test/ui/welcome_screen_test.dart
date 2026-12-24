@@ -9,6 +9,21 @@ import '../robots.dart';
 
 void main() {
   group('WelcomeScreen', () {
+    testWidgets('shows the build time in the bottom right only when provided', (tester) async {
+      const buildTime = String.fromEnvironment('BUILD_TIME');
+      await tester.pumpWidget(MaterialApp(home: WelcomeScreen(onLogin: () async {})));
+
+      if (buildTime.isEmpty) {
+        expect(find.textContaining('Built '), findsNothing);
+        return;
+      }
+
+      final screen = tester.getRect(find.byType(WelcomeScreen));
+      final caption = tester.getRect(find.text('Built $buildTime'));
+      expect(screen.right - caption.right, inInclusiveRange(0, 24));
+      expect(screen.bottom - caption.bottom, inInclusiveRange(0, 24));
+    });
+
     testWidgets('fits the logo above Google login on a narrow screen', (tester) async {
       const viewport = Size(320, 480);
       tester.view.devicePixelRatio = 1;

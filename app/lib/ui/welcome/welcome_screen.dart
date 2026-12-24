@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:app/app/auth/auth_exceptions.dart';
 
+const _buildTime = String.fromEnvironment('BUILD_TIME');
+
 class const WelcomeScreen({super.key, required final Future<void> Function() onLogin})
     extends StatefulWidget {
   @override
@@ -46,6 +48,7 @@ class _WelcomeScreenState() extends State<WelcomeScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
+    bottomNavigationBar: _buildTime.isEmpty ? null : const _BuildCaption(),
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
@@ -75,4 +78,24 @@ class _WelcomeScreenState() extends State<WelcomeScreen> {
       ),
     ),
   );
+}
+
+class const _BuildCaption() extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+      top: false,
+      minimum: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      child: Align(
+        alignment: Alignment.bottomRight,
+        heightFactor: 1,
+        child: Text(
+          'Built $_buildTime',
+          textAlign: TextAlign.right,
+          style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+      ),
+    );
+  }
 }
