@@ -10,6 +10,7 @@ class VehiclesDAO(final ScopedDatabase _database, {final Now _now = DateTime.now
   Future<VehicleRecord> create({
     required String id,
     required String name,
+    required String details,
     required CalendarDate manufactureDate,
     required MileageUnit mileageUnit,
   }) async {
@@ -17,13 +18,15 @@ class VehiclesDAO(final ScopedDatabase _database, {final Now _now = DateTime.now
     try {
       rows = await _database.execute(
         Sql.named('''
-INSERT INTO vehicles (id, name, manufacture_date, mileage_unit, created_at, updated_at)
-VALUES (@id:uuid, @name:text, @manufacture_date:date, @mileage_unit:text, @now:timestamp, @now:timestamp)
+INSERT INTO vehicles (id, name, details, manufacture_date, mileage_unit, created_at, updated_at)
+VALUES (@id:uuid, @name:text, @details:text, @manufacture_date:date, @mileage_unit:text,
+        @now:timestamp, @now:timestamp)
 RETURNING *
 '''),
         parameters: {
           'id': id,
           'name': name,
+          'details': details,
           'manufacture_date': manufactureDate.toDateTime(),
           'mileage_unit': mileageUnit.name,
           'now': _now(),

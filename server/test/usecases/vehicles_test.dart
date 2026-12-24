@@ -72,6 +72,20 @@ void main() {
     });
   }
 
+  test('creating a vehicle preserves multiline details', () async {
+    final client = await harness.login();
+    const details = '## Engine\n- Oil\n  - 0W-20\n';
+    final created = await client.createVehicle(
+      name: 'Civic',
+      manufactureDate: manufactured,
+      details: details,
+    );
+
+    expect(created.details, details);
+    expect((await client.fetchVehicle(created.id)).details, details);
+    expect((await client.listVehicles()).single.details, details);
+  });
+
   test('persist an explicit vehicle ID', () async {
     final client = await harness.login();
     final id = ResourceId.generate();

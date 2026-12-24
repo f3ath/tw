@@ -6,9 +6,11 @@ extension VehiclesApi on TwApiClient {
     required String name,
     required CalendarDate manufactureDate,
     MileageUnit mileageUnit = MileageUnit.mi,
+    String details = '',
   }) async {
     final attributes = {
       'name': name,
+      if (details.isNotEmpty) 'details': details,
       'manufacture_date': manufactureDate.toIsoDateString(),
       'mileage_unit': mileageUnit.name,
     };
