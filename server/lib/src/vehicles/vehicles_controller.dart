@@ -89,8 +89,10 @@ class VehiclesController(
     }
     final mileageUnit = unit is String ? MileageUnit.values.byName(unit) : null;
     final name = _parseName(attributes['name']);
+    final details = attributes['details'];
     final manufactureDate = parseDate(attributes['manufacture_date'], now: _now);
     if ((attributes.containsKey('name') && name == null) ||
+        (attributes.containsKey('details') && details is! String) ||
         (attributes.containsKey('manufacture_date') && manufactureDate == null)) {
       return badRequest();
     }
@@ -99,6 +101,7 @@ class VehiclesController(
       vehicle = await _ownedVehicles(request.userId).update(
         id: target.id,
         name: name,
+        details: details as String?,
         manufactureDate: manufactureDate,
         mileageUnit: mileageUnit,
       );

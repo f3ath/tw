@@ -36,12 +36,14 @@ extension VehiclesApi on TwApiClient {
     String? name,
     CalendarDate? manufactureDate,
     MileageUnit? mileageUnit,
+    String? details,
   }) async {
     final response = await _jsonApi.updateResource(
       ResourceType.vehicles,
       id,
       attributes: {
         'name': ?name,
+        'details': ?details,
         'mileage_unit': ?mileageUnit?.name,
         if (manufactureDate != null) 'manufacture_date': manufactureDate.toIsoDateString(),
       },

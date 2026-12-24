@@ -86,6 +86,26 @@ void main() {
     expect((await client.listVehicles()).single.details, details);
   });
 
+  test('vehicle updates preserve details until explicitly replaced or cleared', () async {
+    final client = await harness.login();
+    final vehicle = await client.createVehicle(
+      name: 'Civic',
+      manufactureDate: manufactured,
+      details: 'Original',
+    );
+    final id = vehicle.id;
+
+    const details = '## Tires\n- Front\n  - 32 psi\n';
+    final updated = await client.updateVehicle(id, details: details);
+    expect(updated!.details, details);
+
+    await client.updateVehicle(id, name: 'Renamed');
+    expect((await client.fetchVehicle(id)).details, details);
+
+    await client.updateVehicle(id, details: '');
+    expect((await client.fetchVehicle(id)).details, isEmpty);
+  });
+
   test('persist an explicit vehicle ID', () async {
     final client = await harness.login();
     final id = ResourceId.generate();

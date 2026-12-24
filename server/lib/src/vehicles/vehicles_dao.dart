@@ -92,6 +92,7 @@ SELECT EXISTS (
   Future<VehicleRecord?> update({
     required String id,
     String? name,
+    String? details,
     CalendarDate? manufactureDate,
     MileageUnit? mileageUnit,
   }) => _database.runTx((session) async {
@@ -122,6 +123,7 @@ LIMIT 1
       Sql.named('''
 UPDATE vehicles
 SET name = COALESCE(@name:text, name),
+    details = COALESCE(@details:text, details),
     manufacture_date = COALESCE(@manufacture_date:date, manufacture_date),
     mileage_unit = COALESCE(@mileage_unit:text, mileage_unit),
     updated_at = @now:timestamp
@@ -131,6 +133,7 @@ RETURNING *
       parameters: {
         'id': id,
         'name': name,
+        'details': details,
         'manufacture_date': manufactureDate?.toDateTime(),
         'mileage_unit': mileageUnit?.name,
         'now': _now(),
