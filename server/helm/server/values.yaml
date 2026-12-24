@@ -2,6 +2,7 @@ image: tw-server:local
 imagePullPolicy: IfNotPresent
 baseUri: http://localhost:8080/api/v0
 oauthSecret: server-oauth
+replicas: 3
 database:
   host: pg
   port: 5432
