@@ -27,14 +27,14 @@ void main() {
       );
       await Harness(initialVehicles: [vehicle]).pumpLoadedScreen(tester, userName: 'Sam');
       final garage = GarageRobot(tester);
+      expect(garage.findVehicleNewServiceButton(vehicle.id).hitTestable(), findsOneWidget);
 
       await tester.drag(find.byType(ListView), const Offset(0, -2000));
       await tester.pumpAndSettle();
 
-      final logService = garage.findVehicleNewServiceButton(vehicle.id);
+      final card = garage.findVehicleCard(vehicle.id);
       final addVehicle = garage.findNewVehicleButton;
-      expect(logService.hitTestable(), findsOneWidget);
-      expect(tester.getRect(logService).bottom, lessThan(tester.getRect(addVehicle).top));
+      expect(tester.getRect(card).bottom, lessThan(tester.getRect(addVehicle).top));
     });
 
     testWidgets('shows vehicle age using the injected clock', (tester) async {
@@ -99,9 +99,9 @@ void main() {
         expect(tester.getRect(upper).bottom, lessThanOrEqualTo(tester.getRect(lower).top));
       }
 
+      expectAbove(logService, overdue);
       expectAbove(overdue, soon);
       expectAbove(soon, details);
-      expectAbove(details, logService);
       expect(find.text('Check the pads'), findsNothing);
       expect(find.text('Replace the filter'), findsNothing);
     });
