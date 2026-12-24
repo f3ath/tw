@@ -6,6 +6,7 @@ class VehicleResource(VehicleRecord record) extends Resource {
   this : super(ResourceType.vehicles, record.id) {
     attributes.addAll({
       'name': record.name,
+      'details': record.details,
       'mileage_unit': record.mileageUnit.name,
       'manufacture_date': record.manufactureDate.toIsoDateString(),
     });

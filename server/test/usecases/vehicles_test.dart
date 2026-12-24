@@ -58,21 +58,17 @@ void main() {
         mileageUnit: unit,
       );
       expect(ResourceId.isValid(created.id), isTrue);
-      expect(created.name, 'Civic');
-      expect(created.manufactureDate, manufactured);
-      expect(created.mileageUnit, unit);
 
       final fetched = await client.fetchVehicle(created.id);
-      expect(fetched.id, created.id);
-      expect(fetched.name, created.name);
-      expect(fetched.manufactureDate, created.manufactureDate);
-      expect(fetched.mileageUnit, unit);
-
       final listed = (await client.listVehicles()).single;
+      expect(fetched.id, created.id);
       expect(listed.id, created.id);
-      expect(listed.name, created.name);
-      expect(listed.manufactureDate, created.manufactureDate);
-      expect(listed.mileageUnit, unit);
+      for (final vehicle in [created, fetched, listed]) {
+        expect(vehicle.name, 'Civic');
+        expect(vehicle.details, isEmpty);
+        expect(vehicle.manufactureDate, manufactured);
+        expect(vehicle.mileageUnit, unit);
+      }
     });
   }
 

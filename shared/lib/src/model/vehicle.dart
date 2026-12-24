@@ -6,6 +6,7 @@ class const Vehicle(
   required final String name,
   required final CalendarDate manufactureDate,
   required final MileageUnit mileageUnit,
+  final String details = '',
   final Odometer? odometer,
 });
 

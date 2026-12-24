@@ -38,7 +38,8 @@ RETURNING *
   Future<List<VehicleRecord>> fetchAll() async {
     final rows = await _database.execute(
       Sql.named('''
-SELECT vehicle.id, vehicle.name, vehicle.owner_id, vehicle.manufacture_date, vehicle.mileage_unit,
+SELECT vehicle.id, vehicle.name, vehicle.details, vehicle.owner_id,
+       vehicle.manufacture_date, vehicle.mileage_unit,
        last_service.id AS last_service_id, last_service.vehicle_id AS last_service_vehicle_id,
        last_service.date AS last_service_date,
        last_service.odometer AS last_service_odometer, last_service.details AS last_service_details
