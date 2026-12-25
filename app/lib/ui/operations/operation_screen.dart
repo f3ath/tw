@@ -1,10 +1,7 @@
 import 'package:app/app/app_dependencies.dart';
-import 'package:app/app/operation_repo.dart';
 import 'package:app/app/vehicle_service.dart';
-import 'package:app/ui/confirm_delete_and_refresh.dart';
-import 'package:app/ui/list_state_view.dart';
-import 'package:app/ui/list_view_model.dart';
-import 'package:app/ui/open_and_refresh.dart';
+import 'package:app/ui/list_actions.dart';
+import 'package:app/ui/list_screen.dart';
 import 'package:app/ui/operations/operation_card.dart';
 import 'package:app/ui/operations/operation_form_screen.dart';
 import 'package:app/ui/operations/service_info_text.dart';
@@ -12,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 
 class const OperationScreen({super.key, required final VehicleService vehicleService})
-    extends StatefulWidget {
+    extends StatelessWidget {
   static const vehicleNameTextKey = ValueKey('operations-vehicle-name');
   static const loadingIndicatorKey = ValueKey('operations-loading-indicator');
   static const errorTextKey = ValueKey('operations-error-text');
@@ -24,30 +21,12 @@ class const OperationScreen({super.key, required final VehicleService vehicleSer
   static ValueKey<String> operationKey(String id) => ValueKey('operation-$id');
 
   @override
-  State<OperationScreen> createState() => _OperationScreenState();
-}
-
-class _OperationScreenState extends State<OperationScreen> {
-  late final OperationRepo _repo;
-  late final ListViewModel<Operation> _model;
-
-  @override
-  void initState() {
-    super.initState();
-    _repo = AppDependencies.read(context).operationRepo;
-    _model = ListViewModel<Operation>(fetch: () => _repo.list(widget.vehicleService.service.id));
-    _model.load();
-  }
-
-  @override
-  void dispose() {
-    _model.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final repo = AppDependencies.read(context).operationRepo;
+    return ListScreen<Operation>(
+      key: ValueKey(vehicleService.service.id),
+      fetch: () => repo.list(vehicleService.service.id),
+      delete: repo.delete,
       appBar: AppBar(
         title: Row(
           children: [
@@ -59,14 +38,14 @@ class _OperationScreenState extends State<OperationScreen> {
                 crossAxisAlignment: .start,
                 children: [
                   Text(
-                    widget.vehicleService.vehicle.name,
-                    key: OperationScreen.vehicleNameTextKey,
+                    vehicleService.vehicle.name,
+                    key: vehicleNameTextKey,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   ServiceInfoText(
-                    service: widget.vehicleService.service,
-                    mileageUnit: widget.vehicleService.vehicle.mileageUnit,
+                    service: vehicleService.service,
+                    mileageUnit: vehicleService.vehicle.mileageUnit,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
@@ -75,50 +54,33 @@ class _OperationScreenState extends State<OperationScreen> {
           ],
         ),
       ),
-      body: ListStateView<Operation>(
-        model: _model,
-        loadingIndicatorKey: OperationScreen.loadingIndicatorKey,
-        errorTextKey: OperationScreen.errorTextKey,
-        retryButtonKey: OperationScreen.retryButtonKey,
-        emptyTextKey: OperationScreen.emptyTextKey,
-        errorMessage: 'Error loading operations',
-        emptyMessage: 'No operations yet',
-        itemBuilder: _buildOperationCard,
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: OperationScreen.addButtonKey,
-        icon: const Icon(Icons.add),
-        label: const Text('New Operation'),
-        onPressed: () => _openOperationForm(),
-      ),
+      loadingIndicatorKey: loadingIndicatorKey,
+      errorTextKey: errorTextKey,
+      retryButtonKey: retryButtonKey,
+      emptyTextKey: emptyTextKey,
+      errorMessage: 'Error loading operations',
+      emptyMessage: 'No operations yet',
+      deleteErrorSnackBarKey: deleteErrorSnackBarKey,
+      addButtonKey: addButtonKey,
+      addLabel: 'New Operation',
+      addScreen: _form,
+      itemBuilder: _buildCard,
     );
   }
 
-  OperationCard _buildOperationCard(Operation operation) => OperationCard(
-    key: OperationScreen.operationKey(operation.id),
+  OperationFormScreen _form([Operation? operation]) =>
+      OperationFormScreen(vehicleService: vehicleService, operation: operation);
+
+  OperationCard _buildCard(Operation operation, ListActions actions) => OperationCard(
+    key: operationKey(operation.id),
     operation: operation,
-    onAction: (action) {
-      switch (action) {
-        case OperationAction.edit:
-          _openOperationForm(operation: operation);
-        case OperationAction.delete:
-          _deleteOperation(operation);
-      }
+    onAction: (action) => switch (action) {
+      .edit => actions.open(_form(operation)),
+      .delete => actions.confirmDelete(
+        operation.id,
+        title: 'Delete operation?',
+        message: 'Delete "${operation.name}"? This cannot be undone.',
+      ),
     },
-  );
-
-  Future<void> _deleteOperation(Operation operation) => confirmDeleteAndRefresh(
-    context: context,
-    title: 'Delete operation?',
-    message: 'Delete "${operation.name}"? This cannot be undone.',
-    delete: () => _repo.delete(operation.id),
-    refresh: _model.load,
-    errorSnackBarKey: OperationScreen.deleteErrorSnackBarKey,
-  );
-
-  Future<void> _openOperationForm({Operation? operation}) => openAndRefresh(
-    context: context,
-    screen: OperationFormScreen(vehicleService: widget.vehicleService, operation: operation),
-    refresh: _model.load,
   );
 }

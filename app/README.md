@@ -84,8 +84,11 @@ curl -fsS -o /dev/null https://web.twdiy.app/flutter_bootstrap.js
 - `AppDependencies` sits above `MaterialApp` / Navigator. Screens read and retain
   their repositories without listening for replacements. Rebuilding a screen does
   not reload its list or replace its repository.
-- Screens own navigation, dialogs, and model disposal. Cards render resources and
-  emit typed actions. Import Material widgets from `package:material_ui/material_ui.dart`.
+- `ListScreen<T>` owns the list model, initial load, and disposal. Garage, schedule,
+  service, and operation screens supply the app bar, cards, and forms. Lists scoped
+  to a vehicle or service use its ID as the widget key.
+- Cards render resources and emit typed actions. Import Material widgets from
+  `package:material_ui/material_ui.dart`.
 - `ListViewModel<T>` takes a fetch callback and exposes immutable items plus loading
   and error state. Only the latest load may update state or notify; stale completions
   and completions after disposal are ignored. Loading after disposal is a no-op.
@@ -96,7 +99,7 @@ curl -fsS -o /dev/null https://web.twdiy.app/flutter_bootstrap.js
 - Lists reload when a child screen closes, including after cancellation. Returning
   from the background does not trigger a reload. The garage also reloads when the
   sample prompt closes. Only service creation returns a resource for navigation.
-- `confirmDeleteAndRefresh` handles confirmation, deletion, and error feedback.
+- `ListActions` handles navigation, deletion confirmation, and error feedback.
   After a confirmed deletion attempt, it reloads the list even on failure.
 - `LoadingView`, `ErrorRetryView`, `DateFormField`, and schedule interval widgets
   share presentation. Stable screen-owned keys support widget tests.

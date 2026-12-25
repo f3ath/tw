@@ -30,4 +30,3 @@ This file applies to the `server` package.
 - Use `SELECT *` and `RETURNING *` when reading a complete record from one table. Keep explicit columns for joins, partial reads, validation, existence checks, and `RETURNING id`.
 - Always write SQL as multiline text blocks.
 - Split SQL across lines by clause: verb, tables, `WHERE`, and `RETURNING`.
-- The tests must interact with the server only via TwApiClient, never directly call JSON:API endpoints

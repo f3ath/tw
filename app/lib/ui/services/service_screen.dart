@@ -1,17 +1,14 @@
 import 'package:app/app/app_dependencies.dart';
-import 'package:app/app/service_repo.dart';
 import 'package:app/app/vehicle_service.dart';
-import 'package:app/ui/confirm_delete_and_refresh.dart';
-import 'package:app/ui/list_state_view.dart';
-import 'package:app/ui/list_view_model.dart';
-import 'package:app/ui/open_and_refresh.dart';
+import 'package:app/ui/list_actions.dart';
+import 'package:app/ui/list_screen.dart';
 import 'package:app/ui/operations/operation_screen.dart';
 import 'package:app/ui/services/service_card.dart';
 import 'package:app/ui/services/service_form_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 
-class const ServiceScreen({super.key, required final Vehicle vehicle}) extends StatefulWidget {
+class const ServiceScreen({super.key, required final Vehicle vehicle}) extends StatelessWidget {
   static const addButtonKey = ValueKey('services-add-button');
   static const loadingIndicatorKey = ValueKey('services-loading-indicator');
   static const errorTextKey = ValueKey('services-error-text');
@@ -22,104 +19,54 @@ class const ServiceScreen({super.key, required final Vehicle vehicle}) extends S
   static ValueKey<String> serviceKey(String id) => ValueKey('service-$id');
 
   @override
-  State<ServiceScreen> createState() => _ServiceScreenState();
-}
-
-class _ServiceScreenState extends State<ServiceScreen> {
-  late final ServiceRepo _repo;
-  late final ListViewModel<Service> _model;
-
-  @override
-  void initState() {
-    super.initState();
-    _repo = AppDependencies.read(context).serviceRepo;
-    _model = ListViewModel<Service>(fetch: () => _repo.list(widget.vehicle.id));
-    _model.load();
-  }
-
-  @override
-  void dispose() {
-    _model.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final actions = _ServiceActions(
-      context: context,
-      vehicle: widget.vehicle,
-      delete: _repo.delete,
-      reload: _model.load,
-    );
-    return Scaffold(
+    final repo = AppDependencies.read(context).serviceRepo;
+    return ListScreen<Service>(
+      key: ValueKey(vehicle.id),
+      fetch: () => repo.list(vehicle.id),
+      delete: repo.delete,
       appBar: AppBar(
         title: Row(
           children: [
             const Icon(Icons.build_outlined, size: 30),
             const SizedBox(width: 10),
-            Expanded(child: Text(widget.vehicle.name, overflow: TextOverflow.ellipsis)),
+            Expanded(child: Text(vehicle.name, overflow: TextOverflow.ellipsis)),
           ],
         ),
       ),
-      body: ListStateView<Service>(
-        model: _model,
-        loadingIndicatorKey: ServiceScreen.loadingIndicatorKey,
-        errorTextKey: ServiceScreen.errorTextKey,
-        retryButtonKey: ServiceScreen.retryButtonKey,
-        emptyTextKey: ServiceScreen.emptyTextKey,
-        errorMessage: 'Error loading services',
-        emptyMessage: 'No services yet',
-        itemBuilder: (service) => _buildServiceCard(service, actions),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: ServiceScreen.addButtonKey,
-        icon: const Icon(Icons.add),
-        label: const Text('Log Service'),
-        onPressed: () => actions.openForm(),
-      ),
+      loadingIndicatorKey: loadingIndicatorKey,
+      errorTextKey: errorTextKey,
+      retryButtonKey: retryButtonKey,
+      emptyTextKey: emptyTextKey,
+      errorMessage: 'Error loading services',
+      emptyMessage: 'No services yet',
+      deleteErrorSnackBarKey: deleteErrorSnackBarKey,
+      addButtonKey: addButtonKey,
+      addLabel: 'Log Service',
+      addScreen: _form,
+      itemBuilder: _buildCard,
     );
   }
 
-  ServiceCard _buildServiceCard(Service service, _ServiceActions actions) => ServiceCard(
-    key: ServiceScreen.serviceKey(service.id),
+  ServiceFormScreen _form([Service? service]) =>
+      ServiceFormScreen(vehicle: vehicle, service: service);
+
+  ServiceCard _buildCard(Service service, ListActions actions) => ServiceCard(
+    key: serviceKey(service.id),
     service: service,
-    mileageUnit: widget.vehicle.mileageUnit,
-    onAction: (action) => actions.handle(action, service),
-  );
-}
-
-class const _ServiceActions({
-  required final BuildContext context,
-  required final Vehicle vehicle,
-  required final Future<void> Function(String) delete,
-  required final Future<void> Function() reload,
-}) {
-  Future<void> handle(ServiceAction action, Service service) => switch (action) {
-    .operations => _openOperations(service),
-    .edit => openForm(service: service),
-    .delete => _deleteService(service),
-  };
-
-  Future<void> _openOperations(Service service) => openAndRefresh(
-    context: context,
-    screen: OperationScreen(
-      vehicleService: VehicleService(vehicle: vehicle, service: service),
-    ),
-    refresh: reload,
-  );
-
-  Future<void> _deleteService(Service service) => confirmDeleteAndRefresh(
-    context: context,
-    title: 'Delete service?',
-    message: 'Delete this service? This cannot be undone.',
-    delete: () => delete(service.id),
-    refresh: reload,
-    errorSnackBarKey: ServiceScreen.deleteErrorSnackBarKey,
-  );
-
-  Future<void> openForm({Service? service}) => openAndRefresh(
-    context: context,
-    screen: ServiceFormScreen(vehicle: vehicle, service: service),
-    refresh: reload,
+    mileageUnit: vehicle.mileageUnit,
+    onAction: (action) => switch (action) {
+      .operations => actions.open(
+        OperationScreen(
+          vehicleService: VehicleService(vehicle: vehicle, service: service),
+        ),
+      ),
+      .edit => actions.open(_form(service)),
+      .delete => actions.confirmDelete(
+        service.id,
+        title: 'Delete service?',
+        message: 'Delete this service? This cannot be undone.',
+      ),
+    },
   );
 }
