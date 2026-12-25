@@ -53,7 +53,6 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(findScheduleFormScreen, findsNothing);
-          expect(await harness.result, isTrue);
           final updated = harness.repo.schedules[samples.oilChange.id]!;
           expect(harness.repo.schedules, hasLength(2));
           expect(harness.repo.createIds, isEmpty);
@@ -102,7 +101,6 @@ void main() {
         await form.saveForm(pump: .settle);
 
         expect(findScheduleFormScreen, findsNothing);
-        expect(await harness.result, isTrue);
         expect(harness.repo.schedules, hasLength(2));
 
         final updated = harness.repo.schedules[samples.oilChange.id]!;
@@ -159,7 +157,6 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(findScheduleFormScreen, findsNothing);
-          expect(await harness.result, isTrue);
 
           final created = harness.repo.schedules.values.singleWhere((s) => s.name == 'Inspection');
           expect(created.vehicleId, equals(samples.santaFe.id));
@@ -272,7 +269,6 @@ void main() {
         await form.saveForm(pump: .settle);
 
         expect(findScheduleFormScreen, findsNothing);
-        expect(await harness.result, isTrue);
         expect(harness.repo.createIds, [draftId, draftId]);
         expect(harness.repo.schedules.keys, [draftId]);
       });
@@ -287,7 +283,6 @@ class Harness({
 }) {
   final repo = InMemoryScheduleRepo(initialSchedules: initialSchedules);
   final _navigatorKey = GlobalKey<NavigatorState>();
-  late Future<bool?> result;
 
   Future<void> pumpForm(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -296,7 +291,7 @@ class Harness({
         child: MaterialApp(navigatorKey: _navigatorKey, home: const Scaffold()),
       ),
     );
-    result = _navigatorKey.currentState!.push<bool>(
+    _navigatorKey.currentState!.push<void>(
       MaterialPageRoute(
         builder: (_) => ScheduleFormScreen(vehicle: vehicle, schedule: schedule),
       ),

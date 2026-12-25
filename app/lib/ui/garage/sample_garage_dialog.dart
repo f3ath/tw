@@ -7,13 +7,11 @@ class const SampleGarageDialog({super.key, required final String userId}) extend
   static const declineButtonKey = ValueKey('sample-garage-decline');
   static const addButtonKey = ValueKey('sample-garage-add');
 
-  static Future<bool> show(BuildContext context, String userId) async =>
-      await showDialog<bool>(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => SampleGarageDialog(userId: userId),
-      ) ??
-      false;
+  static Future<void> show(BuildContext context, String userId) => showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => SampleGarageDialog(userId: userId),
+  );
 
   @override
   State<SampleGarageDialog> createState() => _SampleGarageDialogState();
@@ -23,7 +21,6 @@ class _SampleGarageDialogState extends State<SampleGarageDialog> {
   final _submission = FormSubmissionController();
   var _dontShowAgain = false;
   var _preferenceSaved = false;
-  var _creationAttempted = false;
   String? _error;
 
   bool get _shouldSavePreference => _dontShowAgain && !_preferenceSaved;
@@ -55,7 +52,6 @@ class _SampleGarageDialogState extends State<SampleGarageDialog> {
         _preferenceSaved = true;
       }
       if (!create || !mounted) return;
-      _creationAttempted = true;
       try {
         await dependencies.sampleGarageService.create();
       } on CreateConflict {
@@ -65,7 +61,7 @@ class _SampleGarageDialogState extends State<SampleGarageDialog> {
     if (!mounted) return;
     switch (result) {
       case SubmissionSuccess():
-        Navigator.of(context).pop(_creationAttempted);
+        Navigator.of(context).pop();
       case SubmissionFailure():
         setState(() {
           _error = _shouldSavePreference

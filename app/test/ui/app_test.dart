@@ -232,20 +232,27 @@ void _testSampleGarageErrors() {
     expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
   });
 
-  testWidgets('refreshes the garage if another vehicle appeared before approval', (tester) async {
-    final app = await _loginToEmptyGarage(tester);
-    final vehicle = samples.santaFe;
-    await app.vehicleRepo.create(
-      id: vehicle.id,
-      name: vehicle.name,
-      mileageUnit: vehicle.mileageUnit,
-      manufactureDate: vehicle.manufactureDate,
-    );
-    final garage = GarageRobot(tester);
-    await garage.addSampleVehicle();
-    expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
-    expect(_samplePrompt, findsNothing);
-  });
+  for (final approve in [true, false]) {
+    final action = approve ? 'approval' : 'decline';
+    testWidgets('refreshes the garage if another vehicle appeared before $action', (tester) async {
+      final app = await _loginToEmptyGarage(tester);
+      final vehicle = samples.santaFe;
+      await app.vehicleRepo.create(
+        id: vehicle.id,
+        name: vehicle.name,
+        mileageUnit: vehicle.mileageUnit,
+        manufactureDate: vehicle.manufactureDate,
+      );
+      final garage = GarageRobot(tester);
+      if (approve) {
+        await garage.addSampleVehicle();
+      } else {
+        await garage.declineSampleVehicle();
+      }
+      expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
+      expect(_samplePrompt, findsNothing);
+    });
+  }
 }
 
 void _testOperationRepository() {

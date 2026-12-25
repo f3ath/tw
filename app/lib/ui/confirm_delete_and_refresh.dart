@@ -18,20 +18,6 @@ Future<void> confirmDeleteAndRefresh({
     ),
   );
   if (confirmed != true || !context.mounted) return;
-  await deleteAndRefresh(
-    context: context,
-    delete: delete,
-    refresh: refresh,
-    errorSnackBarKey: errorSnackBarKey,
-  );
-}
-
-Future<void> deleteAndRefresh({
-  required BuildContext context,
-  required Future<void> Function() delete,
-  required Future<void> Function() refresh,
-  required Key errorSnackBarKey,
-}) async {
   try {
     await delete();
   } on Exception {

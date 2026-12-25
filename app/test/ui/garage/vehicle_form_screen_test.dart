@@ -112,7 +112,6 @@ void main() {
         await form.saveForm(pump: .settle);
 
         expect(findVehicleFormScreen, findsNothing);
-        expect(await harness.result, isTrue);
         final created = harness.repo.vehicles.values.single;
         expect(created.name, equals('Ford T'));
         expect(created.details, details);
@@ -170,7 +169,6 @@ void main() {
 
         await form.saveForm(pump: .settle);
 
-        expect(await harness.result, isTrue);
         expect(findVehicleFormScreen, findsNothing);
         expect(harness.repo.vehicles.values.single.name, equals('Ford T'));
         expect(harness.repo.createIds, [draftId, draftId]);
@@ -215,9 +213,7 @@ void main() {
         );
       });
 
-      testWidgets('updates the original vehicle and returns success without creating another', (
-        tester,
-      ) async {
+      testWidgets('updates the original vehicle without creating another', (tester) async {
         final vehicle = samples.santaFe;
         final harness = Harness(vehicle: vehicle, initialVehicles: samples.sampleVehicles);
         final form = VehicleFormRobot(tester);
@@ -234,7 +230,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(findVehicleFormScreen, findsNothing);
-        expect(await harness.result, isTrue);
         expect(harness.repo.vehicles, hasLength(2));
         expect(harness.repo.createIds, isEmpty);
         final updated = harness.repo.vehicles[vehicle.id]!;
@@ -269,7 +264,6 @@ void main() {
         await form.saveForm(pump: .settle);
 
         expect(findVehicleFormScreen, findsNothing);
-        expect(await harness.result, isTrue);
         expect(harness.repo.vehicles, hasLength(2));
         expect(harness.repo.vehicles[vehicle.id]!.name, equals('Updated car'));
       });
@@ -281,7 +275,6 @@ class Harness({final Vehicle? vehicle, Iterable<Vehicle> initialVehicles = const
   final repo = InMemoryVehicleRepo(initialVehicles: initialVehicles);
   DateTime now() => DateTime(2009, 10, 15);
   final _navigatorKey = GlobalKey<NavigatorState>();
-  late Future<bool?> result;
 
   Future<void> pumpForm(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -290,7 +283,7 @@ class Harness({final Vehicle? vehicle, Iterable<Vehicle> initialVehicles = const
         child: MaterialApp(navigatorKey: _navigatorKey, home: const Scaffold()),
       ),
     );
-    result = _navigatorKey.currentState!.push<bool>(
+    _navigatorKey.currentState!.push<void>(
       MaterialPageRoute(
         builder: (_) => VehicleFormScreen(vehicle: vehicle, now: now),
       ),

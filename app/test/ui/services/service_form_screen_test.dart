@@ -105,7 +105,7 @@ void main() {
   });
 
   group('ServiceFormScreen submission', () {
-    testWidgets('creates a service for the selected vehicle and returns success', (tester) async {
+    testWidgets('creates a service for the selected vehicle and closes', (tester) async {
       final harness = Harness();
       final form = ServiceFormRobot(tester);
       await harness.pumpForm(tester);
@@ -233,9 +233,7 @@ void main() {
       });
     }
 
-    testWidgets('updates the original service, clears details, and returns success', (
-      tester,
-    ) async {
+    testWidgets('updates the original service, clears details, and closes', (tester) async {
       final service = samples.santaFeOilService;
       final harness = Harness(service: service, initialServices: samples.sampleServices);
       final form = ServiceFormRobot(tester);
@@ -257,10 +255,7 @@ void main() {
       pending.complete();
       await tester.pumpAndSettle();
 
-      final result = await harness.result;
-      expect(result, isA<Service>());
-      expect(result!.id, equals(service.id));
-      expect(result.vehicleId, equals(service.vehicleId));
+      expect(await harness.result, isNull);
       expect(findServiceFormScreen, findsNothing);
       expect(harness.repo.services, hasLength(2));
       expect(harness.repo.createIds, isEmpty);
@@ -270,9 +265,6 @@ void main() {
       expect(updated.date, equals(CalendarDate(2026, 11, 13)));
       expect(updated.odometer, equals(123456));
       expect(updated.details, isEmpty);
-      expect(result.date, equals(updated.date));
-      expect(result.odometer, equals(updated.odometer));
-      expect(result.details, equals(updated.details));
       expect(
         harness.repo.services[samples.fourRunnerTireService.id],
         same(samples.fourRunnerTireService),
@@ -308,18 +300,12 @@ void main() {
 
       await form.saveForm(pump: .settle);
 
-      final result = await harness.result;
-      expect(result, isA<Service>());
-      expect(result!.id, equals(service.id));
-      expect(result.vehicleId, equals(service.vehicleId));
+      expect(await harness.result, isNull);
       expect(harness.repo.services, hasLength(2));
       final updated = harness.repo.services[service.id]!;
       expect(updated.date, equals(CalendarDate(2026, 11, 14)));
       expect(updated.odometer, equals(123456));
       expect(updated.details, equals('Inspection'));
-      expect(result.date, equals(updated.date));
-      expect(result.odometer, equals(updated.odometer));
-      expect(result.details, equals(updated.details));
     });
 
     testWidgets('invalid edits do not update the service', (tester) async {

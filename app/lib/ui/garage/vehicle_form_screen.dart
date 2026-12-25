@@ -1,18 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
+import 'package:app/ui/form/show_save_error.dart';
 import 'package:app/app/app_dependencies.dart';
 import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
 import 'package:app/app/vehicle_repo.dart';
-import 'package:app/app/create_conflict.dart';
 import 'package:app/ui/form/date_form_field.dart';
 import 'package:shared/time.dart';
 
-class const VehicleFormScreen({
-  super.key,
-  final Now now = DateTime.now,
-  final Vehicle? vehicle,
-}) extends StatefulWidget {
+class const VehicleFormScreen({super.key, final Now now = DateTime.now, final Vehicle? vehicle})
+    extends StatefulWidget {
   @override
   State<VehicleFormScreen> createState() => _VehicleFormScreenState();
   static const errorSnackBarKey = ValueKey('vehicle-save-error-snackbar');
@@ -129,32 +126,18 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     final form = _formKey.currentState!;
     if (!form.validate()) return;
     form.save();
-    var hasConflict = false;
-    final result = await _submission.submit(() async {
-      try {
-        await _persistVehicle();
-      } on CreateConflict {
-        hasConflict = true;
-        rethrow;
-      }
-    });
+    final result = await _submission.submit(_persistVehicle);
     if (!mounted) return;
     switch (result) {
       case SubmissionSuccess():
-        Navigator.of(context).pop(true);
-      case SubmissionFailure():
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              key: VehicleFormScreen.errorSnackBarKey,
-              content: Text(
-                hasConflict
-                    ? 'This vehicle ID already exists. Go back to check the garage.'
-                    : 'Save failed. Please try again.',
-              ),
-            ),
-          );
+        Navigator.of(context).pop();
+      case SubmissionFailure(:final error):
+        showSaveError(
+          context,
+          error,
+          key: VehicleFormScreen.errorSnackBarKey,
+          conflictMessage: 'This vehicle ID already exists. Go back to check the garage.',
+        );
       case SubmissionIgnored():
         return;
     }

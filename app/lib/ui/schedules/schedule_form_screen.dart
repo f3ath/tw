@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
+import 'package:app/ui/form/show_save_error.dart';
 import 'package:app/app/app_dependencies.dart';
 import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
 import 'package:app/app/schedule_repo.dart';
-import 'package:app/app/create_conflict.dart';
 
 class const ScheduleFormScreen({
   super.key,
@@ -130,32 +130,19 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
     final form = _formKey.currentState!;
     if (!form.validate()) return;
     form.save();
-    var hasConflict = false;
-    final result = await _submission.submit(() async {
-      try {
-        await _persistSchedule();
-      } on CreateConflict {
-        hasConflict = true;
-        rethrow;
-      }
-    });
+    final result = await _submission.submit(_persistSchedule);
     if (!mounted) return;
     switch (result) {
       case SubmissionSuccess():
-        Navigator.of(context).pop(true);
-      case SubmissionFailure():
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              key: ScheduleFormScreen.errorSnackBarKey,
-              content: Text(
-                hasConflict
-                    ? 'This schedule may already be saved. Go back to check the schedule list.'
-                    : 'Save failed. Please try again.',
-              ),
-            ),
-          );
+        Navigator.of(context).pop();
+      case SubmissionFailure(:final error):
+        showSaveError(
+          context,
+          error,
+          key: ScheduleFormScreen.errorSnackBarKey,
+          conflictMessage:
+              'This schedule may already be saved. Go back to check the schedule list.',
+        );
       case SubmissionIgnored():
         return;
     }

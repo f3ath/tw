@@ -1,7 +1,7 @@
 import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/vehicle_repo.dart';
 import 'package:app/app/vehicle_service.dart';
-import 'package:app/ui/delete_and_refresh.dart';
+import 'package:app/ui/confirm_delete_and_refresh.dart';
 import 'package:app/ui/garage/logout_confirmation_dialog.dart';
 import 'package:app/ui/garage/vehicle_card.dart';
 import 'package:app/ui/garage/vehicle_form_screen.dart';
@@ -21,8 +21,8 @@ class const GarageScreen({
   required final Future<void> Function() onLogout,
   required final String userName,
 
-  /// Called once if the first successful load is empty. Return true to reload.
-  final Future<bool> Function(BuildContext)? onEmptyGarage,
+  /// Called once if the first successful load is empty.
+  final Future<void> Function(BuildContext)? onEmptyGarage,
   final Now now = DateTime.now,
 }) extends StatefulWidget {
   static ValueKey<String> vehicleCardKey(String vehicleId) => ValueKey('vehicle-$vehicleId');
@@ -64,8 +64,8 @@ class _GarageScreenState extends State<GarageScreen> {
     final onEmptyGarage = widget.onEmptyGarage;
     if (onEmptyGarage == null || _model.items.isNotEmpty) return;
     if (ModalRoute.of(context)?.isCurrent != true) return;
-    final refresh = await onEmptyGarage(context);
-    if (mounted && refresh) await _model.load();
+    await onEmptyGarage(context);
+    if (mounted) await _model.load();
   }
 
   Future<void> _confirmLogout() async {

@@ -1,6 +1,6 @@
 import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/schedule_repo.dart';
-import 'package:app/ui/delete_and_refresh.dart';
+import 'package:app/ui/confirm_delete_and_refresh.dart';
 import 'package:app/ui/list_state_view.dart';
 import 'package:app/ui/list_view_model.dart';
 import 'package:app/ui/open_and_refresh.dart';

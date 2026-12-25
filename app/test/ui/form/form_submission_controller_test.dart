@@ -57,9 +57,10 @@ void main() {
       addTearDown(controller.dispose);
       final pending = Completer<void>();
       final first = controller.submit(() => pending.future);
-      pending.completeError(Exception('Network error'));
+      final error = Exception('Network error');
+      pending.completeError(error);
 
-      expect(await first, isA<SubmissionFailure<void>>());
+      expect((await first as SubmissionFailure<void>).error, same(error));
       expect(controller.isSubmitting, isFalse);
 
       final retry = Completer<void>();

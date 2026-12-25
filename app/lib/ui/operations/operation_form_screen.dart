@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
-import 'package:app/app/create_conflict.dart';
 import 'package:app/app/schedule_repo.dart';
 import 'package:app/ui/list_view_model.dart';
 import 'package:app/ui/schedules/schedule_autocomplete_item.dart';
@@ -11,6 +10,7 @@ import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/vehicle_service.dart';
 import 'package:app/app/vehicle_schedule.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
+import 'package:app/ui/form/show_save_error.dart';
 
 class const OperationFormScreen({
   super.key,
@@ -208,32 +208,18 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
     if (!form.validate()) return;
     form.save();
     _nameFocus.unfocus();
-    var hasConflict = false;
-    final result = await _submission.submit(() async {
-      try {
-        await _persistOperation();
-      } on CreateConflict {
-        hasConflict = true;
-        rethrow;
-      }
-    });
+    final result = await _submission.submit(_persistOperation);
     if (!mounted) return;
     switch (result) {
       case SubmissionSuccess():
-        Navigator.of(context).pop(true);
-      case SubmissionFailure():
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              key: OperationFormScreen.errorSnackBarKey,
-              content: Text(
-                hasConflict
-                    ? 'This operation may already be saved. Check the operations list.'
-                    : 'Save failed. Please try again.',
-              ),
-            ),
-          );
+        Navigator.of(context).pop();
+      case SubmissionFailure(:final error):
+        showSaveError(
+          context,
+          error,
+          key: OperationFormScreen.errorSnackBarKey,
+          conflictMessage: 'This operation may already be saved. Check the operations list.',
+        );
       case SubmissionIgnored():
         return;
     }
