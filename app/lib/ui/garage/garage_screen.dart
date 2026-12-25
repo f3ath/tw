@@ -1,19 +1,19 @@
-import 'package:app/ui/garage/logout_confirmation_dialog.dart';
-import 'package:app/ui/delete_and_refresh.dart';
-import 'package:app/ui/open_and_refresh_on_change.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:app/app/app_dependencies.dart';
-import 'package:app/app/vehicle_service.dart';
-import 'package:shared/model.dart';
 import 'package:app/app/vehicle_repo.dart';
-import 'package:app/ui/list_view_model.dart';
-import 'package:app/ui/list_state_view.dart';
+import 'package:app/app/vehicle_service.dart';
+import 'package:app/ui/delete_and_refresh.dart';
+import 'package:app/ui/garage/logout_confirmation_dialog.dart';
 import 'package:app/ui/garage/vehicle_card.dart';
-import 'package:app/ui/schedules/schedule_screen.dart';
-import 'package:app/ui/services/service_screen.dart';
-import 'package:app/ui/services/service_form_screen.dart';
-import 'package:app/ui/operations/operation_screen.dart';
 import 'package:app/ui/garage/vehicle_form_screen.dart';
+import 'package:app/ui/list_state_view.dart';
+import 'package:app/ui/list_view_model.dart';
+import 'package:app/ui/open_and_refresh.dart';
+import 'package:app/ui/operations/operation_screen.dart';
+import 'package:app/ui/schedules/schedule_screen.dart';
+import 'package:app/ui/services/service_form_screen.dart';
+import 'package:app/ui/services/service_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared/model.dart';
 import 'package:shared/time.dart';
 
 class const GarageScreen({
@@ -147,14 +147,11 @@ class const _GarageActions({
   required final Future<void> Function() reload,
   required final Future<void> Function(String) delete,
 }) {
-  Future<void> openVehicleForm({Vehicle? vehicle}) async {
-    final refresh = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => VehicleFormScreen(now: now, vehicle: vehicle, onCreateConflict: reload),
-      ),
-    );
-    if (refresh == true && context.mounted) await reload();
-  }
+  Future<void> openVehicleForm({Vehicle? vehicle}) => openAndRefresh(
+    context: context,
+    screen: VehicleFormScreen(now: now, vehicle: vehicle),
+    refresh: reload,
+  );
 
   Future<void> handle(VehicleAction action, Vehicle vehicle) => switch (action) {
     .edit => openVehicleForm(vehicle: vehicle),
@@ -173,15 +170,15 @@ class const _GarageActions({
     errorSnackBarKey: GarageScreen.deleteErrorSnackBarKey,
   );
 
-  Future<void> _openSchedules(Vehicle vehicle) => openAndRefreshOnChange(
+  Future<void> _openSchedules(Vehicle vehicle) => openAndRefresh(
     context: context,
-    buildScreen: (onChanged) => ScheduleScreen(vehicle: vehicle, onChanged: onChanged),
+    screen: ScheduleScreen(vehicle: vehicle),
     refresh: reload,
   );
 
-  Future<void> _openServices(Vehicle vehicle) => openAndRefreshOnChange(
+  Future<void> _openServices(Vehicle vehicle) => openAndRefresh(
     context: context,
-    buildScreen: (onChanged) => ServiceScreen(vehicle: vehicle, onChanged: onChanged),
+    screen: ServiceScreen(vehicle: vehicle),
     refresh: reload,
   );
 
@@ -195,14 +192,14 @@ class const _GarageActions({
         ),
       ),
     );
-    if (service == null || !context.mounted) return;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => OperationScreen(
-          vehicleService: VehicleService(vehicle: vehicle, service: service),
-        ),
+    if (!context.mounted) return;
+    if (service == null) return reload();
+    await openAndRefresh(
+      context: context,
+      screen: OperationScreen(
+        vehicleService: VehicleService(vehicle: vehicle, service: service),
       ),
+      refresh: reload,
     );
-    if (context.mounted) await reload();
   }
 }

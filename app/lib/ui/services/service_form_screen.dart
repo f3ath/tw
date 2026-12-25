@@ -13,7 +13,6 @@ class const ServiceFormScreen({
   required final Vehicle vehicle,
   final Service? service,
   final Now now = DateTime.now,
-  final VoidCallback? onCreateConflict,
   final VoidCallback? onViewHistory,
 }) extends StatefulWidget {
   static const dateFieldKey = ValueKey('service-date-field');
@@ -109,7 +108,6 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
     final form = _formKey.currentState!;
     if (!form.validate()) return;
     form.save();
-    final onCreateConflict = widget.onCreateConflict;
     var hasConflict = false;
     final result = await _submission.submit(() async {
       try {
@@ -119,7 +117,6 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
         rethrow;
       }
     });
-    if (hasConflict) onCreateConflict?.call();
     if (!mounted) return;
     switch (result) {
       case SubmissionSuccess(:final value):

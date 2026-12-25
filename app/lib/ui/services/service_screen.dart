@@ -1,21 +1,17 @@
-import 'package:app/ui/delete_and_refresh.dart';
-import 'package:app/ui/open_and_refresh_on_change.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
 import 'package:app/app/app_dependencies.dart';
-import 'package:app/app/vehicle_service.dart';
 import 'package:app/app/service_repo.dart';
+import 'package:app/app/vehicle_service.dart';
+import 'package:app/ui/delete_and_refresh.dart';
 import 'package:app/ui/list_state_view.dart';
 import 'package:app/ui/list_view_model.dart';
+import 'package:app/ui/open_and_refresh.dart';
 import 'package:app/ui/operations/operation_screen.dart';
 import 'package:app/ui/services/service_card.dart';
 import 'package:app/ui/services/service_form_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared/model.dart';
 
-class const ServiceScreen({
-  super.key,
-  required final Vehicle vehicle,
-  final VoidCallback? onChanged,
-}) extends StatefulWidget {
+class const ServiceScreen({super.key, required final Vehicle vehicle}) extends StatefulWidget {
   static const addButtonKey = ValueKey('services-add-button');
   static const loadingIndicatorKey = ValueKey('services-loading-indicator');
   static const errorTextKey = ValueKey('services-error-text');
@@ -54,7 +50,6 @@ class _ServiceScreenState extends State<ServiceScreen> {
       vehicle: widget.vehicle,
       delete: _repo.delete,
       reload: _model.load,
-      onChanged: widget.onChanged,
     );
     return Scaffold(
       appBar: AppBar(
@@ -98,7 +93,6 @@ class const _ServiceActions({
   required final Vehicle vehicle,
   required final Future<void> Function(String) delete,
   required final Future<void> Function() reload,
-  required final VoidCallback? onChanged,
 }) {
   Future<void> handle(ServiceAction action, Service service) => switch (action) {
     .operations => _openOperations(service),
@@ -106,14 +100,12 @@ class const _ServiceActions({
     .delete => _deleteService(service),
   };
 
-  Future<void> _openOperations(Service service) => openAndRefreshOnChange(
+  Future<void> _openOperations(Service service) => openAndRefresh(
     context: context,
-    buildScreen: (onOperationsChanged) => OperationScreen(
+    screen: OperationScreen(
       vehicleService: VehicleService(vehicle: vehicle, service: service),
-      onOperationsChanged: onOperationsChanged,
     ),
     refresh: reload,
-    onChanged: onChanged,
   );
 
   Future<void> _deleteService(Service service) => confirmDeleteAndRefresh(
@@ -121,25 +113,13 @@ class const _ServiceActions({
     title: 'Delete service?',
     message: 'Delete this service? This cannot be undone.',
     delete: () => delete(service.id),
-    refresh: _reloadAfterChange,
+    refresh: reload,
     errorSnackBarKey: ServiceScreen.deleteErrorSnackBarKey,
   );
 
-  Future<void> openForm({Service? service}) async {
-    final savedService = await Navigator.of(context).push<Service>(
-      MaterialPageRoute(
-        builder: (_) => ServiceFormScreen(
-          vehicle: vehicle,
-          service: service,
-          onCreateConflict: _reloadAfterChange,
-        ),
-      ),
-    );
-    if (savedService != null && context.mounted) await _reloadAfterChange();
-  }
-
-  Future<void> _reloadAfterChange() {
-    onChanged?.call();
-    return reload();
-  }
+  Future<void> openForm({Service? service}) => openAndRefresh(
+    context: context,
+    screen: ServiceFormScreen(vehicle: vehicle, service: service),
+    refresh: reload,
+  );
 }

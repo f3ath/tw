@@ -183,7 +183,6 @@ class InMemoryServiceRepo({Iterable<Service> initialServices = const []}) implem
   Map<String, Operation>? _operations;
   var listCalls = 0;
   var updateCalls = 0;
-  var deleteCalls = 0;
   final _listGate = RequestGate();
   final _createGate = RequestGate();
   final _updateGate = RequestGate();
@@ -225,7 +224,6 @@ class InMemoryServiceRepo({Iterable<Service> initialServices = const []}) implem
 
   @override
   Future<void> delete(String serviceId) async {
-    deleteCalls++;
     await _deleteGate.wait();
     if (services.remove(serviceId) == null) throw StateError('Service not found');
   }

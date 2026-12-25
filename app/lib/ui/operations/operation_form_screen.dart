@@ -16,8 +16,6 @@ class const OperationFormScreen({
   super.key,
   required final VehicleService vehicleService,
   final Operation? operation,
-  final VoidCallback? onSaved,
-  final VoidCallback? onCreateConflict,
 }) extends StatefulWidget {
   static const nameFieldKey = ValueKey('operation-name-field');
   static const detailsFieldKey = ValueKey('operation-details-field');
@@ -210,8 +208,6 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
     if (!form.validate()) return;
     form.save();
     _nameFocus.unfocus();
-    final onSaved = widget.onSaved;
-    final onCreateConflict = widget.onCreateConflict;
     var hasConflict = false;
     final result = await _submission.submit(() async {
       try {
@@ -220,9 +216,7 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
         hasConflict = true;
         rethrow;
       }
-      onSaved?.call();
     });
-    if (hasConflict) onCreateConflict?.call();
     if (!mounted) return;
     switch (result) {
       case SubmissionSuccess():

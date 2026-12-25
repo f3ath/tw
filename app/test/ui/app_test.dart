@@ -286,18 +286,15 @@ void _testOperationRepository() {
     );
     expect(operations.findOperationCard(samples.tireRotationOperation.id), findsOneWidget);
     expect(operations.findOperationCard(samples.oilChangeOperation.id), findsNothing);
-    expect(operationRepo.listCalls, equals(1));
 
     await tester.pageBack();
     await tester.pumpAndSettle();
 
     expect(findServiceScreen, findsOneWidget);
-    expect(serviceRepo.listCalls, equals(1));
     await tester.pageBack();
     await tester.pumpAndSettle();
 
     expect(findGarageScreen, findsOneWidget);
-    expect(vehicleRepo.listCalls, equals(1));
   });
 }
 

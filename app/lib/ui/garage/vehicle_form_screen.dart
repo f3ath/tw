@@ -12,7 +12,6 @@ class const VehicleFormScreen({
   super.key,
   final Now now = DateTime.now,
   final Vehicle? vehicle,
-  final VoidCallback? onCreateConflict,
 }) extends StatefulWidget {
   @override
   State<VehicleFormScreen> createState() => _VehicleFormScreenState();
@@ -130,7 +129,6 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     final form = _formKey.currentState!;
     if (!form.validate()) return;
     form.save();
-    final onCreateConflict = widget.onCreateConflict;
     var hasConflict = false;
     final result = await _submission.submit(() async {
       try {
@@ -140,7 +138,6 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
         rethrow;
       }
     });
-    if (hasConflict) onCreateConflict?.call();
     if (!mounted) return;
     switch (result) {
       case SubmissionSuccess():

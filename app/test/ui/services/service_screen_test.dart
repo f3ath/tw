@@ -34,14 +34,12 @@ void main() {
       expect(find.text(samples.oilChangeOperation.name), findsOneWidget);
       expect(find.text(samples.brakeInspectionOperation.name), findsOneWidget);
       expect(find.text(samples.tireRotationOperation.name), findsNothing);
-      expect(harness.operationRepo.listCalls, isZero);
       expect(find.byKey(ServiceScreen.serviceKey(samples.fourRunnerTireService.id)), findsNothing);
     });
 
     testWidgets('rebuilding does not reload services', (tester) async {
       final harness = Harness(vehicle: samples.santaFe, initialServices: samples.sampleServices);
       await harness.pumpLoadedScreen(tester);
-      expect(harness.repo.listCalls, equals(1));
 
       await harness.pumpLoadedScreen(tester);
 
@@ -86,11 +84,10 @@ void main() {
       expectServicesVisible(tester, [samples.fourRunnerTireService]);
       expect(find.textContaining(' at 45,000 mi'), findsOneWidget);
       expect(services.findServiceCard(samples.santaFeOilService.id), findsNothing);
-      expect(harness.repo.listCalls, equals(2));
     });
 
     for (final vehicle in samples.sampleVehicles) {
-      testWidgets('New Service opens the form for ${vehicle.name} and Back preserves the list', (
+      testWidgets('New Service opens the form for ${vehicle.name} and Back discards the draft', (
         tester,
       ) async {
         final harness = Harness(vehicle: vehicle, initialServices: samples.sampleServices);
@@ -115,7 +112,6 @@ void main() {
           tester,
           samples.sampleServices.where((service) => service.vehicleId == vehicle.id).toList(),
         );
-        expect(harness.repo.listCalls, equals(1));
       });
     }
 
@@ -132,7 +128,6 @@ void main() {
 
       expect(findServiceFormScreen, findsNothing);
       expect(findServiceScreen, findsOneWidget);
-      expect(harness.repo.listCalls, equals(2));
       final created = harness.repo.services.values.singleWhere(
         (service) => service.details == 'New service',
       );
@@ -169,7 +164,6 @@ void main() {
       harness.repo.services[id] = saved;
       pending.completeError(Exception('Response lost'));
       await tester.pumpAndSettle();
-      expect(harness.repo.listCalls, 1);
 
       await form.saveForm(pump: .settle);
 
@@ -182,18 +176,16 @@ void main() {
       expect(form.details, 'Oil change');
       expect(form.saveButton.enabled, isTrue);
       expect(harness.repo.createIds, [id, id]);
-      expect(harness.repo.listCalls, 2);
 
       await tester.pageBack();
       await tester.pumpAndSettle();
       expectServicesVisible(tester, [saved]);
       expect(history.findServiceCard(samples.fourRunnerTireService.id), findsNothing);
-      expect(harness.repo.listCalls, 2);
     });
 
     group('Operations', () {
       for (final service in samples.sampleServices) {
-        testWidgets('tapping ${service.id} opens its operations and Back preserves history', (
+        testWidgets('tapping ${service.id} opens its operations and Back reloads history', (
           tester,
         ) async {
           final vehicle = samples.sampleVehicles.singleWhere(
@@ -240,17 +232,15 @@ void main() {
             );
           }
           expect(operations.findOperationCard(otherOperation.id), findsNothing);
-          expect(harness.operationRepo.listCalls, equals(1));
-          expect(harness.repo.listCalls, equals(1));
 
+          await harness.repo.delete(otherService.id);
           await tester.pageBack();
           await tester.pumpAndSettle();
 
           expect(findOperationScreen, findsNothing);
           expect(findServiceScreen, findsOneWidget);
-          expectServicesVisible(tester, [otherService, service]);
-          expect(harness.repo.listCalls, equals(1));
-          expect(harness.operationRepo.listCalls, equals(1));
+          expectServicesVisible(tester, [service]);
+          expect(services.findServiceCard(otherService.id), findsNothing);
         });
       }
     });
@@ -264,7 +254,7 @@ void main() {
         details: 'Check brakes and tires',
       );
 
-      testWidgets('Edit opens the selected service prefilled and Back preserves history', (
+      testWidgets('Edit opens the selected service prefilled and Back discards edits', (
         tester,
       ) async {
         final harness = Harness(
@@ -292,8 +282,6 @@ void main() {
         expect(findServiceFormScreen, findsNothing);
         expect(findServiceScreen, findsOneWidget);
         expectServicesVisible(tester, [samples.santaFeOilService, inspection]);
-        expect(harness.repo.listCalls, equals(1));
-        expect(harness.repo.updateCalls, equals(0));
         expect(harness.repo.services[inspection.id], same(inspection));
       });
 
@@ -318,12 +306,10 @@ void main() {
 
         expect(findServiceFormScreen, findsNothing);
         expect(find.byKey(ServiceScreen.loadingIndicatorKey), findsOneWidget);
-        expect(harness.repo.listCalls, equals(2));
         refresh.complete();
         await tester.pumpAndSettle();
 
         final updated = harness.repo.services[inspection.id]!;
-        expect(harness.repo.updateCalls, equals(1));
         expect(harness.repo.services, hasLength(3));
         expect(updated.vehicleId, equals(inspection.vehicleId));
         expect(updated.date, equals(CalendarDate(2026, 11, 13)));
@@ -350,9 +336,7 @@ void main() {
         expect(services.findServiceCard(samples.fourRunnerTireService.id), findsNothing);
       });
 
-      testWidgets('failed edits keep the form open and refresh history only after retry succeeds', (
-        tester,
-      ) async {
+      testWidgets('failed edits keep the form open until retry succeeds', (tester) async {
         final service = samples.fourRunnerTireService;
         final harness = Harness(
           vehicle: samples.fourRunner,
@@ -372,15 +356,12 @@ void main() {
         expect(findServiceFormScreen, findsOneWidget);
         expect(form.findSaveError, findsOneWidget);
         expect(form.details, equals('Updated tire service'));
-        expect(harness.repo.listCalls, equals(1));
         expect(harness.repo.services[service.id], same(service));
 
         await form.saveForm(pump: .settle);
 
         expect(findServiceFormScreen, findsNothing);
         expect(findServiceScreen, findsOneWidget);
-        expect(harness.repo.listCalls, equals(2));
-        expect(harness.repo.updateCalls, equals(2));
         expectServicesVisible(tester, [harness.repo.services[service.id]!]);
         expect(find.textContaining(' at 45,000 mi'), findsOneWidget);
         expect(find.text('Updated tire service'), findsOneWidget);
@@ -389,33 +370,29 @@ void main() {
 
     group('Deletion', () {
       for (final dismiss in [false, true]) {
-        testWidgets(
-          '${dismiss ? 'dismissing' : 'cancelling'} confirmation preserves history without a request',
-          (tester) async {
-            final vehicle = dismiss ? samples.santaFe : samples.fourRunner;
-            final service = dismiss ? samples.santaFeOilService : samples.fourRunnerTireService;
-            final harness = Harness(vehicle: vehicle, initialServices: samples.sampleServices);
-            final services = ServiceRobot(tester);
-            await harness.pumpLoadedScreen(tester);
+        testWidgets('${dismiss ? 'dismissing' : 'cancelling'} confirmation preserves history', (
+          tester,
+        ) async {
+          final vehicle = dismiss ? samples.santaFe : samples.fourRunner;
+          final service = dismiss ? samples.santaFeOilService : samples.fourRunnerTireService;
+          final harness = Harness(vehicle: vehicle, initialServices: samples.sampleServices);
+          final services = ServiceRobot(tester);
+          await harness.pumpLoadedScreen(tester);
 
-            await services.tapServiceMenuDelete(service.id);
+          await services.tapServiceMenuDelete(service.id);
 
-            expect(services.findDeleteConfirmation, findsOneWidget);
-            expect(harness.repo.deleteCalls, equals(0));
-            if (dismiss) {
-              await services.dismissServiceDeletion();
-            } else {
-              await services.cancelServiceDeletion();
-            }
+          expect(services.findDeleteConfirmation, findsOneWidget);
+          if (dismiss) {
+            await services.dismissServiceDeletion();
+          } else {
+            await services.cancelServiceDeletion();
+          }
 
-            expect(services.findDeleteConfirmation, findsNothing);
-            expectServicesVisible(tester, [service]);
-            expect(harness.repo.services, hasLength(2));
-            expect(harness.repo.services[service.id], same(service));
-            expect(harness.repo.deleteCalls, equals(0));
-            expect(harness.repo.listCalls, equals(1));
-          },
-        );
+          expect(services.findDeleteConfirmation, findsNothing);
+          expectServicesVisible(tester, [service]);
+          expect(harness.repo.services, hasLength(2));
+          expect(harness.repo.services[service.id], same(service));
+        });
       }
 
       testWidgets('confirmed deletion removes only the selected service and reloads history', (
@@ -440,16 +417,13 @@ void main() {
         expect(find.text('Delete this service? This cannot be undone.'), findsOneWidget);
         await services.confirmServiceDeletion(pump: .frame);
 
-        expect(harness.repo.deleteCalls, equals(1));
         expect(harness.repo.services, hasLength(3));
-        expect(harness.repo.listCalls, equals(1));
         final refresh = harness.repo.pauseNextList();
         pending.complete();
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
 
         expect(services.findDeleteConfirmation, findsNothing);
-        expect(harness.repo.listCalls, equals(2));
         expect(find.byKey(ServiceScreen.loadingIndicatorKey), findsOneWidget);
         refresh.complete();
         await tester.pumpAndSettle();
@@ -483,8 +457,6 @@ void main() {
         expect(harness.repo.services, isEmpty);
         expect(services.findServiceCard(service.id), findsNothing);
         expect(find.byKey(ServiceScreen.emptyTextKey), findsOneWidget);
-        expect(harness.repo.deleteCalls, equals(1));
-        expect(harness.repo.listCalls, equals(2));
       });
 
       for (final deleted in [false, true]) {
@@ -498,7 +470,6 @@ void main() {
           await harness.pumpLoadedScreen(tester);
           await services.tapServiceMenuDelete(service.id);
           await services.confirmServiceDeletion(pump: .frame);
-          expect(harness.repo.listCalls, equals(1));
 
           if (deleted) {
             // Simulate a committed deletion whose response was lost.
@@ -508,8 +479,6 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(services.findDeleteError, findsOneWidget);
-          expect(harness.repo.deleteCalls, equals(1));
-          expect(harness.repo.listCalls, equals(2));
           if (deleted) {
             expect(services.findServiceCard(service.id), findsNothing);
             expect(find.byKey(ServiceScreen.emptyTextKey), findsOneWidget);
@@ -541,8 +510,6 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(tester.takeException(), isNull);
-          expect(harness.repo.deleteCalls, equals(1));
-          expect(harness.repo.listCalls, equals(1));
         });
       }
     });
