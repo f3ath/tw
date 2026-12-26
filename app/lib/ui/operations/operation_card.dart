@@ -1,3 +1,4 @@
+import 'package:app/ui/markdown_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 
@@ -42,7 +43,7 @@ class const OperationCard({
           ),
         ],
       ),
-      subtitle: operation.details.isEmpty ? null : Text(operation.details),
+      subtitle: operation.details.trim().isEmpty ? null : MarkdownText(text: operation.details),
     ),
   );
 }

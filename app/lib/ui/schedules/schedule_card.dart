@@ -1,3 +1,4 @@
+import 'package:app/ui/markdown_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 import 'package:app/ui/schedules/schedule_interval.dart';
@@ -51,7 +52,7 @@ class const ScheduleCard({
           crossAxisAlignment: .start,
           children: [
             if (interval.isNotEmpty) Text(interval),
-            if (schedule.details.isNotEmpty) Text(schedule.details),
+            MarkdownText(text: schedule.details),
           ],
         ),
       ),
