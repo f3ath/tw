@@ -95,7 +95,9 @@ curl -fsS -o /dev/null https://web.twdiy.app/flutter_bootstrap.js
   the user returns from Operations.
 - `loadGarage` fetches vehicles, then loads schedules for every vehicle in parallel.
   Garage shows the cards together in vehicle order. If any request fails, the
-  Garage error view offers Retry for the entire load. Cards render the supplied data.
+  Garage error view offers Retry for the entire load. Closing the one-time sample
+  prompt reloads Garage even if the user declines. An empty reload does not
+  reopen the prompt.
 - `FormSubmissionController` exposes `isSubmitting` and returns typed
   `SubmissionSuccess<T>`, `SubmissionFailure<T>`, or `SubmissionIgnored<T>` results.
   It guards duplicate/disposed submissions and suppresses notifications after disposal.
@@ -126,7 +128,7 @@ Coverage includes validation, targeting/filtering, navigation results, retry,
 duplicate submissions, reconciliation after deletion failures, disposal during
 pending requests, and overlapping list loads.
 
-Latest verification: all 258 app tests pass, static analysis is clean, and changed
+Latest verification: all 259 app tests pass, static analysis is clean, and changed
 Dart files are formatted. The web build passed after the package rename; it has
 not been rerun for the subsequent refactors.
 

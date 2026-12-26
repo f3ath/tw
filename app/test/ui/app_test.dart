@@ -166,6 +166,27 @@ void _testSampleGaragePrompt() {
 
   for (final approve in [false, true]) {
     final action = approve ? 'approving' : 'declining';
+    testWidgets('$action the sample reveals a vehicle added while the prompt was open', (
+      tester,
+    ) async {
+      final app = await _loginToEmptyGarage(tester);
+      final vehicle = samples.santaFe;
+      await app.vehicleRepo.create(
+        id: vehicle.id,
+        name: vehicle.name,
+        mileageUnit: vehicle.mileageUnit,
+        manufactureDate: vehicle.manufactureDate,
+      );
+      final garage = GarageRobot(tester);
+      if (approve) {
+        await garage.addSampleVehicle();
+      } else {
+        await garage.declineSampleVehicle();
+      }
+      expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
+      expect(_samplePrompt, findsNothing);
+    });
+
     testWidgets('saves the opt-out when $action the sample vehicle', (tester) async {
       final app = await _loginToEmptyGarage(tester);
       final garage = GarageRobot(tester);
@@ -231,21 +252,6 @@ void _testSampleGarageErrors() {
     await tester.pumpAndSettle();
     final vehicle = (await app.vehicleRepo.list()).single;
     expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
-  });
-
-  testWidgets('refreshes the garage if another vehicle appeared before approval', (tester) async {
-    final app = await _loginToEmptyGarage(tester);
-    final vehicle = samples.santaFe;
-    await app.vehicleRepo.create(
-      id: vehicle.id,
-      name: vehicle.name,
-      mileageUnit: vehicle.mileageUnit,
-      manufactureDate: vehicle.manufactureDate,
-    );
-    final garage = GarageRobot(tester);
-    await garage.addSampleVehicle();
-    expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
-    expect(_samplePrompt, findsNothing);
   });
 }
 

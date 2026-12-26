@@ -1,6 +1,6 @@
 # Simplify screen refresh in TorqueWrench
 
-**Status** — Phase 4 implemented and awaiting review. Steps 5.1 and 5.2 were completed with 3.1.
+**Status** — Phase 5 implemented and awaiting review. Phase 6 is next.
 
 **Decision** — A list reads its repository on entry and again whenever the user returns from a child page. A pending save or delete keeps the user on the surface that started it until the write settles. Reads never hold the user on a page.
 
@@ -138,10 +138,12 @@ All 258 app tests passed. Analysis, formatting, diff checks and Chrome hot reloa
 
 - [x] **5.1** Verify the regression case from 3.1. Change only a due schedule while Schedules is open. Return to the same vehicle ID and odometer. Check that the old alert disappears and the new one appears. Use the existing fake without pausing the read. The existing odometer test alone cannot prove a fresh schedule read.
 - [x] **5.2** Completed in Phase 3. `loadGarage` reads vehicles and fetches their schedules concurrently, preserving vehicle order. Garage owns the combined loading, error and retry states. `VehicleDueSchedules` is stateless. A fresh load updates alerts even if the vehicle ID and odometer are unchanged.
-- [ ] **5.3** Simplify the one-time sample prompt return in `garage/garage_screen.dart`, `garage/sample_garage_dialog.dart` and the `lib/app/app.dart` wiring. First arrange for another vehicle to appear while the prompt is open, then decline. Garage should show it. Await prompt closure and reload even on decline. Remove the refresh boolean and `_creationAttempted`. Keep preference saving, the existing busy guard and the first-success listener removal before opening the dialog.
-- [ ] **5.4** Run the `test/ui/app_test.dart` sample cases. Preserve opt-out, initial error → Retry, conflict, partial creation and no repeated prompt on an empty reload. Keep session restoration and login behavior unchanged.
+- [x] **5.3** Simplify the one-time sample prompt return in `garage/garage_screen.dart`, `garage/sample_garage_dialog.dart` and the `lib/app/app.dart` wiring. First arrange for another vehicle to appear while the prompt is open, then decline. Garage should show it. Await prompt closure and reload even on decline. Remove the refresh boolean and `_creationAttempted`. Keep preference saving, the existing busy guard and the first-success listener removal before opening the dialog.
+- [x] **5.4** Run the `test/ui/app_test.dart` sample cases. Preserve opt-out, initial error → Retry, conflict, partial creation and no repeated prompt on an empty reload. Keep session restoration and login behavior unchanged.
 
-**Checkpoint** — Confirm Garage shows fresh alerts and handles both empty and populated returns. Note the network cost of the vehicle read plus one schedule request per vehicle, including offscreen vehicles. Defer optimization.
+**Checkpoint** — The decline case failed before the fix. Now both prompt choices reveal a vehicle added while the prompt was open. An empty reload leaves the prompt closed. The existing app wiring inferred the new callback type without edits. Garage still reads vehicles once per load and fetches schedules for every vehicle, including offscreen vehicles. Caching remains deferred.
+
+All 14 app-level tests and all 259 tests in the full app suite passed, including fresh alerts, opt-out, retry, conflict and partial creation. Analysis, formatting, diff checks and Chrome hot reload passed. The Phase 6 browser walkthrough remains outstanding.
 
 ### Phase 6 — Prune, verify and hand over
 
