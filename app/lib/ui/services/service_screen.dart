@@ -1,3 +1,4 @@
+import 'package:app/ui/add_icon_button.dart';
 import 'package:app/ui/confirm_delete_and_refresh.dart';
 import 'package:app/ui/open_and_refresh.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,6 +61,12 @@ class _ServiceScreenState extends State<ServiceScreen> {
             Expanded(child: Text(widget.vehicle.name, overflow: TextOverflow.ellipsis)),
           ],
         ),
+        actions: [
+          AddIconButton.service(
+            key: ServiceScreen.addButtonKey,
+            onPressed: () => actions.openForm(),
+          ),
+        ],
       ),
       body: ListStateView<Service>(
         model: _model,
@@ -70,12 +77,6 @@ class _ServiceScreenState extends State<ServiceScreen> {
         errorMessage: 'Error loading services',
         emptyMessage: 'No services yet',
         itemBuilder: (service) => _buildServiceCard(service, actions),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: ServiceScreen.addButtonKey,
-        icon: const Icon(Icons.add),
-        label: const Text('Log Service'),
-        onPressed: () => actions.openForm(),
       ),
     );
   }

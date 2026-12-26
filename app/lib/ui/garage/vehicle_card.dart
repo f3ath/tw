@@ -1,3 +1,4 @@
+import 'package:app/ui/add_icon_button.dart';
 import 'package:app/app/app_dependencies.dart';
 import 'package:app/ui/garage/vehicle_details.dart';
 import 'package:app/ui/garage/vehicle_due_schedules.dart';
@@ -42,14 +43,9 @@ class const VehicleCard({
     );
   }
 
-  Widget _logServiceButton() => IconButton(
+  Widget _logServiceButton() => AddIconButton.service(
     key: newServiceButtonKey(vehicle.id),
-    tooltip: 'Log Service',
     onPressed: () => onAction(VehicleAction.newService),
-    icon: const Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [Icon(Icons.add, size: 18), Icon(Icons.build_outlined, size: 22)],
-    ),
   );
 
   Future<void> _openLink(BuildContext context, Uri uri) async {

@@ -97,6 +97,13 @@ void main() {
         final form = ServiceFormRobot(tester);
         await harness.pumpLoadedScreen(tester);
 
+        final button = services.findNewServiceButton;
+        expect(find.descendant(of: find.byType(AppBar), matching: button), findsOneWidget);
+        expect(find.descendant(of: button, matching: find.byIcon(Icons.add)), findsOneWidget);
+        expect(
+          find.descendant(of: button, matching: find.byIcon(Icons.build_outlined)),
+          findsOneWidget,
+        );
         await services.tapNewService();
 
         expect(findServiceFormScreen, findsOneWidget);

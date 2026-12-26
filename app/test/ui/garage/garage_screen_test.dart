@@ -342,7 +342,7 @@ void main() {
         expect(findScheduleScreen, findsOneWidget);
         expect(findGarageScreen, findsNothing);
         expect(find.text(vehicle.name), findsOneWidget);
-        expect(find.byIcon(Icons.event_repeat), findsOneWidget);
+        expect(find.byIcon(Icons.event_repeat), findsWidgets);
         expect(find.byType(ListView), findsOneWidget);
         expect(find.text(samples.tireRotation.name), findsOneWidget);
         expect(find.text(samples.oilChange.name), findsNothing);
@@ -470,7 +470,7 @@ void main() {
           expect(findServiceScreen, findsOneWidget);
           expect(findGarageScreen, findsNothing);
           expect(find.text(vehicle.name), findsOneWidget);
-          expect(find.byIcon(Icons.build_outlined), findsOneWidget);
+          expect(find.byIcon(Icons.build_outlined), findsWidgets);
           expect(services.findServiceCard(service.id), findsOneWidget);
           for (final other in samples.sampleServices.where((s) => s.vehicleId != vehicle.id)) {
             expect(services.findServiceCard(other.id), findsNothing);

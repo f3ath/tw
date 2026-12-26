@@ -111,6 +111,13 @@ void main() {
       final schedules = ScheduleRobot(tester);
       await harness.pumpLoadedScreen(tester);
 
+      final button = schedules.findNewScheduleButton;
+      expect(find.descendant(of: find.byType(AppBar), matching: button), findsOneWidget);
+      expect(find.descendant(of: button, matching: find.byIcon(Icons.add)), findsOneWidget);
+      expect(
+        find.descendant(of: button, matching: find.byIcon(Icons.event_repeat)),
+        findsOneWidget,
+      );
       await schedules.tapNewSchedule();
 
       expect(findScheduleFormScreen, findsOneWidget);

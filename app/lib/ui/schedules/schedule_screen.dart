@@ -1,3 +1,4 @@
+import 'package:app/ui/add_icon_button.dart';
 import 'package:app/ui/open_and_refresh.dart';
 import 'package:app/ui/confirm_delete_and_refresh.dart';
 import 'package:material_ui/material_ui.dart';
@@ -57,6 +58,12 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
             Expanded(child: Text(widget.vehicle.name, overflow: TextOverflow.ellipsis)),
           ],
         ),
+        actions: [
+          AddIconButton.schedule(
+            key: ScheduleScreen.addButtonKey,
+            onPressed: () => actions.openForm(),
+          ),
+        ],
       ),
       body: ListStateView<Schedule>(
         model: _model,
@@ -67,12 +74,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
         errorMessage: 'Error loading schedules',
         emptyMessage: 'No schedules yet',
         itemBuilder: (schedule) => _buildScheduleCard(schedule, actions),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: ScheduleScreen.addButtonKey,
-        icon: const Icon(Icons.add),
-        label: const Text('New Schedule'),
-        onPressed: () => actions.openForm(),
       ),
     );
   }
