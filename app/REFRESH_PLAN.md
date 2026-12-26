@@ -1,6 +1,6 @@
 # Simplify screen refresh in TorqueWrench
 
-**Status** — Proposed implementation sequence. No implementation steps have been completed.
+**Status** — Phase 0 complete. Phase 1 awaits a decision on splitting oversized test functions.
 
 **Decision** — A list reads its repository on entry and again whenever the user returns from a child page. A pending save or delete keeps the user on the surface that started it until the write settles. Reads never hold the user on a page.
 
@@ -52,11 +52,26 @@ Use existing robots, in-memory maps, `pauseNextCreate/Update/Delete/List` and fi
 
 ### Phase 0 — Establish the baseline and resolve repository constraints
 
-- [ ] **0.1** Run `make test-app` from the root. Record pre-existing failures separately.
-- [ ] **0.2** Check the [300-line rule](../AGENTS.md#readability-and-duplication) before editing. The `main` functions in all four list screen tests and the Service and Operation form tests already exceed it. If a class or function being changed would exceed the limit, stop and propose a refactoring, such as splitting test groups into named functions. Wait for the user's decision before proceeding.
-- [ ] **0.3** Identify necessary harness changes up front, especially the operation callback and typed result capture in form tests. If a new test needs a harness change or exposure of internals, stop for confirmation. Prefer driving an existing screen through its parent and observing visible content.
+- [x] **0.1** Run `make test-app` from the root. Record pre-existing failures separately.
+- [x] **0.2** Check the [300-line rule](../AGENTS.md#readability-and-duplication) before editing. The `main` functions in all four list screen tests and the Service and Operation form tests already exceed it. If a class or function being changed would exceed the limit, stop and propose a refactoring, such as splitting test groups into named functions. Wait for the user's decision before proceeding.
+- [x] **0.3** Identify necessary harness changes up front, especially the operation callback and typed result capture in form tests. If a new test needs a harness change or exposure of internals, stop for confirmation. Prefer driving an existing screen through its parent and observing visible content.
 
-**Checkpoint** — Record baseline, approvals and the smallest viable first slice here.
+**Checkpoint** — At `d077c56`, `make test-app` passed all 260 tests with no baseline failures. No production class in the planned UI changes exceeds 300 lines. Six test `main()` functions do.
+
+| Test file under `test/ui/` | Lines in `main()` |
+| --- | ---: |
+| `services/service_form_screen_test.dart` | 344 |
+| `operations/operation_form_screen_test.dart` | 494 |
+| `garage/garage_screen_test.dart` | 639 |
+| `services/service_screen_test.dart` | 559 |
+| `schedules/schedule_screen_test.dart` | 367 |
+| `operations/operation_screen_test.dart` | 588 |
+
+**Decision pending** — Split each oversized `main()` into named test registration functions as its suite is touched. Preserve test names, group nesting and assertions. Start with the Service form's validation, submission and editing groups. Verify the extraction separately before changing behavior. No exception to the line limit or refactoring approval has been granted.
+
+**First behavior change** — In 1.1, reuse the Service form's existing pending-create test, `pauseNextCreate()`, `tester.pageBack()` and `findServiceFormScreen`. Assert the form remains visible before releasing the request. This needs no harness changes or access to private state.
+
+**Later harness cleanup** — In 3.5 remove the Operations harness's `onOperationsChanged` parameter with the callback. In 4.8 retire boolean result capture from the Vehicle, Schedule and Operation form harnesses. Keep the Service form's typed create result for the Garage shortcut. No shared robot, fake or request gate changes are anticipated.
 
 ### Phase 1 — Keep each pending save on its form
 
