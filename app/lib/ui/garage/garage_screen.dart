@@ -151,14 +151,11 @@ class const _GarageActions({
   required final Future<void> Function() reload,
   required final Future<void> Function(String) delete,
 }) {
-  Future<void> openVehicleForm({Vehicle? vehicle}) async {
-    final refresh = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => VehicleFormScreen(now: now, vehicle: vehicle, onCreateConflict: reload),
-      ),
-    );
-    if (refresh == true && context.mounted) await reload();
-  }
+  Future<void> openVehicleForm({Vehicle? vehicle}) => openAndRefresh<void>(
+    context: context,
+    builder: (_) => VehicleFormScreen(now: now, vehicle: vehicle),
+    refresh: reload,
+  );
 
   Future<void> handle(VehicleAction action, Vehicle vehicle) => switch (action) {
     .edit => openVehicleForm(vehicle: vehicle),
@@ -177,13 +174,13 @@ class const _GarageActions({
     errorSnackBarKey: GarageScreen.deleteErrorSnackBarKey,
   );
 
-  Future<void> _openSchedules(Vehicle vehicle) => openAndRefresh(
+  Future<void> _openSchedules(Vehicle vehicle) => openAndRefresh<void>(
     context: context,
     builder: (_) => ScheduleScreen(vehicle: vehicle),
     refresh: reload,
   );
 
-  Future<void> _openServices(Vehicle vehicle) => openAndRefresh(
+  Future<void> _openServices(Vehicle vehicle) => openAndRefresh<void>(
     context: context,
     builder: (_) => ServiceScreen(vehicle: vehicle),
     refresh: reload,
@@ -201,14 +198,14 @@ class const _GarageActions({
         ),
       ),
     );
-    if (service == null || !context.mounted) return;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => OperationScreen(
-          vehicleService: VehicleService(vehicle: vehicle, service: service),
-        ),
+    if (!context.mounted) return;
+    if (service == null) return reload();
+    return openAndRefresh<void>(
+      context: context,
+      builder: (_) => OperationScreen(
+        vehicleService: VehicleService(vehicle: vehicle, service: service),
       ),
+      refresh: reload,
     );
-    if (context.mounted) await reload();
   }
 }

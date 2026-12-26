@@ -115,7 +115,6 @@ void main() {
           tester,
           samples.sampleServices.where((service) => service.vehicleId == vehicle.id).toList(),
         );
-        expect(harness.repo.listCalls, equals(1));
       });
     }
 
@@ -132,7 +131,6 @@ void main() {
 
       expect(findServiceFormScreen, findsNothing);
       expect(findServiceScreen, findsOneWidget);
-      expect(harness.repo.listCalls, equals(2));
       final created = harness.repo.services.values.singleWhere(
         (service) => service.details == 'New service',
       );
@@ -169,7 +167,6 @@ void main() {
       harness.repo.services[id] = saved;
       pending.completeError(Exception('Response lost'));
       await tester.pumpAndSettle();
-      expect(harness.repo.listCalls, 1);
 
       await form.saveForm(pump: .settle);
 
@@ -182,13 +179,11 @@ void main() {
       expect(form.details, 'Oil change');
       expect(form.saveButton.enabled, isTrue);
       expect(harness.repo.createIds, [id, id]);
-      expect(harness.repo.listCalls, 2);
 
       await tester.pageBack();
       await tester.pumpAndSettle();
       expectServicesVisible(tester, [saved]);
       expect(history.findServiceCard(samples.fourRunnerTireService.id), findsNothing);
-      expect(harness.repo.listCalls, 2);
     });
 
     group('Operations', () {
@@ -268,9 +263,7 @@ void main() {
         details: 'Check brakes and tires',
       );
 
-      testWidgets('Edit opens the selected service prefilled and Back preserves history', (
-        tester,
-      ) async {
+      testWidgets('Back discards service edits and refreshes history', (tester) async {
         final harness = Harness(
           vehicle: samples.santaFe,
           initialServices: [...samples.sampleServices, inspection],
@@ -289,14 +282,15 @@ void main() {
         expect(form.details, equals(inspection.details));
         expect(form.mileageUnitLabel, equals(samples.santaFe.mileageUnit.name));
         await form.enterDetails('Unsaved edit');
+        harness.repo.services.remove(samples.santaFeOilService.id);
 
         await tester.pageBack();
         await tester.pumpAndSettle();
 
         expect(findServiceFormScreen, findsNothing);
         expect(findServiceScreen, findsOneWidget);
-        expectServicesVisible(tester, [samples.santaFeOilService, inspection]);
-        expect(harness.repo.listCalls, equals(1));
+        expectServicesVisible(tester, [inspection]);
+        expect(services.findServiceCard(samples.santaFeOilService.id), findsNothing);
         expect(harness.repo.updateCalls, equals(0));
         expect(harness.repo.services[inspection.id], same(inspection));
       });
@@ -322,7 +316,6 @@ void main() {
 
         expect(findServiceFormScreen, findsNothing);
         expect(find.byKey(ServiceScreen.loadingIndicatorKey), findsOneWidget);
-        expect(harness.repo.listCalls, equals(2));
         refresh.complete();
         await tester.pumpAndSettle();
 
@@ -354,9 +347,7 @@ void main() {
         expect(services.findServiceCard(samples.fourRunnerTireService.id), findsNothing);
       });
 
-      testWidgets('failed edits keep the form open and refresh history only after retry succeeds', (
-        tester,
-      ) async {
+      testWidgets('failed edits keep the form open and retry updates history', (tester) async {
         final service = samples.fourRunnerTireService;
         final harness = Harness(
           vehicle: samples.fourRunner,
@@ -376,14 +367,12 @@ void main() {
         expect(findServiceFormScreen, findsOneWidget);
         expect(form.findSaveError, findsOneWidget);
         expect(form.details, equals('Updated tire service'));
-        expect(harness.repo.listCalls, equals(1));
         expect(harness.repo.services[service.id], same(service));
 
         await form.saveForm(pump: .settle);
 
         expect(findServiceFormScreen, findsNothing);
         expect(findServiceScreen, findsOneWidget);
-        expect(harness.repo.listCalls, equals(2));
         expect(harness.repo.updateCalls, equals(2));
         expectServicesVisible(tester, [harness.repo.services[service.id]!]);
         expect(find.textContaining(' at 45,000 mi'), findsOneWidget);

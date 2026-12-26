@@ -1,4 +1,4 @@
-import 'package:app/app/create_conflict.dart';
+import 'package:app/ui/form/submit_form.dart';
 import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/service_repo.dart';
 import 'package:app/ui/form/date_form_field.dart';
@@ -13,7 +13,6 @@ class const ServiceFormScreen({
   required final Vehicle vehicle,
   final Service? service,
   final Now now = DateTime.now,
-  final VoidCallback? onCreateConflict,
   final VoidCallback? onViewHistory,
 }) extends StatefulWidget {
   static const dateFieldKey = ValueKey('service-date-field');
@@ -105,73 +104,38 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
     ),
   );
 
-  Future<void> _saveForm() async {
-    if (_submission.isSubmitting) return;
-    final form = _formKey.currentState!;
-    if (!form.validate()) return;
-    form.save();
-    final onCreateConflict = widget.onCreateConflict;
-    var hasConflict = false;
-    final result = await _submission.submit(() async {
-      try {
-        return await _persistService();
-      } on CreateConflict {
-        hasConflict = true;
-        rethrow;
-      }
-    });
-    if (hasConflict) onCreateConflict?.call();
-    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-    switch (result) {
-      case SubmissionSuccess(:final value):
-        Navigator.of(context).pop(value);
-      case SubmissionFailure():
-        final onViewHistory = widget.onViewHistory;
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              key: ServiceFormScreen.errorSnackBarKey,
-              content: Text(
-                hasConflict
-                    ? 'This service may already be saved. Check the service history.'
-                    : 'Save failed. Please try again.',
-              ),
-              action: hasConflict && onViewHistory != null
-                  ? SnackBarAction(
-                      label: 'View history',
-                      onPressed: () {
-                        if (_submission.isSubmitting) return;
-                        if (mounted && ModalRoute.of(context)?.isCurrent == true) onViewHistory();
-                      },
-                    )
-                  : null,
-            ),
-          );
-      case SubmissionIgnored():
-        return;
-    }
-  }
+  Future<void> _saveForm() => submitForm(
+    context: context,
+    form: _formKey.currentState!,
+    submission: _submission,
+    persist: _persistService,
+    errorSnackBarKey: ServiceFormScreen.errorSnackBarKey,
+    conflictMessage: 'This service may already be saved. Check the service history.',
+    conflictAction: widget.onViewHistory == null
+        ? null
+        : SnackBarAction(
+            label: 'View history',
+            onPressed: () {
+              if (_submission.isSubmitting) return;
+              if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+                widget.onViewHistory?.call();
+              }
+            },
+          ),
+  );
 
-  Future<Service> _persistService() async {
+  Future<Service?> _persistService() async {
     final service = widget.service;
     if (service == null) {
-      return await _repo.create(
+      return _repo.create(
         widget.vehicle.id,
         id: _draftId,
         date: _date,
         odometer: _odometer,
         details: _details,
       );
-    } else {
-      await _repo.update(service.id, date: _date, odometer: _odometer, details: _details);
-      return Service(
-        service.id,
-        vehicleId: service.vehicleId,
-        date: _date,
-        odometer: _odometer,
-        details: _details,
-      );
     }
+    await _repo.update(service.id, date: _date, odometer: _odometer, details: _details);
+    return null;
   }
 }

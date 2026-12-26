@@ -213,7 +213,6 @@ void main() {
             harness.repo.operations[samples.tireRotationOperation.id],
             same(samples.tireRotationOperation),
           );
-          expect(harness.repo.listCalls, equals(2));
           expectOperationsVisible(tester, [updated]);
         });
       }
@@ -239,10 +238,9 @@ void main() {
         final updated = harness.repo.operations[original.id]!;
         expect(updated.scheduleId, equals(samples.oilChange.id));
         expect(updated.details, equals('Independent operation notes'));
-        expect(harness.repo.listCalls, equals(2));
       });
 
-      testWidgets('Back from editing skips refresh', (tester) async {
+      testWidgets('Back discards operation edits and refreshes the list', (tester) async {
         final original = samples.oilChangeOperation;
         final harness = Harness(
           vehicle: samples.santaFe,
@@ -253,50 +251,47 @@ void main() {
         await harness.pumpLoadedScreen(tester);
         await operations.tapOperationMenuEdit(original.id);
         await OperationFormRobot(tester).enterDetails('Unsaved');
+        final added = samples.brakeInspectionOperation;
+        harness.repo.operations[added.id] = added;
         await tester.pageBack();
         await tester.pumpAndSettle();
-        expect(harness.repo.listCalls, equals(1));
+        expectOperationsVisible(tester, [original, added]);
         expect(harness.repo.operations[original.id], same(original));
       });
 
-      testWidgets(
-        'validation and failed update retain inputs for retry and refresh only on success',
-        (tester) async {
-          final original = samples.oilChangeOperation;
-          final harness = Harness(
-            vehicle: samples.santaFe,
-            service: samples.santaFeOilService,
-            initialOperations: [original],
-          );
-          final operations = OperationRobot(tester);
-          final form = OperationFormRobot(tester);
-          await harness.pumpLoadedScreen(tester);
-          await operations.tapOperationMenuEdit(original.id);
-          await form.enterName('   ');
-          await form.saveForm();
-          expect(form.nameError, isNotEmpty);
-          await form.enterName('  Renamed oil work  ');
-          await form.enterDetails('   ');
-          final pending = harness.repo.pauseNextUpdate();
-          await form.saveForm();
-          await form.saveForm();
-          expect(form.saveButton.enabled, isFalse);
-          expect(form.nameEnabled, isFalse);
-          expect(form.detailsEnabled, isFalse);
-          expect(harness.repo.operations[original.id], same(original));
-          await expectBackBlocked(tester, findOperationFormScreen);
-          pending.completeError(Exception('Network error'));
-          await tester.pumpAndSettle();
-          expect(form.findSaveError, findsOneWidget);
-          expect(form.name, equals('  Renamed oil work  '));
-          expect(harness.repo.listCalls, equals(1));
-          await form.saveForm(pump: .settle);
-          expect(harness.repo.listCalls, equals(2));
-          expect(find.text('Renamed oil work'), findsOneWidget);
-          expect(harness.repo.operations[original.id]!.details, isEmpty);
-          expect(harness.repo.operations[original.id]!.scheduleId, equals(original.scheduleId));
-        },
-      );
+      testWidgets('validation and failed update retain inputs for retry', (tester) async {
+        final original = samples.oilChangeOperation;
+        final harness = Harness(
+          vehicle: samples.santaFe,
+          service: samples.santaFeOilService,
+          initialOperations: [original],
+        );
+        final operations = OperationRobot(tester);
+        final form = OperationFormRobot(tester);
+        await harness.pumpLoadedScreen(tester);
+        await operations.tapOperationMenuEdit(original.id);
+        await form.enterName('   ');
+        await form.saveForm();
+        expect(form.nameError, isNotEmpty);
+        await form.enterName('  Renamed oil work  ');
+        await form.enterDetails('   ');
+        final pending = harness.repo.pauseNextUpdate();
+        await form.saveForm();
+        await form.saveForm();
+        expect(form.saveButton.enabled, isFalse);
+        expect(form.nameEnabled, isFalse);
+        expect(form.detailsEnabled, isFalse);
+        expect(harness.repo.operations[original.id], same(original));
+        await expectBackBlocked(tester, findOperationFormScreen);
+        pending.completeError(Exception('Network error'));
+        await tester.pumpAndSettle();
+        expect(form.findSaveError, findsOneWidget);
+        expect(form.name, equals('  Renamed oil work  '));
+        await form.saveForm(pump: .settle);
+        expect(find.text('Renamed oil work'), findsOneWidget);
+        expect(harness.repo.operations[original.id]!.details, isEmpty);
+        expect(harness.repo.operations[original.id]!.scheduleId, equals(original.scheduleId));
+      });
     });
 
     group('Delete Operation', () {
@@ -376,7 +371,7 @@ void main() {
           (vehicle) => vehicle.id == service.vehicleId,
         );
 
-        testWidgets('opens the ${service.id} form and Back skips refresh', (tester) async {
+        testWidgets('opens the ${service.id} form and Back discards unsaved work', (tester) async {
           final harness = Harness(
             vehicle: vehicle,
             service: service,
@@ -400,7 +395,6 @@ void main() {
 
           expect(findOperationFormScreen, findsNothing);
           expect(findOperationScreen, findsOneWidget);
-          expect(harness.repo.listCalls, equals(1));
           expect(harness.repo.operations, hasLength(samples.sampleOperations.length));
           expectOperationsVisible(
             tester,
@@ -427,7 +421,6 @@ void main() {
 
           expect(findOperationFormScreen, findsNothing);
           expect(find.byKey(OperationScreen.loadingIndicatorKey), findsOneWidget);
-          expect(harness.repo.listCalls, equals(2));
           refresh.complete();
           await tester.pumpAndSettle();
 
@@ -464,7 +457,6 @@ void main() {
         expect(find.byKey(OperationScreen.emptyTextKey), findsNothing);
         expect(harness.repo.operations, hasLength(1));
         expectOperationsVisible(tester, harness.repo.operations.values);
-        expect(harness.repo.listCalls, equals(2));
       });
 
       testWidgets('a linked create conflict keeps the draft and refreshes the service operations', (
@@ -492,7 +484,6 @@ void main() {
         harness.repo.operations[id] = saved;
         pending.completeError(Exception('Response lost'));
         await tester.pumpAndSettle();
-        expect(harness.repo.listCalls, 1);
 
         await form.saveForm(pump: .settle);
 
@@ -504,15 +495,13 @@ void main() {
         expect(form.details, 'Notes');
         expect(form.findSummaryText(samples.oilChange.details), findsOneWidget);
         expect(harness.repo.createIds, [id, id]);
-        expect(harness.repo.listCalls, 2);
 
         await tester.pageBack();
         await tester.pumpAndSettle();
         expectOperationsVisible(tester, [saved]);
-        expect(harness.repo.listCalls, 2);
       });
 
-      testWidgets('failed save refreshes only after retry succeeds', (tester) async {
+      testWidgets('failed save keeps the draft and retry shows the new work', (tester) async {
         final harness = Harness(vehicle: samples.santaFe, service: samples.santaFeOilService);
         final operations = OperationRobot(tester);
         final form = OperationFormRobot(tester);
@@ -528,14 +517,12 @@ void main() {
         expect(findOperationFormScreen, findsOneWidget);
         expect(form.findSaveError, findsOneWidget);
         expect(form.name, equals('Inspection'));
-        expect(harness.repo.listCalls, equals(1));
         expect(harness.repo.operations, isEmpty);
 
         await form.saveForm(pump: .settle);
 
         expect(findOperationFormScreen, findsNothing);
         expect(findOperationScreen, findsOneWidget);
-        expect(harness.repo.listCalls, equals(2));
         expect(harness.repo.operations, hasLength(1));
         expectOperationsVisible(tester, harness.repo.operations.values);
       });

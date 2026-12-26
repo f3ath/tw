@@ -1,3 +1,4 @@
+import 'package:app/ui/open_and_refresh.dart';
 import 'package:app/ui/confirm_delete_and_refresh.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:app/app/app_dependencies.dart';
@@ -104,13 +105,9 @@ class const _ScheduleActions({
     errorSnackBarKey: ScheduleScreen.deleteErrorSnackBarKey,
   );
 
-  Future<void> openForm({Schedule? schedule}) async {
-    final refresh = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) =>
-            ScheduleFormScreen(vehicle: vehicle, schedule: schedule, onCreateConflict: reload),
-      ),
-    );
-    if (refresh == true && context.mounted) await reload();
-  }
+  Future<void> openForm({Schedule? schedule}) => openAndRefresh<void>(
+    context: context,
+    builder: (_) => ScheduleFormScreen(vehicle: vehicle, schedule: schedule),
+    refresh: reload,
+  );
 }

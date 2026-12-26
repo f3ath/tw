@@ -100,7 +100,7 @@ class const _ServiceActions({
     .delete => _deleteService(service),
   };
 
-  Future<void> _openOperations(Service service) => openAndRefresh(
+  Future<void> _openOperations(Service service) => openAndRefresh<void>(
     context: context,
     builder: (_) => OperationScreen(
       vehicleService: VehicleService(vehicle: vehicle, service: service),
@@ -117,13 +117,9 @@ class const _ServiceActions({
     errorSnackBarKey: ServiceScreen.deleteErrorSnackBarKey,
   );
 
-  Future<void> openForm({Service? service}) async {
-    final savedService = await Navigator.of(context).push<Service>(
-      MaterialPageRoute(
-        builder: (_) =>
-            ServiceFormScreen(vehicle: vehicle, service: service, onCreateConflict: reload),
-      ),
-    );
-    if (savedService != null && context.mounted) await reload();
-  }
+  Future<void> openForm({Service? service}) => openAndRefresh<Service>(
+    context: context,
+    builder: (_) => ServiceFormScreen(vehicle: vehicle, service: service),
+    refresh: reload,
+  );
 }

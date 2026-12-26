@@ -4,13 +4,12 @@ import 'package:app/app/app_dependencies.dart';
 import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
 import 'package:app/app/schedule_repo.dart';
-import 'package:app/app/create_conflict.dart';
+import 'package:app/ui/form/submit_form.dart';
 
 class const ScheduleFormScreen({
   super.key,
   required final Vehicle vehicle,
   final Schedule? schedule,
-  final VoidCallback? onCreateConflict,
 }) extends StatefulWidget {
   static const nameFieldKey = ValueKey('schedule-name-field');
   static const distanceFieldKey = ValueKey('schedule-distance-field');
@@ -127,43 +126,14 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
   String? _validateInterval(String? value) =>
       _hasInterval ? _validateOptionalInterval(value) : 'Enter a distance or time interval';
 
-  Future<void> _saveForm() async {
-    if (_submission.isSubmitting) return;
-    final form = _formKey.currentState!;
-    if (!form.validate()) return;
-    form.save();
-    final onCreateConflict = widget.onCreateConflict;
-    var hasConflict = false;
-    final result = await _submission.submit(() async {
-      try {
-        await _persistSchedule();
-      } on CreateConflict {
-        hasConflict = true;
-        rethrow;
-      }
-    });
-    if (hasConflict) onCreateConflict?.call();
-    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-    switch (result) {
-      case SubmissionSuccess():
-        Navigator.of(context).pop(true);
-      case SubmissionFailure():
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              key: ScheduleFormScreen.errorSnackBarKey,
-              content: Text(
-                hasConflict
-                    ? 'This schedule may already be saved. Go back to check the schedule list.'
-                    : 'Save failed. Please try again.',
-              ),
-            ),
-          );
-      case SubmissionIgnored():
-        return;
-    }
-  }
+  Future<void> _saveForm() => submitForm(
+    context: context,
+    form: _formKey.currentState!,
+    submission: _submission,
+    persist: _persistSchedule,
+    errorSnackBarKey: ScheduleFormScreen.errorSnackBarKey,
+    conflictMessage: 'This schedule may already be saved. Go back to check the schedule list.',
+  );
 
   Future<void> _persistSchedule() async {
     final schedule = widget.schedule;

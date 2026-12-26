@@ -220,31 +220,24 @@ void main() {
     });
 
     group('Add a Vehicle', () {
-      testWidgets('leaving the add form returns to the garage', (WidgetTester tester) async {
-        final garage = GarageRobot(tester);
-        final harness = Harness();
+      testWidgets('Back discards the vehicle draft and refreshes Garage', (tester) async {
+        final harness = Harness(initialVehicles: []);
         await harness.pumpLoadedScreen(tester);
-        await garage.tapNewVehicle();
+        await GarageRobot(tester).tapNewVehicle();
+        await VehicleFormRobot(tester).enterName('Unsaved');
 
-        expect(findVehicleFormScreen, findsOne);
-        expect(findGarageScreen, findsNothing);
-
+        harness.repo.vehicles[samples.santaFe.id] = samples.santaFe;
         await tester.pageBack();
         await tester.pumpAndSettle();
 
         expect(findVehicleFormScreen, findsNothing);
-        expect(findGarageScreen, findsOne);
-        expect(harness.repo.listCalls, equals(1));
-        expect(find.byKey(GarageScreen.loadingIndicatorKey), findsNothing);
-        expect(find.byKey(GarageScreen.emptyTextKey), findsNothing);
-        expectVehiclesVisible([samples.santaFe, samples.fourRunner]);
+        expectVehiclesVisible([samples.santaFe]);
+        expect(harness.repo.createIds, isEmpty);
       });
 
       testWidgets('saving a new vehicle refreshes the garage', (WidgetTester tester) async {
         final harness = Harness();
         await harness.pumpLoadedScreen(tester);
-
-        expect(harness.repo.listCalls, equals(1));
 
         final garage = GarageRobot(tester);
         final form = VehicleFormRobot(tester);
@@ -256,7 +249,6 @@ void main() {
 
         expect(findGarageScreen, findsOne);
         expect(findVehicleFormScreen, findsNothing);
-        expect(harness.repo.listCalls, equals(2));
         expect(find.byKey(GarageScreen.loadingIndicatorKey), findsNothing);
         expect(find.byKey(GarageScreen.emptyTextKey), findsNothing);
         expectVehiclesVisible([samples.santaFe, samples.fourRunner]);
@@ -285,7 +277,6 @@ void main() {
         harness.repo.vehicles[id] = saved;
         pending.completeError(Exception('Response lost'));
         await tester.pumpAndSettle();
-        expect(harness.repo.listCalls, 1);
 
         await form.saveForm(pump: .settle);
 
@@ -298,12 +289,10 @@ void main() {
         expect(form.name, 'New Car');
         expect(form.saveButton.enabled, isTrue);
         expect(harness.repo.createIds, [id, id]);
-        expect(harness.repo.listCalls, 2);
 
         await tester.pageBack();
         await tester.pumpAndSettle();
         expectVehiclesVisible([saved]);
-        expect(harness.repo.listCalls, 2);
       });
     });
 
@@ -330,7 +319,6 @@ void main() {
         expect(find.text(vehicle.name), findsNothing);
         expect(find.text('New Name'), findsOne);
         expect(find.text('Winter tires', findRichText: true), findsOneWidget);
-        expect(harness.repo.listCalls, equals(2));
       });
     });
 
@@ -505,7 +493,7 @@ void main() {
 
     group('New Service shortcut', () {
       for (final vehicle in samples.sampleVehicles) {
-        testWidgets('opens the ${vehicle.name} form and Back preserves the garage', (tester) async {
+        testWidgets('opens the ${vehicle.name} form and Back reloads the garage', (tester) async {
           final harness = Harness();
           final garage = GarageRobot(tester);
           final form = ServiceFormRobot(tester);
@@ -521,6 +509,7 @@ void main() {
           expect(form.selectedDate, equals(CalendarDate.today(now: harness.now)));
           expect(form.odometer, isEmpty);
           await form.enterOdometer('12345');
+          harness.scheduleRepo.schedules['oil'] = dueTomorrow('oil', vehicle, 'Oil change');
 
           await tester.pageBack();
           await tester.pumpAndSettle();
@@ -528,10 +517,8 @@ void main() {
           expect(findServiceFormScreen, findsNothing);
           expect(findGarageScreen, findsOneWidget);
           expectVehiclesVisible(samples.sampleVehicles);
-          expect(harness.repo.listCalls, equals(1));
+          expect(find.text('Oil change'), findsOneWidget);
           expect(harness.serviceRepo.services, isEmpty);
-          expect(harness.serviceRepo.listCalls, equals(0));
-          expect(harness.operationRepo.listCalls, equals(0));
         });
 
         testWidgets('saves a new service for ${vehicle.name} and opens its operations', (
@@ -552,7 +539,6 @@ void main() {
           expect(findServiceFormScreen, findsNothing);
           expect(findGarageScreen, findsNothing);
           expect(findOperationScreen, findsOneWidget);
-          expect(harness.repo.listCalls, equals(1));
           final created = harness.serviceRepo.services.values.single;
           expect(created.vehicleId, equals(vehicle.id));
           expect(created.date, equals(CalendarDate.today(now: harness.now)));
@@ -560,8 +546,7 @@ void main() {
           expect(created.details, equals('Shortcut service'));
           expect(operations.selectedService, same(created));
           expect(operations.vehicleNameText.data, equals(vehicle.name));
-          expect(harness.operationRepo.listCalls, equals(1));
-          expect(harness.serviceRepo.listCalls, equals(0));
+          harness.scheduleRepo.schedules['oil'] = dueTomorrow('oil', vehicle, 'Oil change');
 
           await tester.pageBack();
           await tester.pumpAndSettle();
@@ -570,7 +555,7 @@ void main() {
           expect(findServiceFormScreen, findsNothing);
           expect(findGarageScreen, findsOneWidget);
           expectVehiclesVisible(samples.sampleVehicles);
-          expect(harness.repo.listCalls, equals(2));
+          expect(find.text('Oil change'), findsOneWidget);
 
           await garage.tapVehicleMenuServices(vehicle.id);
 
@@ -596,14 +581,12 @@ void main() {
 
         expect(findServiceFormScreen, findsOneWidget);
         expect(findOperationScreen, findsNothing);
-        expect(harness.operationRepo.listCalls, equals(0));
         pending.completeError(Exception('Network error'));
         await tester.pumpAndSettle();
 
         expect(form.findSaveError, findsOneWidget);
         expect(findServiceFormScreen, findsOneWidget);
         expect(findOperationScreen, findsNothing);
-        expect(harness.operationRepo.listCalls, equals(0));
 
         await form.saveForm(pump: .settle);
 
@@ -611,7 +594,6 @@ void main() {
         expect(findOperationScreen, findsOneWidget);
         expect(operations.selectedService, same(harness.serviceRepo.services.values.single));
         expect(operations.vehicleNameText.data, equals(samples.fourRunner.name));
-        expect(harness.repo.listCalls, equals(1));
       });
     });
 
@@ -642,7 +624,6 @@ void main() {
       expect(findServiceFormScreen, findsOneWidget);
       expect(findOperationScreen, findsNothing);
       expect(harness.serviceRepo.createIds, [id, id]);
-      expect(harness.serviceRepo.listCalls, 0);
 
       final retry = harness.serviceRepo.pauseNextCreate();
       await form.saveForm();
@@ -657,13 +638,23 @@ void main() {
 
       expect(findServiceScreen, findsOneWidget);
       expect(ServiceRobot(tester).findServiceCard(id), findsOneWidget);
-      expect(harness.serviceRepo.listCalls, 1);
-      expect(harness.operationRepo.listCalls, 0);
+
+      await ServiceRobot(tester).tapServiceMenuEdit(id);
+      await form.enterOdometer('20300');
+      await form.saveForm(pump: .settle);
+      expect(harness.serviceRepo.services[id]!.odometer, 20300);
+      harness.scheduleRepo.schedules['oil'] = dueTomorrow('oil', vehicle, 'Oil change');
 
       await tester.pageBack();
       await tester.pumpAndSettle();
       expect(findServiceFormScreen, findsOneWidget);
       expect(form.odometer, '42');
+
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(findGarageScreen, findsOneWidget);
+      expect(find.text('Oil change'), findsOneWidget);
+      expect(findOperationScreen, findsNothing);
     });
 
     group('Delete a Vehicle', () {

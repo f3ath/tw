@@ -1,3 +1,4 @@
+import 'package:app/ui/open_and_refresh.dart';
 import 'package:app/app/operation_repo.dart';
 import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/vehicle_service.dart';
@@ -115,16 +116,10 @@ class _OperationScreenState extends State<OperationScreen> {
     errorSnackBarKey: OperationScreen.deleteErrorSnackBarKey,
   );
 
-  Future<void> _openOperationForm({Operation? operation}) async {
-    final refresh = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => OperationFormScreen(
-          vehicleService: widget.vehicleService,
-          operation: operation,
-          onCreateConflict: _model.load,
-        ),
-      ),
-    );
-    if (refresh == true && mounted) await _model.load();
-  }
+  Future<void> _openOperationForm({Operation? operation}) => openAndRefresh<void>(
+    context: context,
+    builder: (_) =>
+        OperationFormScreen(vehicleService: widget.vehicleService, operation: operation),
+    refresh: _model.load,
+  );
 }

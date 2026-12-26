@@ -89,13 +89,19 @@ curl -fsS -o /dev/null https://web.twdiy.app/flutter_bootstrap.js
 - `ListViewModel<T>` takes a fetch callback and exposes immutable items plus loading
   and error state. Only the latest load may update state or notify; stale completions
   and completions after disposal are ignored. Loading after disposal is a no-op.
+- `openAndRefresh` reloads the mounted parent list when a child page closes,
+  including after cancellation. Garage treats Log Service and the new service's
+  Operations page as one trip. It reloads when the draft is dismissed or when
+  the user returns from Operations.
 - `loadGarage` fetches vehicles, then loads schedules for every vehicle in parallel.
   Garage shows the cards together in vehicle order. If any request fails, the
   Garage error view offers Retry for the entire load. Cards render the supplied data.
 - `FormSubmissionController` exposes `isSubmitting` and returns typed
   `SubmissionSuccess<T>`, `SubmissionFailure<T>`, or `SubmissionIgnored<T>` results.
   It guards duplicate/disposed submissions and suppresses notifications after disposal.
-  Forms handle results explicitly; the controller retains no error flag.
+  Failures carry the exception so `submitForm` can show conflict-specific feedback
+  and keep the draft open. On success it closes the form. Only service creation
+  returns an entity for navigation.
 - `DeleteConfirmationDialog` blocks dismissal while a confirmed delete is pending.
   All four list screens use `confirmDeleteAndRefresh` to report failures and reload
   after either outcome. Cancelling before confirmation skips the write and reload.
@@ -120,7 +126,7 @@ Coverage includes validation, targeting/filtering, navigation results, retry,
 duplicate submissions, reconciliation after deletion failures, disposal during
 pending requests, and overlapping list loads.
 
-Latest verification: all 257 app tests pass, static analysis is clean, and changed
+Latest verification: all 258 app tests pass, static analysis is clean, and changed
 Dart files are formatted. The web build passed after the package rename; it has
 not been rerun for the subsequent refactors.
 

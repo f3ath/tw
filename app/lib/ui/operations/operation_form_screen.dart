@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
-import 'package:app/app/create_conflict.dart';
+import 'package:app/ui/form/submit_form.dart';
 import 'package:app/app/schedule_repo.dart';
 import 'package:app/ui/list_view_model.dart';
 import 'package:app/ui/schedules/schedule_autocomplete_item.dart';
@@ -16,7 +16,6 @@ class const OperationFormScreen({
   super.key,
   required final VehicleService vehicleService,
   final Operation? operation,
-  final VoidCallback? onCreateConflict,
 }) extends StatefulWidget {
   static const nameFieldKey = ValueKey('operation-name-field');
   static const detailsFieldKey = ValueKey('operation-details-field');
@@ -204,44 +203,14 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
     );
   }
 
-  Future<void> _saveForm() async {
-    if (_submission.isSubmitting) return;
-    final form = _formKey.currentState!;
-    if (!form.validate()) return;
-    form.save();
-    _nameFocus.unfocus();
-    final onCreateConflict = widget.onCreateConflict;
-    var hasConflict = false;
-    final result = await _submission.submit(() async {
-      try {
-        await _persistOperation();
-      } on CreateConflict {
-        hasConflict = true;
-        rethrow;
-      }
-    });
-    if (hasConflict) onCreateConflict?.call();
-    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
-    switch (result) {
-      case SubmissionSuccess():
-        Navigator.of(context).pop(true);
-      case SubmissionFailure():
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              key: OperationFormScreen.errorSnackBarKey,
-              content: Text(
-                hasConflict
-                    ? 'This operation may already be saved. Check the operations list.'
-                    : 'Save failed. Please try again.',
-              ),
-            ),
-          );
-      case SubmissionIgnored():
-        return;
-    }
-  }
+  Future<void> _saveForm() => submitForm(
+    context: context,
+    form: _formKey.currentState!,
+    submission: _submission,
+    persist: _persistOperation,
+    errorSnackBarKey: OperationFormScreen.errorSnackBarKey,
+    conflictMessage: 'This operation may already be saved. Check the operations list.',
+  );
 
   Future<Iterable<Schedule>> _scheduleOptions(TextEditingValue value) async {
     await _scheduleLoad;
@@ -272,6 +241,7 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
   }
 
   Future<void> _persistOperation() {
+    _nameFocus.unfocus();
     final operation = widget.operation;
     if (operation != null) {
       return _repo.update(operation.id, name: _name, details: _details, scheduleId: _scheduleId);

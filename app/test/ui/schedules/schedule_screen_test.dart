@@ -125,12 +125,9 @@ void main() {
       expect(findScheduleFormScreen, findsNothing);
       expect(findScheduleScreen, findsOneWidget);
       expectSchedulesVisible([samples.tireRotation]);
-      expect(harness.repo.listCalls, equals(1));
     });
 
-    testWidgets('Edit opens the selected schedule prefilled and Back preserves the list', (
-      tester,
-    ) async {
+    testWidgets('Back discards schedule edits and refreshes the list', (tester) async {
       final vehicle = samples.santaFe;
       final inspection = Schedule(
         id: 'inspection',
@@ -156,13 +153,16 @@ void main() {
       expect(form.intervalMonths, equals('9'));
       expect(form.details, equals(inspection.details));
       expect(find.text('km'), findsOneWidget);
+      await form.enterName('Unsaved');
+      harness.repo.schedules.remove(samples.oilChange.id);
 
       await tester.pageBack();
       await tester.pumpAndSettle();
 
       expect(findScheduleFormScreen, findsNothing);
-      expectSchedulesVisible([samples.oilChange, inspection]);
-      expect(harness.repo.listCalls, equals(1));
+      expectSchedulesVisible([inspection]);
+      expect(find.text(samples.oilChange.name), findsNothing);
+      expect(harness.repo.schedules[inspection.id], same(inspection));
     });
 
     testWidgets('saving a new schedule refreshes the selected vehicle list', (tester) async {
@@ -178,7 +178,6 @@ void main() {
 
       expect(findScheduleFormScreen, findsNothing);
       expect(findScheduleScreen, findsOneWidget);
-      expect(harness.repo.listCalls, equals(2));
       final created = harness.repo.schedules.values.singleWhere((s) => s.name == 'Inspection');
       expectSchedulesVisible([samples.oilChange, created]);
       expect(find.text(samples.tireRotation.name), findsNothing);
@@ -207,7 +206,6 @@ void main() {
       harness.repo.schedules[id] = saved;
       pending.completeError(Exception('Response lost'));
       await tester.pumpAndSettle();
-      expect(harness.repo.listCalls, 1);
 
       await form.saveForm(pump: .settle);
 
@@ -222,13 +220,11 @@ void main() {
       expect(form.details, 'Check brakes');
       expect(form.saveButton.enabled, isTrue);
       expect(harness.repo.createIds, [id, id]);
-      expect(harness.repo.listCalls, 2);
 
       await tester.pageBack();
       await tester.pumpAndSettle();
       expectSchedulesVisible([saved]);
       expect(find.text(samples.tireRotation.name), findsNothing);
-      expect(harness.repo.listCalls, 2);
     });
 
     testWidgets('Delete opens confirmation and Cancel preserves the list', (tester) async {
