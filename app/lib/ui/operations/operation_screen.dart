@@ -1,3 +1,4 @@
+import 'package:app/ui/add_icon_button.dart';
 import 'package:app/ui/open_and_refresh.dart';
 import 'package:app/app/operation_repo.dart';
 import 'package:app/app/app_dependencies.dart';
@@ -74,6 +75,12 @@ class _OperationScreenState extends State<OperationScreen> {
             ),
           ],
         ),
+        actions: [
+          AddIconButton.operation(
+            key: OperationScreen.addButtonKey,
+            onPressed: _openOperationForm,
+          ),
+        ],
       ),
       body: ListStateView<Operation>(
         model: _model,
@@ -84,12 +91,6 @@ class _OperationScreenState extends State<OperationScreen> {
         errorMessage: 'Error loading operations',
         emptyMessage: 'No operations yet',
         itemBuilder: _buildOperationCard,
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        key: OperationScreen.addButtonKey,
-        icon: const Icon(Icons.add),
-        label: const Text('New Operation'),
-        onPressed: () => _openOperationForm(),
       ),
     );
   }
