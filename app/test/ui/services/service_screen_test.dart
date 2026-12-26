@@ -521,7 +521,7 @@ void main() {
       }
 
       for (final fails in [false, true]) {
-        testWidgets('can leave while deletion later ${fails ? 'fails' : 'succeeds'}', (
+        testWidgets('forced disposal is safe when deletion later ${fails ? 'fails' : 'succeeds'}', (
           tester,
         ) async {
           final service = samples.santaFeOilService;

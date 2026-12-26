@@ -1,6 +1,6 @@
 # Simplify screen refresh in TorqueWrench
 
-**Status** — Phases 0 and 1 complete. Ready for Phase 2.
+**Status** — Phases 0–2 complete. Ready for Phase 3.
 
 **Decision** — A list reads its repository on entry and again whenever the user returns from a child page. A pending save or delete keeps the user on the surface that started it until the write settles. Reads never hold the user on a page.
 
@@ -90,15 +90,17 @@ Removed six obsolete Operation cases that expected early exit during writes. Fol
 
 ### Phase 2 — Keep confirmed deletes inside the modal
 
-Today `DeleteConfirmationDialog` pops before the request starts. The uncovered list can disappear before reconciliation. Move the pending state into that one dialog to cover all four lists, including Garage's logout button.
+The shared `DeleteConfirmationDialog` owns the pending delete. It keeps the underlying list and Garage's logout button inaccessible until the write settles.
 
-- [ ] **2.1** In `test/ui/delete_confirmation_dialog_test.dart`, replace the boolean-only confirmation test with a gated delete. Once the busy state renders, show that a second tap, a Flutter dismissal request, Escape and barrier dismissal cannot close the busy dialog or start another write. Preserve idle cancellation. Test the dismissal paths once here.
-- [ ] **2.2** In `delete_confirmation_dialog.dart`, accept the delete callback. Reuse `FormSubmissionController.submit<void>` for duplicate protection, progress and error conversion. Dispose it with the dialog. Use `PopScope` while submitting, disable both buttons and show “Deleting…” with an accessible label.
-- [ ] **2.3** In `delete_and_refresh.dart`, make `confirmDeleteAndRefresh` await the dialog outcome. Idle dismissal means no attempt. Completed success and failure both trigger one mounted reload. Only failure shows the existing resource-specific snackbar. Return the existing submission result or equivalent explicit outcome, so cancellation cannot be confused with failure. Never call delete again in the caller.
-- [ ] **2.4** Move `operations/operation_screen.dart` off its private confirmation path to the same helper. Keep any still-consumed parent notification until phase 3. Remove the redundant `deleteAndRefresh` entry point when unused. Land required caller and dialog signature changes together.
-- [ ] **2.5** Run all deletion groups. Use one pushed list to prove Back cannot expose its parent during deletion but can during a paused follow-up read. Keep retained and committed-before-error coverage. Rename the Service test using `pumpWidget(const SizedBox())` to describe forced disposal. That case still matters even though ordinary Back is blocked.
+- [x] **2.1** In `test/ui/delete_confirmation_dialog_test.dart`, replace the boolean-only confirmation test with a gated delete. Once the busy state renders, show that a second tap, a Flutter dismissal request, Escape and barrier dismissal cannot close the busy dialog or start another write. Preserve idle cancellation. Test the dismissal paths once here.
+- [x] **2.2** In `delete_confirmation_dialog.dart`, accept the delete callback. Reuse `FormSubmissionController.submit<void>` for duplicate protection, progress and error conversion. Dispose it with the dialog. Use `PopScope` while submitting, disable both buttons and show “Deleting…” with an accessible label.
+- [x] **2.3** In `confirm_delete_and_refresh.dart`, make `confirmDeleteAndRefresh` await the dialog outcome. Idle dismissal means no attempt. Completed success and failure both trigger one mounted reload. Only failure shows the existing resource-specific snackbar. Return the existing submission result or equivalent explicit outcome, so cancellation cannot be confused with failure. Never call delete again in the caller.
+- [x] **2.4** Move `operations/operation_screen.dart` off its private confirmation path to the same helper. Keep any still-consumed parent notification until phase 3. Remove the redundant `deleteAndRefresh` entry point when unused. Land required caller and dialog signature changes together.
+- [x] **2.5** Run all deletion groups. Use one pushed list to prove Back cannot expose its parent during deletion but can during a paused follow-up read. Keep retained and committed-before-error coverage. Rename the Service test using `pumpWidget(const SizedBox())` to describe forced disposal. That case still matters even though ordinary Back is blocked.
 
-**Checkpoint** — Verify the modal never exposes an actionable stale list during the write. A successful delete, failed delete and cancelled confirmation have distinct visible outcomes.
+**Checkpoint** — Both gated tests failed before implementation. Once “Deleting…” renders, repeated taps, Escape, a Flutter dismissal request and a barrier tap leave the dialog open with one write pending. The Garage → Services test verifies Back becomes available during the follow-up read. Existing tests cover cancellation, failed deletes with retained or already-deleted records, and forced disposal.
+
+All four lists share `confirmDeleteAndRefresh`. The Operations parent notification stays in the mounted refresh callback until phase 3. All 255 app tests passed. Analysis, formatting and Chrome hot reload passed. Timing and dismissal checks used widget tests.
 
 ### Phase 3 — Reload when a child list returns
 

@@ -7,6 +7,7 @@ import 'package:app/testing/samples.dart' as samples;
 import 'package:app/ui/garage/garage_screen.dart';
 import 'package:app/ui/delete_confirmation_dialog.dart';
 import 'package:app/ui/garage/vehicle_form_screen.dart';
+import 'package:app/ui/services/service_screen.dart';
 import 'package:app/ui/theme/app_colors.dart';
 
 import '../../robots.dart';
@@ -351,6 +352,40 @@ void main() {
     });
 
     group('Manage services', () {
+      testWidgets('Back is blocked during deletion and available during the history reload', (
+        tester,
+      ) async {
+        final harness = Harness();
+        final service = samples.santaFeOilService;
+        harness.serviceRepo.services[service.id] = service;
+        await harness.pumpLoadedScreen(tester);
+        await GarageRobot(tester).tapVehicleMenuServices(service.vehicleId);
+        final services = ServiceRobot(tester);
+        await services.tapServiceMenuDelete(service.id);
+        final deletion = harness.serviceRepo.pauseNextDelete();
+        await services.confirmServiceDeletion(pump: .frame);
+
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+        expect(services.findDeleteConfirmation, findsOneWidget);
+        expect(findGarageScreen, findsNothing);
+
+        final reload = harness.serviceRepo.pauseNextList();
+        deletion.complete();
+        // Finish the dialog transition without settling the pending list spinner.
+        await tester.pump();
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(services.findDeleteConfirmation, findsNothing);
+        expect(find.byKey(ServiceScreen.loadingIndicatorKey), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        expect(findGarageScreen, findsOneWidget);
+        reload.complete();
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+
       testWidgets('editing a service refreshes the odometer used by due schedules', (tester) async {
         final date = CalendarDate(2009, 10, 14);
         Vehicle vehicleWithReading(int value) => Vehicle(

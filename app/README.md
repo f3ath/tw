@@ -93,8 +93,9 @@ curl -fsS -o /dev/null https://web.twdiy.app/flutter_bootstrap.js
   `SubmissionSuccess<T>`, `SubmissionFailure<T>`, or `SubmissionIgnored<T>` results.
   It guards duplicate/disposed submissions and suppresses notifications after disposal.
   Forms handle results explicitly; the controller retains no error flag.
-- `deleteAndRefresh` shares deletion, error-snackbar, and mounted-refresh behavior
-  across all four list screens. Resource-specific confirmation dialogs remain in screens.
+- `DeleteConfirmationDialog` blocks dismissal while a confirmed delete is pending.
+  All four list screens use `confirmDeleteAndRefresh` to report failures and reload
+  after either outcome. Cancelling before confirmation skips the write and reload.
 - `LoadingView`, `ErrorRetryView`, `DateFormField`, and schedule interval widgets
   share presentation. Stable screen-owned keys support widget tests.
 - Authentication selects login-window adapters through conditional exports. Web

@@ -1,11 +1,10 @@
 import 'package:app/app/operation_repo.dart';
 import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/vehicle_service.dart';
-import 'package:app/ui/delete_and_refresh.dart';
+import 'package:app/ui/confirm_delete_and_refresh.dart';
 import 'package:app/ui/list_state_view.dart';
 import 'package:app/ui/list_view_model.dart';
 import 'package:app/ui/operations/operation_card.dart';
-import 'package:app/ui/delete_confirmation_dialog.dart';
 import 'package:app/ui/operations/operation_form_screen.dart';
 import 'package:app/ui/operations/service_info_text.dart';
 import 'package:material_ui/material_ui.dart';
@@ -110,32 +109,17 @@ class _OperationScreenState extends State<OperationScreen> {
     },
   );
 
-  Future<void> _deleteOperation(Operation operation) async {
-    final confirmed =
-        await showDialog<bool>(
-          context: context,
-          builder: (_) => DeleteConfirmationDialog(
-            key: DeleteConfirmationDialog.confirmationKey,
-            title: 'Delete operation?',
-            message: 'Delete "${operation.name}"? This cannot be undone.',
-          ),
-        ) ??
-        false;
-    if (!confirmed || !mounted) return;
-    final onOperationsChanged = widget.onOperationsChanged;
-    await deleteAndRefresh(
-      context: context,
-      delete: () async {
-        try {
-          await _repo.delete(operation.id);
-        } finally {
-          onOperationsChanged?.call();
-        }
-      },
-      refresh: _model.load,
-      errorSnackBarKey: OperationScreen.deleteErrorSnackBarKey,
-    );
-  }
+  Future<void> _deleteOperation(Operation operation) => confirmDeleteAndRefresh(
+    context: context,
+    title: 'Delete operation?',
+    message: 'Delete "${operation.name}"? This cannot be undone.',
+    delete: () => _repo.delete(operation.id),
+    refresh: () {
+      widget.onOperationsChanged?.call();
+      return _model.load();
+    },
+    errorSnackBarKey: OperationScreen.deleteErrorSnackBarKey,
+  );
 
   Future<void> _openOperationForm({Operation? operation}) async {
     final onOperationsChanged = widget.onOperationsChanged;

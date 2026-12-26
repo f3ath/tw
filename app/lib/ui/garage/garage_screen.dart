@@ -1,5 +1,5 @@
 import 'package:app/ui/garage/logout_confirmation_dialog.dart';
-import 'package:app/ui/delete_and_refresh.dart';
+import 'package:app/ui/confirm_delete_and_refresh.dart';
 import 'package:app/ui/open_and_refresh_on_change.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:app/app/app_dependencies.dart';
