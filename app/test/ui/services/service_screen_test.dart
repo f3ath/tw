@@ -86,11 +86,10 @@ void main() {
       expectServicesVisible(tester, [samples.fourRunnerTireService]);
       expect(find.textContaining(' at 45,000 mi'), findsOneWidget);
       expect(services.findServiceCard(samples.santaFeOilService.id), findsNothing);
-      expect(harness.repo.listCalls, equals(2));
     });
 
     for (final vehicle in samples.sampleVehicles) {
-      testWidgets('New Service opens the form for ${vehicle.name} and Back preserves the list', (
+      testWidgets('New Service targets ${vehicle.name} and Back returns to its history', (
         tester,
       ) async {
         final harness = Harness(vehicle: vehicle, initialServices: samples.sampleServices);
@@ -115,7 +114,6 @@ void main() {
           tester,
           samples.sampleServices.where((service) => service.vehicleId == vehicle.id).toList(),
         );
-        expect(harness.repo.listCalls, equals(1));
       });
     }
 
@@ -132,7 +130,6 @@ void main() {
 
       expect(findServiceFormScreen, findsNothing);
       expect(findServiceScreen, findsOneWidget);
-      expect(harness.repo.listCalls, equals(2));
       final created = harness.repo.services.values.singleWhere(
         (service) => service.details == 'New service',
       );
@@ -169,7 +166,6 @@ void main() {
       harness.repo.services[id] = saved;
       pending.completeError(Exception('Response lost'));
       await tester.pumpAndSettle();
-      expect(harness.repo.listCalls, 1);
 
       await form.saveForm(pump: .settle);
 
@@ -182,18 +178,16 @@ void main() {
       expect(form.details, 'Oil change');
       expect(form.saveButton.enabled, isTrue);
       expect(harness.repo.createIds, [id, id]);
-      expect(harness.repo.listCalls, 2);
 
       await tester.pageBack();
       await tester.pumpAndSettle();
       expectServicesVisible(tester, [saved]);
       expect(history.findServiceCard(samples.fourRunnerTireService.id), findsNothing);
-      expect(harness.repo.listCalls, 2);
     });
 
     group('Operations', () {
       for (final service in samples.sampleServices) {
-        testWidgets('tapping ${service.id} opens its operations and Back preserves history', (
+        testWidgets('Back from ${service.id} operations refreshes its history summary', (
           tester,
         ) async {
           final vehicle = samples.sampleVehicles.singleWhere(
@@ -240,8 +234,7 @@ void main() {
             );
           }
           expect(operations.findOperationCard(otherOperation.id), findsNothing);
-          expect(harness.operationRepo.listCalls, equals(1));
-          expect(harness.repo.listCalls, equals(1));
+          await harness.operationRepo.create(service.id, id: 'new-work', name: 'New work');
 
           await tester.pageBack();
           await tester.pumpAndSettle();
@@ -249,8 +242,13 @@ void main() {
           expect(findOperationScreen, findsNothing);
           expect(findServiceScreen, findsOneWidget);
           expectServicesVisible(tester, [otherService, service]);
-          expect(harness.repo.listCalls, equals(1));
-          expect(harness.operationRepo.listCalls, equals(1));
+          expect(
+            find.descendant(
+              of: services.findServiceCard(service.id),
+              matching: find.text('New work'),
+            ),
+            findsOneWidget,
+          );
         });
       }
     });
@@ -264,9 +262,7 @@ void main() {
         details: 'Check brakes and tires',
       );
 
-      testWidgets('Edit opens the selected service prefilled and Back preserves history', (
-        tester,
-      ) async {
+      testWidgets('Back discards service edits and refreshes history', (tester) async {
         final harness = Harness(
           vehicle: samples.santaFe,
           initialServices: [...samples.sampleServices, inspection],
@@ -285,14 +281,15 @@ void main() {
         expect(form.details, equals(inspection.details));
         expect(form.mileageUnitLabel, equals(samples.santaFe.mileageUnit.name));
         await form.enterDetails('Unsaved edit');
+        harness.repo.services.remove(samples.santaFeOilService.id);
 
         await tester.pageBack();
         await tester.pumpAndSettle();
 
         expect(findServiceFormScreen, findsNothing);
         expect(findServiceScreen, findsOneWidget);
-        expectServicesVisible(tester, [samples.santaFeOilService, inspection]);
-        expect(harness.repo.listCalls, equals(1));
+        expectServicesVisible(tester, [inspection]);
+        expect(services.findServiceCard(samples.santaFeOilService.id), findsNothing);
         expect(harness.repo.updateCalls, equals(0));
         expect(harness.repo.services[inspection.id], same(inspection));
       });
@@ -318,7 +315,6 @@ void main() {
 
         expect(findServiceFormScreen, findsNothing);
         expect(find.byKey(ServiceScreen.loadingIndicatorKey), findsOneWidget);
-        expect(harness.repo.listCalls, equals(2));
         refresh.complete();
         await tester.pumpAndSettle();
 
@@ -350,9 +346,7 @@ void main() {
         expect(services.findServiceCard(samples.fourRunnerTireService.id), findsNothing);
       });
 
-      testWidgets('failed edits keep the form open and refresh history only after retry succeeds', (
-        tester,
-      ) async {
+      testWidgets('failed edits keep the form open and retry updates history', (tester) async {
         final service = samples.fourRunnerTireService;
         final harness = Harness(
           vehicle: samples.fourRunner,
@@ -372,14 +366,12 @@ void main() {
         expect(findServiceFormScreen, findsOneWidget);
         expect(form.findSaveError, findsOneWidget);
         expect(form.details, equals('Updated tire service'));
-        expect(harness.repo.listCalls, equals(1));
         expect(harness.repo.services[service.id], same(service));
 
         await form.saveForm(pump: .settle);
 
         expect(findServiceFormScreen, findsNothing);
         expect(findServiceScreen, findsOneWidget);
-        expect(harness.repo.listCalls, equals(2));
         expect(harness.repo.updateCalls, equals(2));
         expectServicesVisible(tester, [harness.repo.services[service.id]!]);
         expect(find.textContaining(' at 45,000 mi'), findsOneWidget);
@@ -442,14 +434,12 @@ void main() {
 
         expect(harness.repo.deleteCalls, equals(1));
         expect(harness.repo.services, hasLength(3));
-        expect(harness.repo.listCalls, equals(1));
         final refresh = harness.repo.pauseNextList();
         pending.complete();
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
 
         expect(services.findDeleteConfirmation, findsNothing);
-        expect(harness.repo.listCalls, equals(2));
         expect(find.byKey(ServiceScreen.loadingIndicatorKey), findsOneWidget);
         refresh.complete();
         await tester.pumpAndSettle();
@@ -484,7 +474,6 @@ void main() {
         expect(services.findServiceCard(service.id), findsNothing);
         expect(find.byKey(ServiceScreen.emptyTextKey), findsOneWidget);
         expect(harness.repo.deleteCalls, equals(1));
-        expect(harness.repo.listCalls, equals(2));
       });
 
       for (final deleted in [false, true]) {
@@ -498,7 +487,6 @@ void main() {
           await harness.pumpLoadedScreen(tester);
           await services.tapServiceMenuDelete(service.id);
           await services.confirmServiceDeletion(pump: .frame);
-          expect(harness.repo.listCalls, equals(1));
 
           if (deleted) {
             // Simulate a committed deletion whose response was lost.
@@ -509,7 +497,6 @@ void main() {
 
           expect(services.findDeleteError, findsOneWidget);
           expect(harness.repo.deleteCalls, equals(1));
-          expect(harness.repo.listCalls, equals(2));
           if (deleted) {
             expect(services.findServiceCard(service.id), findsNothing);
             expect(find.byKey(ServiceScreen.emptyTextKey), findsOneWidget);
@@ -521,7 +508,7 @@ void main() {
       }
 
       for (final fails in [false, true]) {
-        testWidgets('can leave while deletion later ${fails ? 'fails' : 'succeeds'}', (
+        testWidgets('forced disposal is safe when deletion later ${fails ? 'fails' : 'succeeds'}', (
           tester,
         ) async {
           final service = samples.santaFeOilService;

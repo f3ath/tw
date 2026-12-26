@@ -1,8 +1,9 @@
 import 'package:app/ui/garage/logout_confirmation_dialog.dart';
-import 'package:app/ui/delete_and_refresh.dart';
-import 'package:app/ui/open_and_refresh_on_change.dart';
+import 'package:app/ui/confirm_delete_and_refresh.dart';
+import 'package:app/ui/open_and_refresh.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:app/app/app_dependencies.dart';
+import 'package:app/app/load_garage.dart';
 import 'package:app/app/vehicle_service.dart';
 import 'package:shared/model.dart';
 import 'package:app/app/vehicle_repo.dart';
@@ -21,8 +22,8 @@ class const GarageScreen({
   required final Future<void> Function() onLogout,
   required final String userName,
 
-  /// Called once if the first successful load is empty. Return true to reload.
-  final Future<bool> Function(BuildContext)? onEmptyGarage,
+  /// Called once if the first successful load is empty. Garage reloads when it completes.
+  final Future<void> Function(BuildContext)? onEmptyGarage,
   final Now now = DateTime.now,
 }) extends StatefulWidget {
   static ValueKey<String> vehicleCardKey(String vehicleId) => ValueKey('vehicle-$vehicleId');
@@ -47,13 +48,15 @@ class _GarageScreenState extends State<GarageScreen> {
   static const _addVehicleClearance = _addVehicleButtonHeight + 2 * kFloatingActionButtonMargin;
 
   late final VehicleRepo _repo;
-  late final ListViewModel<Vehicle> _model;
+  late final ListViewModel<VehicleWithSchedules> _model;
 
   @override
   void initState() {
     super.initState();
-    _repo = AppDependencies.read(context).vehicleRepo;
-    _model = ListViewModel<Vehicle>(fetch: _repo.list);
+    final dependencies = AppDependencies.read(context);
+    _repo = dependencies.vehicleRepo;
+    final schedules = dependencies.scheduleRepo;
+    _model = ListViewModel(fetch: () => loadGarage(_repo, schedules));
     if (widget.onEmptyGarage != null) _model.addListener(_onFirstLoad);
     _model.load();
   }
@@ -64,8 +67,8 @@ class _GarageScreenState extends State<GarageScreen> {
     final onEmptyGarage = widget.onEmptyGarage;
     if (onEmptyGarage == null || _model.items.isNotEmpty) return;
     if (ModalRoute.of(context)?.isCurrent != true) return;
-    final refresh = await onEmptyGarage(context);
-    if (mounted && refresh) await _model.load();
+    await onEmptyGarage(context);
+    if (mounted) await _model.load();
   }
 
   Future<void> _confirmLogout() async {
@@ -110,7 +113,7 @@ class _GarageScreenState extends State<GarageScreen> {
           ),
         ],
       ),
-      body: ListStateView<Vehicle>(
+      body: ListStateView<VehicleWithSchedules>(
         model: _model,
         padding: EdgeInsets.only(
           bottom: MediaQuery.paddingOf(context).bottom + _addVehicleClearance,
@@ -119,9 +122,9 @@ class _GarageScreenState extends State<GarageScreen> {
         errorTextKey: GarageScreen.errorTextKey,
         retryButtonKey: GarageScreen.retryButtonKey,
         emptyTextKey: GarageScreen.emptyTextKey,
-        errorMessage: 'Error loading vehicles',
+        errorMessage: 'Error loading garage',
         emptyMessage: 'No vehicles yet',
-        itemBuilder: (vehicle) => _buildVehicleCard(vehicle, actions),
+        itemBuilder: (entry) => _buildVehicleCard(entry, actions),
         errorMainAxisSize: .max,
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -133,11 +136,12 @@ class _GarageScreenState extends State<GarageScreen> {
     );
   }
 
-  VehicleCard _buildVehicleCard(Vehicle vehicle, _GarageActions actions) => VehicleCard(
-    key: GarageScreen.vehicleCardKey(vehicle.id),
-    vehicle: vehicle,
+  VehicleCard _buildVehicleCard(VehicleWithSchedules entry, _GarageActions actions) => VehicleCard(
+    key: GarageScreen.vehicleCardKey(entry.vehicle.id),
+    vehicle: entry.vehicle,
+    schedules: entry.schedules,
     asOf: CalendarDate.today(now: widget.now),
-    onAction: (action) => actions.handle(action, vehicle),
+    onAction: (action) => actions.handle(action, entry.vehicle),
   );
 }
 
@@ -147,14 +151,11 @@ class const _GarageActions({
   required final Future<void> Function() reload,
   required final Future<void> Function(String) delete,
 }) {
-  Future<void> openVehicleForm({Vehicle? vehicle}) async {
-    final refresh = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => VehicleFormScreen(now: now, vehicle: vehicle, onCreateConflict: reload),
-      ),
-    );
-    if (refresh == true && context.mounted) await reload();
-  }
+  Future<void> openVehicleForm({Vehicle? vehicle}) => openAndRefresh<void>(
+    context: context,
+    builder: (_) => VehicleFormScreen(now: now, vehicle: vehicle),
+    refresh: reload,
+  );
 
   Future<void> handle(VehicleAction action, Vehicle vehicle) => switch (action) {
     .edit => openVehicleForm(vehicle: vehicle),
@@ -173,15 +174,15 @@ class const _GarageActions({
     errorSnackBarKey: GarageScreen.deleteErrorSnackBarKey,
   );
 
-  Future<void> _openSchedules(Vehicle vehicle) => openAndRefreshOnChange(
+  Future<void> _openSchedules(Vehicle vehicle) => openAndRefresh<void>(
     context: context,
-    buildScreen: (onChanged) => ScheduleScreen(vehicle: vehicle, onChanged: onChanged),
+    builder: (_) => ScheduleScreen(vehicle: vehicle),
     refresh: reload,
   );
 
-  Future<void> _openServices(Vehicle vehicle) => openAndRefreshOnChange(
+  Future<void> _openServices(Vehicle vehicle) => openAndRefresh<void>(
     context: context,
-    buildScreen: (onChanged) => ServiceScreen(vehicle: vehicle, onChanged: onChanged),
+    builder: (_) => ServiceScreen(vehicle: vehicle),
     refresh: reload,
   );
 
@@ -191,18 +192,20 @@ class const _GarageActions({
         builder: (_) => ServiceFormScreen(
           vehicle: vehicle,
           now: now,
-          onViewHistory: () => _openServices(vehicle),
+          onViewHistory: () =>
+              Navigator.of(context)
+                  .push<void>(MaterialPageRoute(builder: (_) => ServiceScreen(vehicle: vehicle))),
         ),
       ),
     );
-    if (service == null || !context.mounted) return;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => OperationScreen(
-          vehicleService: VehicleService(vehicle: vehicle, service: service),
-        ),
+    if (!context.mounted) return;
+    if (service == null) return reload();
+    return openAndRefresh<void>(
+      context: context,
+      builder: (_) => OperationScreen(
+        vehicleService: VehicleService(vehicle: vehicle, service: service),
       ),
+      refresh: reload,
     );
-    if (context.mounted) await reload();
   }
 }

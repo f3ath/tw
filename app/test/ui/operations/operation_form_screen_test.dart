@@ -9,6 +9,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/operations/operation_form_screen.dart';
 
 import '../../robots.dart';
+import '../expect_back_blocked.dart';
 import '../test_dependencies.dart';
 
 void main() {
@@ -62,7 +63,7 @@ void main() {
         expect(form.findScheduleSummary, findsNothing);
         await form.enterName('Custom inspection');
         await form.saveForm(pump: .settle);
-        expect(await harness.result, isTrue);
+        expect(findOperationFormScreen, findsNothing);
         expect(harness.repo.operations.values.single.scheduleId, isNull);
       });
     }
@@ -118,7 +119,7 @@ void main() {
         expect(form.detailsEnabled, isTrue);
         await form.saveForm(pump: .settle);
 
-        expect(await harness.result, isTrue);
+        expect(findOperationFormScreen, findsNothing);
         final operation = harness.repo.operations.values.single;
         expect(operation.scheduleId, equals(samples.oilChange.id));
         expect(operation.name, equals(samples.oilChange.name));
@@ -140,7 +141,7 @@ void main() {
       await form.selectSchedule(samples.oilChange.id);
       await form.enterDetails('  Independent notes  ');
       final pending = harness.repo.pauseNextCreate();
-      await form.saveForm(pump: .none);
+      await form.saveForm();
       await form.saveForm();
       final draftId = harness.repo.createIds.single;
       expect(ResourceId.isValid(draftId), isTrue);
@@ -148,6 +149,7 @@ void main() {
       expect(form.detailsEnabled, isFalse);
       expect(form.saveButton.enabled, isFalse);
       expect(harness.repo.operations, isEmpty);
+      await expectBackBlocked(tester, findOperationFormScreen);
       pending.completeError(Exception('Network error'));
       await tester.pumpAndSettle();
       expect(form.findSaveError, findsOneWidget);
@@ -155,7 +157,7 @@ void main() {
       expect(form.details, equals('  Independent notes  '));
       expect(form.detailsEnabled, isTrue);
       await form.saveForm(pump: .settle);
-      expect(await harness.result, isTrue);
+      expect(findOperationFormScreen, findsNothing);
       expect(harness.repo.operations, hasLength(1));
       expect(harness.repo.createIds, [draftId, draftId]);
       expect(harness.repo.operations.keys, [draftId]);
@@ -178,7 +180,7 @@ void main() {
       await form.enterName('Inspection');
       await form.saveForm(pump: .settle);
 
-      expect(await harness.result, isTrue);
+      expect(findOperationFormScreen, findsNothing);
       expect(harness.repo.createIds, [id, id]);
       expect(harness.repo.operations[id]?.scheduleId, isNull);
       expect(harness.repo.operations[id]?.name, 'Inspection');
@@ -217,7 +219,6 @@ void main() {
 
         await selection.saveForm(pump: .settle);
 
-        expect(await harness.result, isTrue);
         expect(findOperationFormScreen, findsNothing);
         expect(harness.repo.operations.values.single.scheduleId, equals(samples.oilChange.id));
       });
@@ -244,7 +245,7 @@ void main() {
 
       await selection.saveForm(pump: .settle);
 
-      expect(await harness.result, isTrue);
+      expect(findOperationFormScreen, findsNothing);
       expect(harness.repo.operations, hasLength(2));
       expect(
         harness.repo.operations[samples.oilChangeOperation.id],
@@ -317,7 +318,7 @@ void main() {
       await form.enterName('Custom work');
       await form.enterDetails('My notes');
       await form.saveForm(pump: .settle);
-      expect(await harness.result, isTrue);
+      expect(findOperationFormScreen, findsNothing);
       expect(harness.repo.operations.values.single.details, equals('My notes'));
     });
 
@@ -338,9 +339,7 @@ void main() {
     }
 
     for (final service in samples.sampleServices) {
-      testWidgets('creates trimmed custom work for ${service.id} and returns success', (
-        tester,
-      ) async {
+      testWidgets('creates trimmed custom work for ${service.id}', (tester) async {
         final vehicle = samples.sampleVehicles.singleWhere(
           (vehicle) => vehicle.id == service.vehicleId,
         );
@@ -358,7 +357,6 @@ void main() {
 
         await form.saveForm(pump: .settle);
 
-        expect(await harness.result, isTrue);
         expect(findOperationFormScreen, findsNothing);
         final created = harness.repo.operations.values.singleWhere(
           (operation) => operation.name == 'Inspection',
@@ -384,7 +382,7 @@ void main() {
 
         await form.saveForm(pump: .settle);
 
-        expect(await harness.result, isTrue);
+        expect(findOperationFormScreen, findsNothing);
         expect(harness.repo.operations.values.single.details, isEmpty);
       });
     }
@@ -399,7 +397,7 @@ void main() {
       await form.enterDetails('  Check brakes  ');
       final pending = harness.repo.pauseNextCreate();
 
-      await form.saveForm(pump: .none);
+      await form.saveForm();
       await form.saveForm();
 
       expect(form.saveButton.enabled, isFalse);
@@ -419,13 +417,13 @@ void main() {
 
       final retry = harness.repo.pauseNextCreate();
       final draftId = harness.repo.createIds.single;
-      await form.saveForm(pump: .none);
+      await form.saveForm();
       await form.saveForm();
       expect(harness.repo.operations, isEmpty);
       retry.complete();
       await tester.pumpAndSettle();
 
-      expect(await harness.result, isTrue);
+      expect(findOperationFormScreen, findsNothing);
       final created = harness.repo.operations.values.single;
       expect(harness.repo.createIds, [draftId, draftId]);
       expect(created.id, draftId);
@@ -442,65 +440,29 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      expect(await harness.result, isNull);
+      expect(findOperationFormScreen, findsNothing);
       expect(harness.repo.operations, isEmpty);
     });
 
-    for (final loading in [false, true]) {
-      for (final fails in [false, true]) {
-        testWidgets(
-          'can leave while ${loading ? 'loading schedules' : 'saving scheduled work'} later ${fails ? 'fails' : 'succeeds'}',
-          (tester) async {
-            final harness = Harness(initialSchedules: samples.sampleSchedules);
-            final selection = OperationFormRobot(tester);
-            final pending = loading
-                ? harness.scheduleRepo.pauseNextList()
-                : harness.repo.pauseNextCreate();
-            if (loading) {
-              await harness.pumpForm(tester, pump: .frame);
-              await tester.pump(const Duration(seconds: 1));
-            } else {
-              await harness.pumpForm(tester);
-              await selection.focusName();
-              await selection.selectSchedule(samples.oilChange.id);
-              await selection.saveForm();
-            }
-            await tester.pageBack();
-            // Remove the route while its progress indicator is still animating.
-            await tester.pumpAndSettle();
-            expect(await harness.result, isNull);
-            if (fails) {
-              pending.completeError(Exception('Network error'));
-            } else {
-              pending.complete();
-            }
-            await tester.pumpAndSettle();
-            expect(tester.takeException(), isNull);
-          },
-        );
-      }
-    }
     for (final fails in [false, true]) {
-      testWidgets('can leave while creation later ${fails ? 'fails' : 'succeeds'}', (tester) async {
-        final harness = Harness();
-        final form = OperationFormRobot(tester);
-        await harness.pumpForm(tester);
-        await form.enterName('Inspection');
-        final pending = harness.repo.pauseNextCreate();
-        await form.saveForm();
-
+      testWidgets('Back works when the pending schedule read ${fails ? 'fails' : 'succeeds'}', (
+        tester,
+      ) async {
+        final harness = Harness(initialSchedules: samples.sampleSchedules);
+        final pending = harness.scheduleRepo.pauseNextList();
+        await harness.pumpForm(tester, pump: .frame);
+        await tester.pump(const Duration(seconds: 1));
         await tester.pageBack();
         await tester.pumpAndSettle();
-        expect(await harness.result, isNull);
+        expect(findOperationFormScreen, findsNothing);
+
         if (fails) {
           pending.completeError(Exception('Network error'));
         } else {
           pending.complete();
         }
         await tester.pumpAndSettle();
-
         expect(tester.takeException(), isNull);
-        expect(form.findSaveError, findsNothing);
       });
     }
   });
@@ -528,7 +490,6 @@ class Harness({
     serviceRepo: serviceRepo,
   );
   final _navigatorKey = GlobalKey<NavigatorState>();
-  late Future<bool?> result;
 
   Future<void> rebuild(WidgetTester tester) => tester.pumpWidget(
     testDependencies(
@@ -541,7 +502,7 @@ class Harness({
 
   Future<void> pumpForm(WidgetTester tester, {PumpMode pump = .settle}) async {
     await rebuild(tester);
-    result = _navigatorKey.currentState!.push<bool>(
+    _navigatorKey.currentState!.push<void>(
       MaterialPageRoute(
         builder: (_) => OperationFormScreen(
           vehicleService:

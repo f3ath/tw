@@ -77,7 +77,6 @@ void main() {
       expect(find.byKey(ScheduleScreen.errorTextKey), findsNothing);
       expectSchedulesVisible([samples.tireRotation]);
       expect(find.text(samples.oilChange.name), findsNothing);
-      expect(harness.repo.listCalls, equals(2));
     });
 
     for (final scenario in [
@@ -102,7 +101,7 @@ void main() {
       });
     }
 
-    testWidgets('New Schedule opens the form for the vehicle and Back preserves the list', (
+    testWidgets('New Schedule targets the selected vehicle and Back returns to its schedules', (
       tester,
     ) async {
       final harness = Harness(
@@ -125,12 +124,9 @@ void main() {
       expect(findScheduleFormScreen, findsNothing);
       expect(findScheduleScreen, findsOneWidget);
       expectSchedulesVisible([samples.tireRotation]);
-      expect(harness.repo.listCalls, equals(1));
     });
 
-    testWidgets('Edit opens the selected schedule prefilled and Back preserves the list', (
-      tester,
-    ) async {
+    testWidgets('Back discards schedule edits and refreshes the list', (tester) async {
       final vehicle = samples.santaFe;
       final inspection = Schedule(
         id: 'inspection',
@@ -156,13 +152,16 @@ void main() {
       expect(form.intervalMonths, equals('9'));
       expect(form.details, equals(inspection.details));
       expect(find.text('km'), findsOneWidget);
+      await form.enterName('Unsaved');
+      harness.repo.schedules.remove(samples.oilChange.id);
 
       await tester.pageBack();
       await tester.pumpAndSettle();
 
       expect(findScheduleFormScreen, findsNothing);
-      expectSchedulesVisible([samples.oilChange, inspection]);
-      expect(harness.repo.listCalls, equals(1));
+      expectSchedulesVisible([inspection]);
+      expect(find.text(samples.oilChange.name), findsNothing);
+      expect(harness.repo.schedules[inspection.id], same(inspection));
     });
 
     testWidgets('saving a new schedule refreshes the selected vehicle list', (tester) async {
@@ -178,7 +177,6 @@ void main() {
 
       expect(findScheduleFormScreen, findsNothing);
       expect(findScheduleScreen, findsOneWidget);
-      expect(harness.repo.listCalls, equals(2));
       final created = harness.repo.schedules.values.singleWhere((s) => s.name == 'Inspection');
       expectSchedulesVisible([samples.oilChange, created]);
       expect(find.text(samples.tireRotation.name), findsNothing);
@@ -207,7 +205,6 @@ void main() {
       harness.repo.schedules[id] = saved;
       pending.completeError(Exception('Response lost'));
       await tester.pumpAndSettle();
-      expect(harness.repo.listCalls, 1);
 
       await form.saveForm(pump: .settle);
 
@@ -222,13 +219,11 @@ void main() {
       expect(form.details, 'Check brakes');
       expect(form.saveButton.enabled, isTrue);
       expect(harness.repo.createIds, [id, id]);
-      expect(harness.repo.listCalls, 2);
 
       await tester.pageBack();
       await tester.pumpAndSettle();
       expectSchedulesVisible([saved]);
       expect(find.text(samples.tireRotation.name), findsNothing);
-      expect(harness.repo.listCalls, 2);
     });
 
     testWidgets('Delete opens confirmation and Cancel preserves the list', (tester) async {
@@ -298,7 +293,6 @@ void main() {
       await schedules.confirmScheduleDeletion(pump: .frame);
 
       expect(harness.repo.schedules, hasLength(3));
-      expect(harness.repo.listCalls, equals(1));
 
       pending.complete();
       await tester.pumpAndSettle();
@@ -308,7 +302,6 @@ void main() {
       expect(harness.repo.schedules, hasLength(2));
       expect(harness.repo.schedules[samples.oilChange.id], same(samples.oilChange));
       expect(harness.repo.schedules[samples.tireRotation.id], same(samples.tireRotation));
-      expect(harness.repo.listCalls, equals(2));
       expect(find.byKey(ScheduleScreen.emptyTextKey), findsNothing);
     });
 
@@ -325,7 +318,6 @@ void main() {
       expect(harness.repo.schedules, isEmpty);
       expect(find.byKey(ScheduleScreen.scheduleKey(samples.oilChange.id)), findsNothing);
       expect(find.byKey(ScheduleScreen.emptyTextKey), findsOneWidget);
-      expect(harness.repo.listCalls, equals(2));
     });
 
     for (final scenario in [
@@ -341,7 +333,6 @@ void main() {
         await harness.pumpLoadedScreen(tester);
         await schedules.tapScheduleMenuDelete(samples.oilChange.id);
         await schedules.confirmScheduleDeletion(pump: .frame);
-        expect(harness.repo.listCalls, equals(1));
 
         if (scenario.deleted) {
           // Simulate the server committing deletion before losing its response.
@@ -353,7 +344,6 @@ void main() {
         expect(find.byKey(ScheduleScreen.deleteErrorSnackBarKey), findsOneWidget);
         await tester.pumpAndSettle();
 
-        expect(harness.repo.listCalls, equals(2));
         if (scenario.deleted) {
           expect(schedules.findScheduleCard(samples.oilChange.id), findsNothing);
           expect(find.byKey(ScheduleScreen.emptyTextKey), findsOneWidget);

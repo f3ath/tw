@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app/app/create_conflict.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
 
@@ -51,6 +52,13 @@ void main() {
 
       expect(result, isA<SubmissionSuccess<String?>>());
       expect((result as SubmissionSuccess<String?>).value, isNull);
+    });
+
+    test('a form can distinguish a create conflict from another failure', () async {
+      addTearDown(controller.dispose);
+      final result = await controller.submit<void>(() => throw const CreateConflict());
+
+      expect((result as SubmissionFailure<void>).error, isA<CreateConflict>());
     });
 
     test('reports failure and allows a successful retry', () async {

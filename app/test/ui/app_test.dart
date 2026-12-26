@@ -9,6 +9,7 @@ import 'package:app/app/app_dependencies.dart';
 import 'package:app/testing/in_memory_user_repo.dart';
 import 'package:app/testing/stub.dart';
 import 'package:app/ui/garage/sample_garage_dialog.dart';
+import 'package:app/ui/services/service_screen.dart';
 import 'package:app/testing/samples.dart' as samples;
 
 import '../robots.dart';
@@ -165,6 +166,27 @@ void _testSampleGaragePrompt() {
 
   for (final approve in [false, true]) {
     final action = approve ? 'approving' : 'declining';
+    testWidgets('$action the sample reveals a vehicle added while the prompt was open', (
+      tester,
+    ) async {
+      final app = await _loginToEmptyGarage(tester);
+      final vehicle = samples.santaFe;
+      await app.vehicleRepo.create(
+        id: vehicle.id,
+        name: vehicle.name,
+        mileageUnit: vehicle.mileageUnit,
+        manufactureDate: vehicle.manufactureDate,
+      );
+      final garage = GarageRobot(tester);
+      if (approve) {
+        await garage.addSampleVehicle();
+      } else {
+        await garage.declineSampleVehicle();
+      }
+      expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
+      expect(_samplePrompt, findsNothing);
+    });
+
     testWidgets('saves the opt-out when $action the sample vehicle', (tester) async {
       final app = await _loginToEmptyGarage(tester);
       final garage = GarageRobot(tester);
@@ -231,25 +253,10 @@ void _testSampleGarageErrors() {
     final vehicle = (await app.vehicleRepo.list()).single;
     expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
   });
-
-  testWidgets('refreshes the garage if another vehicle appeared before approval', (tester) async {
-    final app = await _loginToEmptyGarage(tester);
-    final vehicle = samples.santaFe;
-    await app.vehicleRepo.create(
-      id: vehicle.id,
-      name: vehicle.name,
-      mileageUnit: vehicle.mileageUnit,
-      manufactureDate: vehicle.manufactureDate,
-    );
-    final garage = GarageRobot(tester);
-    await garage.addSampleVehicle();
-    expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
-    expect(_samplePrompt, findsNothing);
-  });
 }
 
 void _testOperationRepository() {
-  testWidgets('passes the operation repository from login through garage and service history', (
+  testWidgets('Back from operations can reach Garage while service history reloads', (
     tester,
   ) async {
     final userRepo = InMemoryUserRepo(samples.sampleUser);
@@ -286,18 +293,21 @@ void _testOperationRepository() {
     );
     expect(operations.findOperationCard(samples.tireRotationOperation.id), findsOneWidget);
     expect(operations.findOperationCard(samples.oilChangeOperation.id), findsNothing);
-    expect(operationRepo.listCalls, equals(1));
 
+    final history = serviceRepo.pauseNextList();
     await tester.pageBack();
-    await tester.pumpAndSettle();
-
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
     expect(findServiceScreen, findsOneWidget);
-    expect(serviceRepo.listCalls, equals(1));
+    expect(find.byKey(ServiceScreen.loadingIndicatorKey), findsOneWidget);
+
     await tester.pageBack();
     await tester.pumpAndSettle();
-
     expect(findGarageScreen, findsOneWidget);
-    expect(vehicleRepo.listCalls, equals(1));
+    history.completeError(Exception('Network error'));
+    await tester.pumpAndSettle();
+    expect(garage.findVehicleCard(samples.fourRunner.id), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
 

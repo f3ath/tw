@@ -4,16 +4,12 @@ import 'package:app/app/app_dependencies.dart';
 import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
 import 'package:app/app/vehicle_repo.dart';
-import 'package:app/app/create_conflict.dart';
+import 'package:app/ui/form/submit_form.dart';
 import 'package:app/ui/form/date_form_field.dart';
 import 'package:shared/time.dart';
 
-class const VehicleFormScreen({
-  super.key,
-  final Now now = DateTime.now,
-  final Vehicle? vehicle,
-  final VoidCallback? onCreateConflict,
-}) extends StatefulWidget {
+class const VehicleFormScreen({super.key, final Now now = DateTime.now, final Vehicle? vehicle})
+    extends StatefulWidget {
   @override
   State<VehicleFormScreen> createState() => _VehicleFormScreenState();
   static const errorSnackBarKey = ValueKey('vehicle-save-error-snackbar');
@@ -50,6 +46,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
       body: SafeArea(
         child: Form(
           key: _formKey,
+          canPop: !_submission.isSubmitting,
           child: ListView(
             padding: const EdgeInsets.all(10),
             children: [
@@ -125,43 +122,14 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
     ),
   );
 
-  Future<void> _saveForm() async {
-    if (_submission.isSubmitting) return;
-    final form = _formKey.currentState!;
-    if (!form.validate()) return;
-    form.save();
-    final onCreateConflict = widget.onCreateConflict;
-    var hasConflict = false;
-    final result = await _submission.submit(() async {
-      try {
-        await _persistVehicle();
-      } on CreateConflict {
-        hasConflict = true;
-        rethrow;
-      }
-    });
-    if (hasConflict) onCreateConflict?.call();
-    if (!mounted) return;
-    switch (result) {
-      case SubmissionSuccess():
-        Navigator.of(context).pop(true);
-      case SubmissionFailure():
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(
-              key: VehicleFormScreen.errorSnackBarKey,
-              content: Text(
-                hasConflict
-                    ? 'This vehicle ID already exists. Go back to check the garage.'
-                    : 'Save failed. Please try again.',
-              ),
-            ),
-          );
-      case SubmissionIgnored():
-        return;
-    }
-  }
+  Future<void> _saveForm() => submitForm(
+    context: context,
+    form: _formKey.currentState!,
+    submission: _submission,
+    persist: _persistVehicle,
+    errorSnackBarKey: VehicleFormScreen.errorSnackBarKey,
+    conflictMessage: 'This vehicle ID already exists. Go back to check the garage.',
+  );
 
   Future<void> _persistVehicle() async {
     final vehicle = widget.vehicle;

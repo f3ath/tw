@@ -8,6 +8,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/services/service_form_screen.dart';
 
 import '../../robots.dart';
+import '../expect_back_blocked.dart';
 import '../test_dependencies.dart';
 
 void main() {
@@ -36,7 +37,6 @@ void main() {
 
         await form.saveForm(pump: .settle);
 
-        expect(await harness.result, same(harness.repo.services.values.single));
         expect(harness.repo.services.values.single.odometer, equals(int.parse(input.trim())));
       });
     }
@@ -69,7 +69,6 @@ void main() {
 
         await form.saveForm(pump: .settle);
 
-        expect(await harness.result, same(harness.repo.services.values.single));
         expect(harness.repo.services.values.single.date, equals(date));
       });
     }
@@ -98,14 +97,13 @@ void main() {
 
         await form.saveForm(pump: .settle);
 
-        expect(await harness.result, same(harness.repo.services.values.single));
         expect(harness.repo.services.values.single.details, equals(scenario.expected));
       });
     }
   });
 
   group('ServiceFormScreen submission', () {
-    testWidgets('creates a service for the selected vehicle and returns success', (tester) async {
+    testWidgets('returns the service created for the selected vehicle', (tester) async {
       final harness = Harness();
       final form = ServiceFormRobot(tester);
       await harness.pumpForm(tester);
@@ -115,9 +113,9 @@ void main() {
 
       await form.saveForm(pump: .settle);
 
-      expect(await harness.result, same(harness.repo.services.values.single));
       expect(findServiceFormScreen, findsNothing);
       final service = harness.repo.services.values.single;
+      expect(await harness.result, same(service));
       expect(service.vehicleId, equals(samples.santaFe.id));
       expect(service.date, equals(CalendarDate(2026, 11, 13)));
       expect(service.odometer, equals(12345));
@@ -136,7 +134,7 @@ void main() {
       await form.enterDetails('  Oil change  ');
       final pending = harness.repo.pauseNextCreate();
 
-      await form.saveForm(pump: .none);
+      await form.saveForm();
       await form.saveForm();
 
       final draftId = harness.repo.createIds.single;
@@ -163,12 +161,12 @@ void main() {
       expect(harness.repo.services, isEmpty);
 
       final retry = harness.repo.pauseNextCreate();
-      await form.saveForm(pump: .none);
+      await form.saveForm();
       await form.saveForm();
       retry.complete();
       await tester.pumpAndSettle();
 
-      expect(await harness.result, same(harness.repo.services.values.single));
+      expect(findServiceFormScreen, findsNothing);
       final created = harness.repo.services.values.single;
       expect(harness.repo.createIds, [draftId, draftId]);
       expect(created.id, draftId);
@@ -191,26 +189,31 @@ void main() {
     });
 
     for (final fails in [false, true]) {
-      testWidgets('can leave while creation later ${fails ? 'fails' : 'succeeds'}', (tester) async {
+      testWidgets('Back is blocked until creation ${fails ? 'fails' : 'succeeds'}', (tester) async {
         final harness = Harness();
         final form = ServiceFormRobot(tester);
         await harness.pumpForm(tester);
         await form.enterOdometer('0');
         final pending = harness.repo.pauseNextCreate();
         await form.saveForm();
-
-        await tester.pageBack();
+        await expectBackBlocked(tester, findServiceFormScreen);
+        expect(find.text('Saving...'), findsOneWidget);
+        await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        expect(await harness.result, isNull);
+        expect(findServiceFormScreen, findsOneWidget);
+        expect(form.odometer, '0');
+
         if (fails) {
           pending.completeError(Exception('Network error'));
+          await tester.pumpAndSettle();
+          expect(form.findSaveError, findsOneWidget);
+          await tester.pageBack();
+          await tester.pumpAndSettle();
         } else {
           pending.complete();
+          await tester.pumpAndSettle();
         }
-        await tester.pumpAndSettle();
-
-        expect(tester.takeException(), isNull);
-        expect(form.findSaveError, findsNothing);
+        expect(findServiceFormScreen, findsNothing);
       });
     }
   });
@@ -233,9 +236,7 @@ void main() {
       });
     }
 
-    testWidgets('updates the original service, clears details, and returns success', (
-      tester,
-    ) async {
+    testWidgets('updates the original service and clears details', (tester) async {
       final service = samples.santaFeOilService;
       final harness = Harness(service: service, initialServices: samples.sampleServices);
       final form = ServiceFormRobot(tester);
@@ -245,7 +246,7 @@ void main() {
       await form.enterDetails('   ');
       final pending = harness.repo.pauseNextUpdate();
 
-      await form.saveForm(pump: .none);
+      await form.saveForm();
       await form.saveForm(); // validated by updateCalls==1
 
       expect(form.saveButton.enabled, isFalse);
@@ -257,10 +258,6 @@ void main() {
       pending.complete();
       await tester.pumpAndSettle();
 
-      final result = await harness.result;
-      expect(result, isA<Service>());
-      expect(result!.id, equals(service.id));
-      expect(result.vehicleId, equals(service.vehicleId));
       expect(findServiceFormScreen, findsNothing);
       expect(harness.repo.services, hasLength(2));
       expect(harness.repo.createIds, isEmpty);
@@ -270,9 +267,6 @@ void main() {
       expect(updated.date, equals(CalendarDate(2026, 11, 13)));
       expect(updated.odometer, equals(123456));
       expect(updated.details, isEmpty);
-      expect(result.date, equals(updated.date));
-      expect(result.odometer, equals(updated.odometer));
-      expect(result.details, equals(updated.details));
       expect(
         harness.repo.services[samples.fourRunnerTireService.id],
         same(samples.fourRunnerTireService),
@@ -308,18 +302,12 @@ void main() {
 
       await form.saveForm(pump: .settle);
 
-      final result = await harness.result;
-      expect(result, isA<Service>());
-      expect(result!.id, equals(service.id));
-      expect(result.vehicleId, equals(service.vehicleId));
+      expect(findServiceFormScreen, findsNothing);
       expect(harness.repo.services, hasLength(2));
       final updated = harness.repo.services[service.id]!;
       expect(updated.date, equals(CalendarDate(2026, 11, 14)));
       expect(updated.odometer, equals(123456));
       expect(updated.details, equals('Inspection'));
-      expect(result.date, equals(updated.date));
-      expect(result.odometer, equals(updated.odometer));
-      expect(result.details, equals(updated.details));
     });
 
     testWidgets('invalid edits do not update the service', (tester) async {
@@ -349,7 +337,7 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      expect(await harness.result, isNull);
+      expect(findServiceFormScreen, findsNothing);
       expect(harness.repo.services.values.single, same(service));
     });
   });

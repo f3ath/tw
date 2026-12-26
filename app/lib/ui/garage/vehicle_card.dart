@@ -8,6 +8,7 @@ import 'package:shared/time.dart';
 class const VehicleCard({
   super.key,
   required final Vehicle vehicle,
+  required final List<Schedule> schedules,
   required final CalendarDate asOf,
   required final ValueChanged<VehicleAction> onAction,
 }) extends StatelessWidget {
@@ -34,7 +35,7 @@ class const VehicleCard({
               ],
             ),
           ),
-          VehicleDueSchedules(key: ValueKey(vehicle.id), vehicle: vehicle, asOf: asOf),
+          VehicleDueSchedules(schedules: schedules, vehicle: vehicle, asOf: asOf),
           VehicleDetails(details: vehicle.details, onOpenLink: (uri) => _openLink(context, uri)),
         ],
       ),

@@ -8,6 +8,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/garage/vehicle_form_screen.dart';
 
 import '../../robots.dart';
+import '../expect_back_blocked.dart';
 import '../test_dependencies.dart';
 
 void main() {
@@ -112,7 +113,6 @@ void main() {
         await form.saveForm(pump: .settle);
 
         expect(findVehicleFormScreen, findsNothing);
-        expect(await harness.result, isTrue);
         final created = harness.repo.vehicles.values.single;
         expect(created.name, equals('Ford T'));
         expect(created.details, details);
@@ -133,6 +133,7 @@ void main() {
 
         await form.saveForm();
 
+        await expectBackBlocked(tester, findVehicleFormScreen);
         final draftId = harness.repo.createIds.single;
         expect(ResourceId.isValid(draftId), isTrue);
         expect(form.nameError, isNull);
@@ -149,7 +150,7 @@ void main() {
         await tester.tap(form.findDateField);
         await tester.pump();
         expect(form.findDatePickerDialog, findsNothing);
-        await form.saveForm(pump: .none);
+        await form.saveForm();
         expect(harness.repo.createIds, [draftId]);
 
         pending.completeError(Exception('Network error'));
@@ -170,7 +171,6 @@ void main() {
 
         await form.saveForm(pump: .settle);
 
-        expect(await harness.result, isTrue);
         expect(findVehicleFormScreen, findsNothing);
         expect(harness.repo.vehicles.values.single.name, equals('Ford T'));
         expect(harness.repo.createIds, [draftId, draftId]);
@@ -215,9 +215,7 @@ void main() {
         );
       });
 
-      testWidgets('updates the original vehicle and returns success without creating another', (
-        tester,
-      ) async {
+      testWidgets('updates the original vehicle without creating another', (tester) async {
         final vehicle = samples.santaFe;
         final harness = Harness(vehicle: vehicle, initialVehicles: samples.sampleVehicles);
         final form = VehicleFormRobot(tester);
@@ -234,7 +232,6 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(findVehicleFormScreen, findsNothing);
-        expect(await harness.result, isTrue);
         expect(harness.repo.vehicles, hasLength(2));
         expect(harness.repo.createIds, isEmpty);
         final updated = harness.repo.vehicles[vehicle.id]!;
@@ -269,7 +266,6 @@ void main() {
         await form.saveForm(pump: .settle);
 
         expect(findVehicleFormScreen, findsNothing);
-        expect(await harness.result, isTrue);
         expect(harness.repo.vehicles, hasLength(2));
         expect(harness.repo.vehicles[vehicle.id]!.name, equals('Updated car'));
       });
@@ -281,7 +277,6 @@ class Harness({final Vehicle? vehicle, Iterable<Vehicle> initialVehicles = const
   final repo = InMemoryVehicleRepo(initialVehicles: initialVehicles);
   DateTime now() => DateTime(2009, 10, 15);
   final _navigatorKey = GlobalKey<NavigatorState>();
-  late Future<bool?> result;
 
   Future<void> pumpForm(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -290,7 +285,7 @@ class Harness({final Vehicle? vehicle, Iterable<Vehicle> initialVehicles = const
         child: MaterialApp(navigatorKey: _navigatorKey, home: const Scaffold()),
       ),
     );
-    result = _navigatorKey.currentState!.push<bool>(
+    _navigatorKey.currentState!.push<void>(
       MaterialPageRoute(
         builder: (_) => VehicleFormScreen(vehicle: vehicle, now: now),
       ),
