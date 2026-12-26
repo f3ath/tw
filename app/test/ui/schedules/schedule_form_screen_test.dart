@@ -87,7 +87,7 @@ void main() {
         final pending = harness.repo.pauseNextUpdate();
         await form.saveForm();
         expect(form.saveButton.enabled, isFalse);
-        await form.saveForm(pump: .none);
+        await form.saveForm();
 
         await expectBackBlocked(tester, findScheduleFormScreen);
         pending.completeError(Exception('Network error'));
@@ -256,7 +256,7 @@ void main() {
         final draftId = harness.repo.createIds.single;
         expect(ResourceId.isValid(draftId), isTrue);
         expect(form.saveButton.enabled, isFalse);
-        await form.saveForm(pump: .none);
+        await form.saveForm();
         expect(harness.repo.createIds, [draftId]);
 
         pending.completeError(Exception('Network error'));

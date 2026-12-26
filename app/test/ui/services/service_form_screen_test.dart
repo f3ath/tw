@@ -137,7 +137,7 @@ void main() {
       await form.enterDetails('  Oil change  ');
       final pending = harness.repo.pauseNextCreate();
 
-      await form.saveForm(pump: .none);
+      await form.saveForm();
       await form.saveForm();
 
       final draftId = harness.repo.createIds.single;
@@ -164,7 +164,7 @@ void main() {
       expect(harness.repo.services, isEmpty);
 
       final retry = harness.repo.pauseNextCreate();
-      await form.saveForm(pump: .none);
+      await form.saveForm();
       await form.saveForm();
       retry.complete();
       await tester.pumpAndSettle();
@@ -198,7 +198,7 @@ void main() {
         await harness.pumpForm(tester);
         await form.enterOdometer('0');
         final pending = harness.repo.pauseNextCreate();
-        await form.saveForm(pump: .none);
+        await form.saveForm();
         await expectBackBlocked(tester, findServiceFormScreen);
         expect(find.text('Saving...'), findsOneWidget);
         await tester.binding.handlePopRoute();
@@ -252,7 +252,7 @@ void main() {
       await form.enterDetails('   ');
       final pending = harness.repo.pauseNextUpdate();
 
-      await form.saveForm(pump: .none);
+      await form.saveForm();
       await form.saveForm(); // validated by updateCalls==1
 
       expect(form.saveButton.enabled, isFalse);

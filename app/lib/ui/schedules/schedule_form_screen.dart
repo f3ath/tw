@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:app/ui/form/form_back_button.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
 import 'package:app/app/app_dependencies.dart';
 import 'package:shared/model.dart';
@@ -56,10 +55,7 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _submission,
     builder: (context, _) => Scaffold(
-      appBar: AppBar(
-        leading: FormBackButton(submission: _submission),
-        title: Text(widget.schedule == null ? 'New Schedule' : 'Edit Schedule'),
-      ),
+      appBar: AppBar(title: Text(widget.schedule == null ? 'New Schedule' : 'Edit Schedule')),
       body: SafeArea(
         child: Form(
           key: _formKey,

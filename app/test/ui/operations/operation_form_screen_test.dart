@@ -141,7 +141,7 @@ void main() {
       await form.selectSchedule(samples.oilChange.id);
       await form.enterDetails('  Independent notes  ');
       final pending = harness.repo.pauseNextCreate();
-      await form.saveForm(pump: .none);
+      await form.saveForm();
       await form.saveForm();
       final draftId = harness.repo.createIds.single;
       expect(ResourceId.isValid(draftId), isTrue);
@@ -401,7 +401,7 @@ void main() {
       await form.enterDetails('  Check brakes  ');
       final pending = harness.repo.pauseNextCreate();
 
-      await form.saveForm(pump: .none);
+      await form.saveForm();
       await form.saveForm();
 
       expect(form.saveButton.enabled, isFalse);
@@ -421,7 +421,7 @@ void main() {
 
       final retry = harness.repo.pauseNextCreate();
       final draftId = harness.repo.createIds.single;
-      await form.saveForm(pump: .none);
+      await form.saveForm();
       await form.saveForm();
       expect(harness.repo.operations, isEmpty);
       retry.complete();

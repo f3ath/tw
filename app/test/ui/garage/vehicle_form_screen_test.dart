@@ -151,7 +151,7 @@ void main() {
         await tester.tap(form.findDateField);
         await tester.pump();
         expect(form.findDatePickerDialog, findsNothing);
-        await form.saveForm(pump: .none);
+        await form.saveForm();
         expect(harness.repo.createIds, [draftId]);
 
         pending.completeError(Exception('Network error'));

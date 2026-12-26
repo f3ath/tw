@@ -278,7 +278,7 @@ void main() {
           await form.enterName('  Renamed oil work  ');
           await form.enterDetails('   ');
           final pending = harness.repo.pauseNextUpdate();
-          await form.saveForm(pump: .none);
+          await form.saveForm();
           await form.saveForm();
           expect(form.saveButton.enabled, isFalse);
           expect(form.nameEnabled, isFalse);
