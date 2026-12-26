@@ -1,3 +1,4 @@
+import 'package:app/ui/markdown_text.dart';
 import 'package:app/ui/operations/service_info_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
@@ -48,30 +49,30 @@ class const ServiceCard({
             ),
           ],
         ),
-        subtitle: service.details.isEmpty && service.operations.isEmpty
-            ? null
-            : Column(
-                crossAxisAlignment: .start,
-                children: [
-                  if (service.details.isNotEmpty)
-                    Padding(padding: const EdgeInsets.only(top: 4), child: Text(service.details)),
-                  if (service.operations.isNotEmpty) ...[
-                    for (final operation in service.operations)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Row(
-                          crossAxisAlignment: .start,
-                          children: [
-                            const Text('•'),
-                            const SizedBox(width: 8),
-                            Expanded(child: Text(operation.name)),
-                          ],
-                        ),
-                      ),
-                  ],
-                ],
-              ),
+        subtitle: _subtitle(),
       ),
+    );
+  }
+
+  Widget? _subtitle() {
+    if (service.details.trim().isEmpty && service.operations.isEmpty) return null;
+    return Column(
+      crossAxisAlignment: .start,
+      children: [
+        MarkdownText(text: service.details, padding: const EdgeInsets.only(top: 4)),
+        for (final operation in service.operations)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              crossAxisAlignment: .start,
+              children: [
+                const Text('•'),
+                const SizedBox(width: 8),
+                Expanded(child: Text(operation.name)),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

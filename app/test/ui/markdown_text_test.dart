@@ -1,4 +1,4 @@
-import 'package:app/ui/garage/vehicle_details.dart';
+import 'package:app/ui/markdown_text.dart';
 import 'package:app/ui/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +21,7 @@ void main() {
   testWidgets('blank details take up no space', (tester) async {
     for (final details in ['', '  \n  ']) {
       await pumpDetails(tester, details);
-      expect(tester.getSize(find.byType(VehicleDetails)).height, 0);
+      expect(tester.getSize(find.byType(MarkdownText)).height, 0);
     }
   });
 
@@ -31,7 +31,10 @@ void main() {
       tester,
       '[Manual](https://example.com/manual)\n\n[Parts](http://example.com/parts)\n\n'
       '[Local](file:///notes)\n\n[Relative](/manual)',
-      onOpenLink: opened.add,
+      openLink: (uri) async {
+        opened.add(uri);
+        return true;
+      },
     );
 
     expect(opened, isEmpty);
@@ -52,8 +55,12 @@ void main() {
   });
 }
 
-Future<void> pumpDetails(WidgetTester tester, String details, {ValueChanged<Uri>? onOpenLink}) {
-  final widget = VehicleDetails(details: details, onOpenLink: onOpenLink ?? (_) {});
+Future<void> pumpDetails(
+  WidgetTester tester,
+  String details, {
+  Future<bool> Function(Uri)? openLink,
+}) {
+  final widget = MarkdownText(text: details, openLink: openLink);
   return tester.pumpWidget(
     MaterialApp(
       theme: AppTheme.dark,
