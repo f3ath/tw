@@ -90,7 +90,8 @@ curl -fsS -o /dev/null https://web.twdiy.app/flutter_bootstrap.js
   and error state. Only the latest load may update state or notify; stale completions
   and completions after disposal are ignored. Loading after disposal is a no-op.
 - `openAndRefresh` reloads the mounted parent list when a child page closes,
-  including after cancellation. Garage treats Log Service and the new service's
+  including after cancellation. A pending save blocks in-app Back through
+  `Form.canPop`. Reads allow navigation. Garage treats Log Service and the new service's
   Operations page as one trip. It reloads when the draft is dismissed or when
   the user returns from Operations.
 - `loadGarage` fetches vehicles, then loads schedules for every vehicle in parallel.
@@ -118,19 +119,21 @@ curl -fsS -o /dev/null https://web.twdiy.app/flutter_bootstrap.js
 ## Testing and verification
 
 Widget tests use screen-specific robots from `test/robots.dart`, explicit repository
-fakes, and route harnesses that capture navigation results. `PumpMode` selects no
+fakes, and real routes. The service form harness captures the created service
+for the Garage shortcut. `PumpMode` selects no
 pump, a frame, or settling; use frames for pending requests and settle completed
 transitions. `RequestGate` pauses one fake repository request, and `FixedClock`
 controls dates. `ListViewModel` unit tests use fetch callbacks and controlled futures,
 without repository fixtures.
 
-Coverage includes validation, targeting/filtering, navigation results, retry,
-duplicate submissions, reconciliation after deletion failures, disposal during
-pending requests, and overlapping list loads.
+To test refresh, change the fake data while a child is open and verify what
+appears on return. Gate a request to check progress, retry, or Back during a
+pending write. Keep request counts for behaviors such as duplicate writes and
+rebuilds that should issue no reads.
 
-Latest verification: all 259 app tests pass, static analysis is clean, and changed
-Dart files are formatted. The web build passed after the package rename; it has
-not been rerun for the subsequent refactors.
+All 259 tests passed on the Flutter VM and Chrome. Static analysis, formatting
+and the local release web build passed. See the [Phase 6 walkthrough](REFRESH_PLAN.md#phase-6-checkpoint--2026-12-26)
+for the scroll reset and linked schedule deletion findings.
 
 ## Deferred work
 

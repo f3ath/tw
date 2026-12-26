@@ -37,7 +37,6 @@ void main() {
 
         await form.saveForm(pump: .settle);
 
-        expect(await harness.result, same(harness.repo.services.values.single));
         expect(harness.repo.services.values.single.odometer, equals(int.parse(input.trim())));
       });
     }
@@ -70,7 +69,6 @@ void main() {
 
         await form.saveForm(pump: .settle);
 
-        expect(await harness.result, same(harness.repo.services.values.single));
         expect(harness.repo.services.values.single.date, equals(date));
       });
     }
@@ -99,14 +97,13 @@ void main() {
 
         await form.saveForm(pump: .settle);
 
-        expect(await harness.result, same(harness.repo.services.values.single));
         expect(harness.repo.services.values.single.details, equals(scenario.expected));
       });
     }
   });
 
   group('ServiceFormScreen submission', () {
-    testWidgets('creates a service for the selected vehicle and returns success', (tester) async {
+    testWidgets('returns the service created for the selected vehicle', (tester) async {
       final harness = Harness();
       final form = ServiceFormRobot(tester);
       await harness.pumpForm(tester);
@@ -116,9 +113,9 @@ void main() {
 
       await form.saveForm(pump: .settle);
 
-      expect(await harness.result, same(harness.repo.services.values.single));
       expect(findServiceFormScreen, findsNothing);
       final service = harness.repo.services.values.single;
+      expect(await harness.result, same(service));
       expect(service.vehicleId, equals(samples.santaFe.id));
       expect(service.date, equals(CalendarDate(2026, 11, 13)));
       expect(service.odometer, equals(12345));
@@ -169,7 +166,7 @@ void main() {
       retry.complete();
       await tester.pumpAndSettle();
 
-      expect(await harness.result, same(harness.repo.services.values.single));
+      expect(findServiceFormScreen, findsNothing);
       final created = harness.repo.services.values.single;
       expect(harness.repo.createIds, [draftId, draftId]);
       expect(created.id, draftId);
@@ -212,12 +209,11 @@ void main() {
           expect(form.findSaveError, findsOneWidget);
           await tester.pageBack();
           await tester.pumpAndSettle();
-          expect(await harness.result, isNull);
         } else {
           pending.complete();
           await tester.pumpAndSettle();
-          expect(await harness.result, same(harness.repo.services.values.single));
         }
+        expect(findServiceFormScreen, findsNothing);
       });
     }
   });
@@ -341,7 +337,7 @@ void main() {
       await tester.pageBack();
       await tester.pumpAndSettle();
 
-      expect(await harness.result, isNull);
+      expect(findServiceFormScreen, findsNothing);
       expect(harness.repo.services.values.single, same(service));
     });
   });

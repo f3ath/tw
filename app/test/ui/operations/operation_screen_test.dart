@@ -56,7 +56,6 @@ void main() {
         )) {
           expect(operations.findOperationCard(other.id), findsNothing);
         }
-        expect(harness.repo.listCalls, equals(1));
       });
     }
 
@@ -114,7 +113,6 @@ void main() {
         samples.brakeInspectionOperation,
       ]);
       expect(operations.findOperationCard(samples.tireRotationOperation.id), findsNothing);
-      expect(harness.repo.listCalls, equals(2));
     });
 
     testWidgets('rebuilding does not reload operations', (tester) async {
@@ -338,7 +336,6 @@ void main() {
             await operations.tapOperationMenuDelete(original.id);
             final pending = harness.repo.pauseNextDelete();
             await operations.confirmOperationDeletion(pump: .frame);
-            expect(harness.repo.listCalls, equals(1));
             expect(harness.repo.operations[original.id], same(original));
             final refresh = harness.repo.pauseNextList();
             if (fails) {
@@ -347,7 +344,7 @@ void main() {
               pending.complete();
             }
             await tester.pump();
-            expect(harness.repo.listCalls, equals(2));
+            expect(find.byKey(OperationScreen.loadingIndicatorKey), findsOneWidget);
             expect(operations.findDeleteError, fails ? findsOneWidget : findsNothing);
             refresh.complete();
             await tester.pumpAndSettle();

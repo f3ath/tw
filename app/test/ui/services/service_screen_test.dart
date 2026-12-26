@@ -86,11 +86,10 @@ void main() {
       expectServicesVisible(tester, [samples.fourRunnerTireService]);
       expect(find.textContaining(' at 45,000 mi'), findsOneWidget);
       expect(services.findServiceCard(samples.santaFeOilService.id), findsNothing);
-      expect(harness.repo.listCalls, equals(2));
     });
 
     for (final vehicle in samples.sampleVehicles) {
-      testWidgets('New Service opens the form for ${vehicle.name} and Back preserves the list', (
+      testWidgets('New Service targets ${vehicle.name} and Back returns to its history', (
         tester,
       ) async {
         final harness = Harness(vehicle: vehicle, initialServices: samples.sampleServices);
@@ -435,14 +434,12 @@ void main() {
 
         expect(harness.repo.deleteCalls, equals(1));
         expect(harness.repo.services, hasLength(3));
-        expect(harness.repo.listCalls, equals(1));
         final refresh = harness.repo.pauseNextList();
         pending.complete();
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
 
         expect(services.findDeleteConfirmation, findsNothing);
-        expect(harness.repo.listCalls, equals(2));
         expect(find.byKey(ServiceScreen.loadingIndicatorKey), findsOneWidget);
         refresh.complete();
         await tester.pumpAndSettle();
@@ -477,7 +474,6 @@ void main() {
         expect(services.findServiceCard(service.id), findsNothing);
         expect(find.byKey(ServiceScreen.emptyTextKey), findsOneWidget);
         expect(harness.repo.deleteCalls, equals(1));
-        expect(harness.repo.listCalls, equals(2));
       });
 
       for (final deleted in [false, true]) {
@@ -491,7 +487,6 @@ void main() {
           await harness.pumpLoadedScreen(tester);
           await services.tapServiceMenuDelete(service.id);
           await services.confirmServiceDeletion(pump: .frame);
-          expect(harness.repo.listCalls, equals(1));
 
           if (deleted) {
             // Simulate a committed deletion whose response was lost.
@@ -502,7 +497,6 @@ void main() {
 
           expect(services.findDeleteError, findsOneWidget);
           expect(harness.repo.deleteCalls, equals(1));
-          expect(harness.repo.listCalls, equals(2));
           if (deleted) {
             expect(services.findServiceCard(service.id), findsNothing);
             expect(find.byKey(ServiceScreen.emptyTextKey), findsOneWidget);

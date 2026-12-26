@@ -1,6 +1,6 @@
 # Simplify screen refresh in TorqueWrench
 
-**Status** — Phase 5 implemented and awaiting review. Phase 6 is next.
+**Status** — Phase 6 complete. Two walkthrough findings remain open for follow-up.
 
 **Decision** — A list reads its repository on entry and again whenever the user returns from a child page. A pending save or delete keeps the user on the surface that started it until the write settles. Reads never hold the user on a page.
 
@@ -147,10 +147,10 @@ All 14 app-level tests and all 259 tests in the full app suite passed, including
 
 ### Phase 6 — Prune, verify and hand over
 
-- [ ] **6.1** Audit the tests with the search below. Delete cases whose only purpose was to check change propagation, late callback delivery or redundant route booleans. For mixed tests remove only obsolete assertions and rename the test. Replace request totals with visible outcomes. Retain focused checks for no work on rebuild, duplicate writes and no mutation on cancellation. Do not just change every `1` to `2`.
-- [ ] **6.2** Keep `list_view_model_test.dart` coverage for overlapping reads, failure, retry and disposal. Keep form controller disposal tests, forced unmount cases, existing lost-response scenarios, selection, validation and draft ID checks. Avoid repeating the full pending-write matrix per resource. Do not delete counters still used by a meaningful test.
-- [ ] **6.3** Remove unused imports, helper files and parameters. Update the architecture and testing notes in [README.md](README.md) to describe the verified refresh rules. Replace stale verification counts only with actual results.
-- [ ] **6.4** Run the package checks and web app walkthrough below. Record results and unresolved limitations here. Mark complete only after each implemented phase has passed its review.
+- [x] **6.1** Audit the tests with the search below. Delete cases whose only purpose was to check change propagation, late callback delivery or redundant route booleans. For mixed tests remove only obsolete assertions and rename the test. Replace request totals with visible outcomes. Retain focused checks for no work on rebuild, duplicate writes and no mutation on cancellation. Do not just change every `1` to `2`.
+- [x] **6.2** Keep `list_view_model_test.dart` coverage for overlapping reads, failure, retry and disposal. Keep form controller disposal tests, forced unmount cases, existing lost-response scenarios, selection, validation and draft ID checks. Avoid repeating the full pending-write matrix per resource. Do not delete counters still used by a meaningful test.
+- [x] **6.3** Remove unused imports, helper files and parameters. Update the architecture and testing notes in [README.md](README.md) to describe the verified refresh rules. Replace stale verification counts only with actual results.
+- [x] **6.4** Run the package checks and web app walkthrough below. Record results and unresolved limitations here. Mark complete only after each implemented phase has passed its review.
 
 From the repository root, substitute the affected test paths for each targeted run.
 
@@ -179,7 +179,29 @@ Use Chrome against the [local stack](../README.md#local-web-app-and-persistent-d
 | Open Log Service from Garage, save and return from Operations. Visit Schedules and change an alert. | Operations belongs to the new service. Back returns directly to Garage. Updated mileage and alerts appear on return. |
 | Fail a parent read, retry, resize the window, then hard reload while idle. | Existing Retry recovers, resize alone causes no fetch, and startup restores the session as before. No child URL restoration is required. |
 
-**Final checkpoint** — Record test commands, browser/version, observations, trade-offs accepted and any remaining work. Keep the plan revisable after each phase.
+#### Phase 6 checkpoint — 2026-12-26
+
+The obsolete callback search returned no matches. Earlier phases removed the dedicated change propagation tests. This pass removed redundant assertions in mixed tests. Remaining read counters check rebuilds, idle dialog cancellation, disposal and the absence of separate operation requests when history already contains summaries. Two service result checks cover creation and cancellation. The pending-read tests still exercise safe dismissal. All four repository counters remain in use.
+
+`make test-app` and `(cd app && flutter test --platform chrome)` each passed all 259 tests. `make analyze-app`, `make format-check-app`, `git diff --check`, `make build-local-web` and Chrome hot reload passed.
+
+Chrome 160.0.8195.45 ran the release web build against an isolated local Compose stack with temporary PostgreSQL storage and the server's test OAuth provider. The stack was shut down after verification. Production Google sign-in was outside this check.
+
+| Walkthrough | Observed in Chrome and DevTools |
+| --- | --- |
+| Garage → Services → Operations → Back twice | The selected service opened its operations. Back fetched history, then vehicles and schedules. No extra page or write appeared. |
+| Discard edits | Back discarded vehicle and service edits. The original service still showed 89,500 km. See the scroll finding below. |
+| Log Service | Offline Save kept 105,000 km and showed retry feedback. On Slow 3G, Back during retry left Saving visible. One successful POST led directly to the new service's Operations. Garage fetched only after Back. |
+| Delete | While deleting on Slow 3G, attempted Escape and the dialog's dismiss action left progress visible. Back worked during schedule reconciliation. Deleting the unlinked service produced one DELETE (204) followed by one history read. The browser used the accessible dismiss action for the barrier. Widget tests cover outside taps. |
+| Alerts | Renaming the due oil schedule changed the Garage alert. Removing the 105,000 km service changed the tire reminder from red to amber. |
+| Recovery | Offline return showed the Garage error. Retry restored cards. Resizing produced no new API read. An idle hard reload restored the session and loaded Garage. |
+
+**Open findings**
+
+- At 430 × 310, scroll to the oldest of four services, edit the odometer and press app-bar Back. History reloads at the top. Decide separately whether to preserve the scroll offset. No scroll behavior changed in Phase 6.
+- Deleting the sample oil schedule while an operation referenced it returned HTTP 500. PostgreSQL reported foreign key violation 23503. The list reloaded and retained the schedule. Define how linked schedules should be deleted or how to report the restriction in a separate backend task.
+
+The additional reads on return and the per-vehicle schedule reads remain intentional.
 
 ## Future iteration only
 
