@@ -10,6 +10,7 @@ import 'package:app/app/operation_repo.dart';
 import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/vehicle_service.dart';
 import 'package:app/app/vehicle_schedule.dart';
+import 'package:app/ui/form/form_back_button.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
 
 class const OperationFormScreen({
@@ -79,10 +80,14 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _changes,
     builder: (context, _) => Scaffold(
-      appBar: AppBar(title: Text(widget.operation == null ? 'New Operation' : 'Edit Operation')),
+      appBar: AppBar(
+        leading: FormBackButton(submission: _submission),
+        title: Text(widget.operation == null ? 'New Operation' : 'Edit Operation'),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
+          canPop: !_submission.isSubmitting,
           child: ListView(
             padding: const EdgeInsets.all(10),
             children: [
@@ -223,7 +228,7 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
       onSaved?.call();
     });
     if (hasConflict) onCreateConflict?.call();
-    if (!mounted) return;
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     switch (result) {
       case SubmissionSuccess():
         Navigator.of(context).pop(true);

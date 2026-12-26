@@ -7,6 +7,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/schedules/schedule_form_screen.dart';
 
 import '../../robots.dart';
+import '../expect_back_blocked.dart';
 import '../test_dependencies.dart';
 
 void main() {
@@ -88,6 +89,7 @@ void main() {
         expect(form.saveButton.enabled, isFalse);
         await form.saveForm(pump: .none);
 
+        await expectBackBlocked(tester, findScheduleFormScreen);
         pending.completeError(Exception('Network error'));
         await tester.pumpAndSettle();
 

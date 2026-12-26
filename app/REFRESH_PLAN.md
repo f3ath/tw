@@ -1,6 +1,6 @@
 # Simplify screen refresh in TorqueWrench
 
-**Status** — Phase 0 complete. Ready for Phase 1.
+**Status** — Phases 0 and 1 complete. Ready for Phase 2.
 
 **Decision** — A list reads its repository on entry and again whenever the user returns from a child page. A pending save or delete keeps the user on the surface that started it until the write settles. Reads never hold the user on a page.
 
@@ -77,14 +77,16 @@ Use existing robots, in-memory maps, `pauseNextCreate/Update/Delete/List` and fi
 
 Use the existing `ListenableBuilder` and bind `Form.canPop` to `!_submission.isSubmitting`. Keep the current duplicate guard and disabled fields. User actions must respect the guard. Only successful completion deliberately pops the current form after checking it is still mounted and current. Do not add a second busy flag.
 
-- [ ] **1.1** Start with `test/ui/services/service_form_screen_test.dart`. Replace “can leave while creation later …” with a gated creation. Back while pending leaves the draft visible. Success returns the created service once. Failure shows the error and permits Back. Implement in `services/service_form_screen.dart`.
-- [ ] **1.2** In the Garage shortcut conflict test, retry while the previous **View history** action could still be visible. Prevent that action from pushing history during the retry. Preserve the existing mounted and current-route checks. Verify ordinary View history still works after a conflict.
-- [ ] **1.3** In `test/ui/operations/operation_form_screen_test.dart`, split the mixed “can leave while …” cases. Keep leaving during schedule reads. Replace leaving during scheduled and custom writes with one focused guard case and retain distinct persistence and retry coverage. Apply the same form rule.
-- [ ] **1.4** Update “Back during an update … skips refresh” in `test/ui/operations/operation_screen_test.dart` with 1.3 if needed to keep the suite green. Prove a successful edit becomes visible after completion and a failed edit retains the draft. Remove duplicate success/failure permutations already covered by the form.
-- [ ] **1.5** Extend a gated Vehicle save test in `test/ui/garage/vehicle_form_screen_test.dart` with a Back attempt. Apply the guard to `garage/vehicle_form_screen.dart`.
-- [ ] **1.6** Do the same for a gated Schedule edit in `test/ui/schedules/schedule_form_screen_test.dart` and `schedules/schedule_form_screen.dart`. Reuse the existing failure/retry cases.
+- [x] **1.1** Start with `test/ui/services/service_form_screen_test.dart`. Replace “can leave while creation later …” with a gated creation. Back while pending leaves the draft visible. Success returns the created service once. Failure shows the error and permits Back. Implement in `services/service_form_screen.dart`.
+- [x] **1.2** In the Garage shortcut conflict test, retry while the previous **View history** action could still be visible. Prevent that action from pushing history during the retry. Preserve the existing mounted and current-route checks. Verify ordinary View history still works after a conflict.
+- [x] **1.3** In `test/ui/operations/operation_form_screen_test.dart`, split the mixed “can leave while …” cases. Keep leaving during schedule reads. Replace leaving during scheduled and custom writes with one focused guard case and retain distinct persistence and retry coverage. Apply the same form rule.
+- [x] **1.4** Update “Back during an update … skips refresh” in `test/ui/operations/operation_screen_test.dart` with 1.3 if needed to keep the suite green. Prove a successful edit becomes visible after completion and a failed edit retains the draft. Remove duplicate success/failure permutations already covered by the form.
+- [x] **1.5** Extend a gated Vehicle save test in `test/ui/garage/vehicle_form_screen_test.dart` with a Back attempt. Apply the guard to `garage/vehicle_form_screen.dart`.
+- [x] **1.6** Do the same for a gated Schedule edit in `test/ui/schedules/schedule_form_screen_test.dart` and `schedules/schedule_form_screen.dart`. Reuse the existing failure/retry cases.
 
-**Checkpoint** — Verify a slow save with app-bar Back. The user sees Saving, success closes once, failure unlocks, and idle Back still works. Record any timing gap found with immediate or repeated Back.
+**Checkpoint** — All four forms block Back while saving. Gated widget tests reproduced seven failures before the fix. An additional immediate Back attempt exposed a gap before the first rebuild. The shared `FormBackButton` checks the controller at tap time, and `Form.canPop` guards Flutter dismissal requests after rebuild. The Service test covers both requests during one save, successful return, and Back after failure. View history stays on the draft during retry. Schedule reads remain dismissible.
+
+Removed six obsolete Operation cases that expected early exit during writes. Folded draft retention and visible update checks into the existing retry tests. `make test-app` passed all 254 tests, `make analyze-app` found no issues, and `make format-check-app` passed. Chrome hot reload succeeded. Timing checks used controlled widget tests. Phase 2 should check same-frame Cancel and Delete taps before the dialog rebuilds.
 
 ### Phase 2 — Keep confirmed deletes inside the modal
 

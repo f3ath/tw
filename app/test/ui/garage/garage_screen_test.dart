@@ -582,6 +582,14 @@ void main() {
       expect(harness.serviceRepo.createIds, [id, id]);
       expect(harness.serviceRepo.listCalls, 0);
 
+      final retry = harness.serviceRepo.pauseNextCreate();
+      await form.saveForm();
+      await tester.tap(find.text('View history'));
+      await tester.pumpAndSettle();
+      expect(findServiceFormScreen, findsOneWidget);
+
+      retry.complete();
+      await tester.pumpAndSettle();
       await tester.tap(find.text('View history'));
       await tester.pumpAndSettle();
 

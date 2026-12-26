@@ -8,6 +8,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/garage/vehicle_form_screen.dart';
 
 import '../../robots.dart';
+import '../expect_back_blocked.dart';
 import '../test_dependencies.dart';
 
 void main() {
@@ -133,6 +134,7 @@ void main() {
 
         await form.saveForm();
 
+        await expectBackBlocked(tester, findVehicleFormScreen);
         final draftId = harness.repo.createIds.single;
         expect(ResourceId.isValid(draftId), isTrue);
         expect(form.nameError, isNull);

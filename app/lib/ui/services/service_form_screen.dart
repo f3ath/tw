@@ -2,6 +2,7 @@ import 'package:app/app/create_conflict.dart';
 import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/service_repo.dart';
 import 'package:app/ui/form/date_form_field.dart';
+import 'package:app/ui/form/form_back_button.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
@@ -45,10 +46,14 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _submission,
     builder: (context, _) => Scaffold(
-      appBar: AppBar(title: Text(widget.service == null ? 'New Service' : 'Edit Service')),
+      appBar: AppBar(
+        leading: FormBackButton(submission: _submission),
+        title: Text(widget.service == null ? 'New Service' : 'Edit Service'),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
+          canPop: !_submission.isSubmitting,
           child: ListView(
             padding: const EdgeInsets.all(10),
             children: [
@@ -120,7 +125,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
       }
     });
     if (hasConflict) onCreateConflict?.call();
-    if (!mounted) return;
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     switch (result) {
       case SubmissionSuccess(:final value):
         Navigator.of(context).pop(value);
@@ -140,6 +145,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
                   ? SnackBarAction(
                       label: 'View history',
                       onPressed: () {
+                        if (_submission.isSubmitting) return;
                         if (mounted && ModalRoute.of(context)?.isCurrent == true) onViewHistory();
                       },
                     )

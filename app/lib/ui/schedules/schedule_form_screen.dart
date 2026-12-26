@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:app/ui/form/form_back_button.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
 import 'package:app/app/app_dependencies.dart';
 import 'package:shared/model.dart';
@@ -55,10 +56,14 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _submission,
     builder: (context, _) => Scaffold(
-      appBar: AppBar(title: Text(widget.schedule == null ? 'New Schedule' : 'Edit Schedule')),
+      appBar: AppBar(
+        leading: FormBackButton(submission: _submission),
+        title: Text(widget.schedule == null ? 'New Schedule' : 'Edit Schedule'),
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,
+          canPop: !_submission.isSubmitting,
           child: ListView(
             padding: const EdgeInsets.all(10),
             children: [
@@ -142,7 +147,7 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
       }
     });
     if (hasConflict) onCreateConflict?.call();
-    if (!mounted) return;
+    if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
     switch (result) {
       case SubmissionSuccess():
         Navigator.of(context).pop(true);

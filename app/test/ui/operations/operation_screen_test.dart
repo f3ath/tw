@@ -8,6 +8,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/operations/operation_screen.dart';
 
 import '../../robots.dart';
+import '../expect_back_blocked.dart';
 import '../test_dependencies.dart';
 
 void main() {
@@ -241,38 +242,6 @@ void main() {
         expect(harness.repo.listCalls, equals(2));
       });
 
-      for (final fails in [false, true]) {
-        testWidgets(
-          'Back during an update that later ${fails ? 'fails' : 'succeeds'} skips refresh',
-          (tester) async {
-            final original = samples.oilChangeOperation;
-            final harness = Harness(
-              vehicle: samples.santaFe,
-              service: samples.santaFeOilService,
-              initialOperations: [original],
-            );
-            final operations = OperationRobot(tester);
-            final form = OperationFormRobot(tester);
-            await harness.pumpLoadedScreen(tester);
-            await operations.tapOperationMenuEdit(original.id);
-            await form.enterDetails('Pending update');
-            final pending = harness.repo.pauseNextUpdate();
-            await form.saveForm();
-            await tester.pageBack();
-            await tester.pumpAndSettle();
-            if (fails) {
-              pending.completeError(Exception('Network error'));
-            } else {
-              pending.complete();
-            }
-            await tester.pumpAndSettle();
-            expect(harness.repo.listCalls, equals(1));
-            expect(tester.takeException(), isNull);
-            expect(form.findSaveError, findsNothing);
-          },
-        );
-      }
-
       testWidgets('Back from editing skips refresh', (tester) async {
         final original = samples.oilChangeOperation;
         final harness = Harness(
@@ -315,6 +284,7 @@ void main() {
           expect(form.nameEnabled, isFalse);
           expect(form.detailsEnabled, isFalse);
           expect(harness.repo.operations[original.id], same(original));
+          await expectBackBlocked(tester, findOperationFormScreen);
           pending.completeError(Exception('Network error'));
           await tester.pumpAndSettle();
           expect(form.findSaveError, findsOneWidget);
@@ -322,6 +292,7 @@ void main() {
           expect(harness.repo.listCalls, equals(1));
           await form.saveForm(pump: .settle);
           expect(harness.repo.listCalls, equals(2));
+          expect(find.text('Renamed oil work'), findsOneWidget);
           expect(harness.repo.operations[original.id]!.details, isEmpty);
           expect(harness.repo.operations[original.id]!.scheduleId, equals(original.scheduleId));
         },

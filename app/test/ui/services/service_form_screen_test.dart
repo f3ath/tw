@@ -8,6 +8,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/services/service_form_screen.dart';
 
 import '../../robots.dart';
+import '../expect_back_blocked.dart';
 import '../test_dependencies.dart';
 
 void main() {
@@ -191,26 +192,32 @@ void main() {
     });
 
     for (final fails in [false, true]) {
-      testWidgets('can leave while creation later ${fails ? 'fails' : 'succeeds'}', (tester) async {
+      testWidgets('Back is blocked until creation ${fails ? 'fails' : 'succeeds'}', (tester) async {
         final harness = Harness();
         final form = ServiceFormRobot(tester);
         await harness.pumpForm(tester);
         await form.enterOdometer('0');
         final pending = harness.repo.pauseNextCreate();
-        await form.saveForm();
-
-        await tester.pageBack();
+        await form.saveForm(pump: .none);
+        await expectBackBlocked(tester, findServiceFormScreen);
+        expect(find.text('Saving...'), findsOneWidget);
+        await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        expect(await harness.result, isNull);
+        expect(findServiceFormScreen, findsOneWidget);
+        expect(form.odometer, '0');
+
         if (fails) {
           pending.completeError(Exception('Network error'));
+          await tester.pumpAndSettle();
+          expect(form.findSaveError, findsOneWidget);
+          await tester.pageBack();
+          await tester.pumpAndSettle();
+          expect(await harness.result, isNull);
         } else {
           pending.complete();
+          await tester.pumpAndSettle();
+          expect(await harness.result, same(harness.repo.services.values.single));
         }
-        await tester.pumpAndSettle();
-
-        expect(tester.takeException(), isNull);
-        expect(form.findSaveError, findsNothing);
       });
     }
   });
