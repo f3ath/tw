@@ -1,6 +1,6 @@
 # Simplify screen refresh in TorqueWrench
 
-**Status** — Phases 0–2 complete. Ready for Phase 3.
+**Status** — Phase 3 implemented and awaiting review. Steps 5.1 and 5.2 were completed with 3.1.
 
 **Decision** — A list reads its repository on entry and again whenever the user returns from a child page. A pending save or delete keeps the user on the surface that started it until the write settles. Reads never hold the user on a page.
 
@@ -33,7 +33,7 @@ Paths below are relative to `app/`. Work from the outside of the navigation stac
 | Owner under `lib/ui/` | When to read |
 | --- | --- |
 | `garage/garage_screen.dart` | On entry, return from Vehicle, Schedules or Services, completion of the Log Service flow, confirmed deletion and closure of the one-time sample prompt. |
-| `garage/vehicle_due_schedules.dart` | For each rendered vehicle after a successful Garage load, and on its own Retry. Use the latest odometer. |
+| `garage/vehicle_due_schedules.dart` | Render alerts from the schedules and odometer supplied by Garage. No independent reads or retries. |
 | `services/service_screen.dart` | On entry, return from the service form or Operations, and confirmed deletion. Service cards include operation names. |
 | `schedules/schedule_screen.dart` | On entry, return from the schedule form, and confirmed deletion. |
 | `operations/operation_screen.dart` | On entry, return from the operation form, and confirmed deletion. |
@@ -48,7 +48,7 @@ Follow [repository instructions](../AGENTS.md) and [app instructions](AGENTS.md)
 
 Use existing robots, in-memory maps, `pauseNextCreate/Update/Delete/List` and fixed clocks. Pump at least one frame between user actions. Same-frame interactions are outside this iteration. Keep the write pending while checking the rendered busy state. Release the gate before awaiting a blocked route's result or settling a continuous progress animation. Use `tester.pageBack()` for the app bar and `tester.binding.handlePopRoute()` to request route dismissal. Assert which screen or dialog remains visible.
 
-**After each phase**, run the affected suites, review the diff, then update that phase's checkpoint with the outcome, evidence, open questions and any revised next steps. Leave unrelated boxes unchecked. If behavior is ambiguous, stop and clarify before continuing.
+**Leave changes uncommitted until the user reviews and approves them.** After each phase, run the affected suites, review the diff, then update that phase's checkpoint with the outcome, evidence, open questions and any revised next steps. Leave unrelated boxes unchecked. If behavior is ambiguous, stop and clarify before continuing.
 
 ### Phase 0 — Establish the baseline and resolve repository constraints
 
@@ -106,13 +106,15 @@ All four lists share `confirmDeleteAndRefresh`. The Operations parent notificati
 
 For a useful red test, change data in the existing fake while the child is open, without using the child's Save action. Go Back and expect the new text on the parent. A test that only finds the original card also passes when no read happens.
 
-- [ ] **3.1** In `test/ui/garage/garage_screen_test.dart`, replace “opens schedules … without reloading” with a changed due alert visible after Back. Start with the red case described in 5.1. Introduce `lib/ui/open_and_refresh.dart` for this path. Await the pushed page, check the owning context is still mounted and reload regardless of its result. Pass a page builder and the owner's load function. If the alert stays stale, bring 5.2 forward before completing this step.
-- [ ] **3.2** Use the helper for Garage → Services. Change a vehicle name in the fake during a visit with no edits and assert the new name on return. Update the “returns without reloading” cases and the Garage assertion in `test/ui/app_test.dart` in the same step. Keep the odometer/overdue regression. Remove Garage's use of `openAndRefreshOnChange`. Give the shortcut's **View history** action a plain history push above the draft so returning to the draft never reloads a hidden Garage.
-- [ ] **3.3** In `test/ui/services/service_screen_test.dart`, use its linked operation repo to change a service's visible operation summary while Operations is open. Back must show the new summary. Use the helper for Services → Operations. Update the Services assertion in `test/ui/app_test.dart`. The app test should check the route sequence and resource identity without counting GETs.
-- [ ] **3.4** Remove unused screen-level `onChanged` and `onOperationsChanged` parameters and forwarding. Remove the operation delete notification and the operation form's custom `onSaved` signal. Keep Flutter field callbacks. Reduce `_reloadAfterChange` to the local load wherever still required. Delete `open_and_refresh_on_change.dart` after its last use.
-- [ ] **3.5** With 3.4, drop the injected `onOperationsChanged` harness parameter and `operationsChanged` counter in `test/ui/operations/operation_screen_test.dart`. Keep the lost-response setup, linked schedule, draft ID and eventual visible record. Run the complete Garage → Services → Operations round trip.
+- [x] **3.1** In `test/ui/garage/garage_screen_test.dart`, replace “opens schedules … without reloading” with a changed due alert visible after Back. Start with the red case described in 5.1. Introduce `lib/ui/open_and_refresh.dart` for this path. Await the pushed page, check the owning context is still mounted and reload regardless of its result. Pass a page builder and the owner's load function. If the alert stays stale, bring 5.2 forward before completing this step.
+- [x] **3.2** Use the helper for Garage → Services. Change a vehicle name in the fake during a visit with no edits and assert the new name on return. Update the “returns without reloading” cases and the Garage assertion in `test/ui/app_test.dart` in the same step. Keep the odometer/overdue regression. Remove Garage's use of `openAndRefreshOnChange`. Give the shortcut's **View history** action a plain history push above the draft so returning to the draft never reloads a hidden Garage.
+- [x] **3.3** In `test/ui/services/service_screen_test.dart`, use its linked operation repo to change a service's visible operation summary while Operations is open. Back must show the new summary. Use the helper for Services → Operations. Update the Services assertion in `test/ui/app_test.dart`. The app test should check the route sequence and resource identity without counting GETs.
+- [x] **3.4** Remove unused screen-level `onChanged` and `onOperationsChanged` parameters and forwarding. Remove the operation delete notification and the operation form's custom `onSaved` signal. Keep Flutter field callbacks. Reduce `_reloadAfterChange` to the local load wherever still required. Delete `open_and_refresh_on_change.dart` after its last use.
+- [x] **3.5** With 3.4, drop the injected `onOperationsChanged` harness parameter and `operationsChanged` counter in `test/ui/operations/operation_screen_test.dart`. Keep the lost-response setup, linked schedule, draft ID and eventual visible record. Run the complete Garage → Services → Operations round trip.
 
-**Checkpoint** — Each visible list owns its read. Back through two levels while the intermediate read is pending must leave the correct Garage visible, even if that read later fails. Review whether the new helper is still a single straightforward await-and-reload operation.
+**Checkpoint** — Six return cases failed before implementation. The new `openAndRefresh` helper waits for a child list to close and reloads its mounted parent. Garage now shows fresh vehicle names and due alerts. Services shows updated operation summaries. Returning through Services to Garage during a pending history read stays safe even when that read later fails. View history above a shortcut draft uses a plain push. Form return values and conflict callbacks remain for Phase 4.
+
+The alert case required steps 5.1 and 5.2 below. Garage now waits for vehicles and all their schedules. A failure in either read shows the Garage error view. Retry repeats the entire load. All 257 app tests passed. Analysis, formatting and Chrome hot reload passed.
 
 ### Phase 4 — Remove refresh results from forms
 
@@ -130,14 +132,14 @@ Migrate one parent/form pair at a time. For each pair, change the old Back test 
 
 **Checkpoint** — Search for unused change flags, result-based reloads and conflict callbacks. A saved service still determines where to navigate. No save result determines whether the parent list needs a read.
 
-### Phase 5 — Verify Garage's independent reads
+### Phase 5 — Verify Garage loading and the sample prompt
 
-- [ ] **5.1** Verify the regression case from 3.1. Change only a due schedule while Schedules is open. Return to the same vehicle ID and odometer. Check that the old alert disappears and the new one appears. Use the existing fake without pausing the read. The existing odometer test alone cannot prove a fresh schedule read.
-- [ ] **5.2** Inspect the outcome before adding code. `VehicleDueSchedules` stores a future in State and currently uses a vehicle-ID key. A fast load can skip rendering the loading frame. If the test exposes stale alerts, tie that subtree's lifetime to the successful vehicle-list snapshot, for example with an `ObjectKey` on the immutable items list **inside** each stable vehicle card. Keep card keys unique, ordinary rebuilds quiet and per-card Retry local. Avoid relying on a spinner unmounting the list. If already covered and green, record the evidence and skip the fix.
+- [x] **5.1** Verify the regression case from 3.1. Change only a due schedule while Schedules is open. Return to the same vehicle ID and odometer. Check that the old alert disappears and the new one appears. Use the existing fake without pausing the read. The existing odometer test alone cannot prove a fresh schedule read.
+- [x] **5.2** Completed in Phase 3. `loadGarage` reads vehicles and fetches their schedules concurrently, preserving vehicle order. Garage owns the combined loading, error and retry states. `VehicleDueSchedules` is stateless. A fresh load updates alerts even if the vehicle ID and odometer are unchanged.
 - [ ] **5.3** Simplify the one-time sample prompt return in `garage/garage_screen.dart`, `garage/sample_garage_dialog.dart` and the `lib/app/app.dart` wiring. First arrange for another vehicle to appear while the prompt is open, then decline. Garage should show it. Await prompt closure and reload even on decline. Remove the refresh boolean and `_creationAttempted`. Keep preference saving, the existing busy guard and the first-success listener removal before opening the dialog.
 - [ ] **5.4** Run the `test/ui/app_test.dart` sample cases. Preserve opt-out, initial error → Retry, conflict, partial creation and no repeated prompt on an empty reload. Keep session restoration and login behavior unchanged.
 
-**Checkpoint** — Confirm Garage shows fresh alerts and handles both empty and populated returns. Note the network cost of the vehicle read plus schedule reads for rendered cards. Defer optimization.
+**Checkpoint** — Confirm Garage shows fresh alerts and handles both empty and populated returns. Note the network cost of the vehicle read plus one schedule request per vehicle, including offscreen vehicles. Defer optimization.
 
 ### Phase 6 — Prune, verify and hand over
 
@@ -178,3 +180,7 @@ Use Chrome against the [local stack](../README.md#local-web-app-and-persistent-d
 ## Future iteration only
 
 When reloadable URLs and deep links become a requirement, revisit [Flutter navigation and routing](https://docs.flutter.dev/ui/navigation). At that point a page can become visible without an awaited push completing. Revisit the return trigger then.
+
+Add caching in repos so that it tracks and invalidates dependent cache keys.
+
+Load full state(vehicles + schedules + services) on start, calculate due status and mileage in the app.

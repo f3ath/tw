@@ -10,11 +10,8 @@ import 'package:app/ui/operations/service_info_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 
-class const OperationScreen({
-  super.key,
-  required final VehicleService vehicleService,
-  final VoidCallback? onOperationsChanged,
-}) extends StatefulWidget {
+class const OperationScreen({super.key, required final VehicleService vehicleService})
+    extends StatefulWidget {
   static const vehicleNameTextKey = ValueKey('operations-vehicle-name');
   static const loadingIndicatorKey = ValueKey('operations-loading-indicator');
   static const errorTextKey = ValueKey('operations-error-text');
@@ -114,25 +111,17 @@ class _OperationScreenState extends State<OperationScreen> {
     title: 'Delete operation?',
     message: 'Delete "${operation.name}"? This cannot be undone.',
     delete: () => _repo.delete(operation.id),
-    refresh: () {
-      widget.onOperationsChanged?.call();
-      return _model.load();
-    },
+    refresh: _model.load,
     errorSnackBarKey: OperationScreen.deleteErrorSnackBarKey,
   );
 
   Future<void> _openOperationForm({Operation? operation}) async {
-    final onOperationsChanged = widget.onOperationsChanged;
     final refresh = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => OperationFormScreen(
           vehicleService: widget.vehicleService,
           operation: operation,
-          onSaved: onOperationsChanged,
-          onCreateConflict: () {
-            _model.load();
-            onOperationsChanged?.call();
-          },
+          onCreateConflict: _model.load,
         ),
       ),
     );

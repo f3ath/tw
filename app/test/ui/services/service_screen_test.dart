@@ -193,7 +193,7 @@ void main() {
 
     group('Operations', () {
       for (final service in samples.sampleServices) {
-        testWidgets('tapping ${service.id} opens its operations and Back preserves history', (
+        testWidgets('Back from ${service.id} operations refreshes its history summary', (
           tester,
         ) async {
           final vehicle = samples.sampleVehicles.singleWhere(
@@ -240,8 +240,7 @@ void main() {
             );
           }
           expect(operations.findOperationCard(otherOperation.id), findsNothing);
-          expect(harness.operationRepo.listCalls, equals(1));
-          expect(harness.repo.listCalls, equals(1));
+          await harness.operationRepo.create(service.id, id: 'new-work', name: 'New work');
 
           await tester.pageBack();
           await tester.pumpAndSettle();
@@ -249,8 +248,13 @@ void main() {
           expect(findOperationScreen, findsNothing);
           expect(findServiceScreen, findsOneWidget);
           expectServicesVisible(tester, [otherService, service]);
-          expect(harness.repo.listCalls, equals(1));
-          expect(harness.operationRepo.listCalls, equals(1));
+          expect(
+            find.descendant(
+              of: services.findServiceCard(service.id),
+              matching: find.text('New work'),
+            ),
+            findsOneWidget,
+          );
         });
       }
     });

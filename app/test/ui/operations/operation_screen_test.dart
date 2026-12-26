@@ -470,12 +470,7 @@ void main() {
       testWidgets('a linked create conflict keeps the draft and refreshes the service operations', (
         tester,
       ) async {
-        var operationsChanged = 0;
-        final harness = Harness(
-          vehicle: samples.santaFe,
-          service: samples.santaFeOilService,
-          onOperationsChanged: () => operationsChanged++,
-        );
+        final harness = Harness(vehicle: samples.santaFe, service: samples.santaFeOilService);
         final operations = OperationRobot(tester);
         final form = OperationFormRobot(tester);
         await harness.pumpLoadedScreen(tester);
@@ -498,7 +493,6 @@ void main() {
         pending.completeError(Exception('Response lost'));
         await tester.pumpAndSettle();
         expect(harness.repo.listCalls, 1);
-        expect(operationsChanged, 0);
 
         await form.saveForm(pump: .settle);
 
@@ -511,7 +505,6 @@ void main() {
         expect(form.findSummaryText(samples.oilChange.details), findsOneWidget);
         expect(harness.repo.createIds, [id, id]);
         expect(harness.repo.listCalls, 2);
-        expect(operationsChanged, 1);
 
         await tester.pageBack();
         await tester.pumpAndSettle();
@@ -591,7 +584,6 @@ class Harness({
   required final Vehicle vehicle,
   required final Service service,
   final Iterable<Operation> initialOperations = const [],
-  final VoidCallback? onOperationsChanged,
 }) {
   final serviceRepo = InMemoryServiceRepo(initialServices: [service]);
   final scheduleRepo = InMemoryScheduleRepo(initialSchedules: samples.sampleSchedules);
@@ -609,7 +601,6 @@ class Harness({
       child: MaterialApp(
         home: OperationScreen(
           vehicleService: VehicleService(vehicle: vehicle, service: service),
-          onOperationsChanged: onOperationsChanged,
         ),
       ),
     ),
