@@ -12,16 +12,19 @@ import 'package:http_interop_http/http_interop_http.dart';
 import 'package:json_api/routing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/api.dart';
+import 'package:shared/cache.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   const apiUrl = String.fromEnvironment('API_URL', defaultValue: 'https://api.twdiy.app/api/v0');
   final baseUri = Uri.parse(apiUrl);
   final twApiClient = TwApiClient(StandardUriDesign(baseUri), http.Client().sendInterop);
+  final cache = MemoryCache();
   final app = TwApp(
     authService: BackendAuthService(
       authApi: ApiClientAdapter(
         twApiClient,
+        onLogout: cache.clear,
         preferences: SharedPreferencesAsync(),
         baseUri: baseUri,
       ),
@@ -31,7 +34,7 @@ void main() {
     scheduleRepo: BackendScheduleRepo(twApiClient),
     serviceRepo: BackendServiceRepo(twApiClient),
     operationRepo: BackendOperationRepo(twApiClient),
-    vehicleRepo: BackendVehicleRepo(twApiClient),
+    vehicleRepo: BackendVehicleRepo(twApiClient, cache),
   );
   runApp(app);
 }
