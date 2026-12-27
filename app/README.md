@@ -73,49 +73,6 @@ bootstrap script, then open the app and sign in to verify the browser-to-API flo
 ```sh
 curl -fsS -o /dev/null https://web.twdiy.app/flutter_bootstrap.js
 ```
-
-## Architecture
-
-- `lib/app/` contains semantic repository/authentication ports and validated
-  `VehicleService` / `VehicleSchedule` pairs. Models come from `shared/model.dart`.
-  Backend adapters in `lib/data/` translate ports into shared API-client calls.
-- `main.dart` wires the backend adapters to a shared `TwApiClient`.
-  Tests inject their own in-memory repositories.
-- `AppDependencies` sits above `MaterialApp` / Navigator. Screens read and retain
-  their repositories without listening for replacements. Rebuilding a screen does
-  not reload its list or replace its repository.
-- Screens own navigation, dialogs, and model disposal. Cards render resources and
-  emit typed actions. Import Material widgets from `package:material_ui/material_ui.dart`.
-- `ListViewModel<T>` takes a fetch callback and exposes immutable items plus loading
-  and error state. Only the latest load may update state or notify; stale completions
-  and completions after disposal are ignored. Loading after disposal is a no-op.
-- `openAndRefresh` reloads the mounted parent list when a child page closes,
-  including after cancellation. A pending save blocks in-app Back through
-  `Form.canPop`. Reads allow navigation. Garage treats Log Service and the new service's
-  Operations page as one trip. It reloads when the draft is dismissed or when
-  the user returns from Operations.
-- `loadGarage` fetches vehicles, then loads schedules for every vehicle in parallel.
-  Garage shows the cards together in vehicle order. If any request fails, the
-  Garage error view offers Retry for the entire load. Closing the one-time sample
-  prompt reloads Garage even if the user declines. An empty reload does not
-  reopen the prompt.
-- `FormSubmissionController` exposes `isSubmitting` and returns typed
-  `SubmissionSuccess<T>`, `SubmissionFailure<T>`, or `SubmissionIgnored<T>` results.
-  It guards duplicate/disposed submissions and suppresses notifications after disposal.
-  Failures carry the exception so `submitForm` can show conflict-specific feedback
-  and keep the draft open. On success it closes the form. Only service creation
-  returns an entity for navigation.
-- `DeleteConfirmationDialog` blocks dismissal while a confirmed delete is pending.
-  All four list screens use `confirmDeleteAndRefresh` to report failures and reload
-  after either outcome. Cancelling before confirmation skips the write and reload.
-- `LoadingView`, `ErrorRetryView`, `DateFormField`, and schedule interval widgets
-  share presentation. Stable screen-owned keys support widget tests.
-- Authentication selects login-window adapters through conditional exports. Web
-  reserves a popup before awaiting requests; native launches an external browser
-  and cannot observe or close that browser window. Cancellation is silent; other
-  login exceptions show generic feedback. Null user name/email maps to empty text;
-  URI validation remains deferred apart from the missing-completion-URI check.
-
 ## Testing and verification
 
 Widget tests use screen-specific robots from `test/robots.dart`, explicit repository
@@ -130,10 +87,6 @@ To test refresh, change the fake data while a child is open and verify what
 appears on return. Gate a request to check progress, retry, or Back during a
 pending write. Keep request counts for behaviors such as duplicate writes and
 rebuilds that should issue no reads.
-
-All 259 tests passed on the Flutter VM and Chrome. Static analysis, formatting
-and the local release web build passed. See the [Phase 6 walkthrough](REFRESH_PLAN.md#phase-6-checkpoint--2026-12-26)
-for the scroll reset and linked schedule deletion findings.
 
 ## Deferred work
 
