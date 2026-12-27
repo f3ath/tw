@@ -1,10 +1,11 @@
-import 'package:shared/api.dart';
-import 'package:shared/time.dart';
 import 'package:json_api/client.dart' show RequestFailure;
+import 'package:shared/api.dart';
 import 'package:shared/resource_id.dart';
+import 'package:shared/time.dart';
 import 'package:test/test.dart';
 
 import 'harness.dart';
+import 'throws_conflict.dart';
 
 void main() {
   final harness = TestHarness();
@@ -123,7 +124,7 @@ void main() {
     expect(await client.listOperations(service.id), isEmpty);
   });
 
-  test('duplicate operation IDs return a generic conflict for accessible services', () async {
+  test('duplicate operation IDs return an ID conflict for accessible services', () async {
     final other = await harness.login();
     final otherVehicle = await other.createVehicle(
       name: 'Corolla',
@@ -143,11 +144,7 @@ void main() {
     ]) {
       await expectLater(
         writer.createOperation(serviceId, id: id, scheduleId: scheduleId, name: 'Wash car'),
-        throwsA(
-          isA<RequestFailure>()
-              .having((failure) => failure.rawResponse.httpResponse.statusCode, 'status code', 409)
-              .having((failure) => failure.rawResponse.document, 'document', isNull),
-        ),
+        throwsConflict(ErrorCode.duplicateOperationId, '/data/id'),
       );
     }
     await expectLater(

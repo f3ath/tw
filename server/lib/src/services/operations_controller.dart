@@ -6,8 +6,8 @@ import 'package:server/src/auth/request_ext.dart';
 import 'package:server/src/db/duplicate_id.dart';
 import 'package:server/src/db/invalid_record.dart';
 import 'package:server/src/json_api/base_controller.dart';
-import 'package:server/src/services/operation_resource.dart';
 import 'package:server/src/services/operation_record.dart';
+import 'package:server/src/services/operation_resource.dart';
 import 'package:server/src/services/operations_dao.dart';
 import 'package:shared/api.dart';
 import 'package:shared/resource_id.dart';
@@ -49,7 +49,7 @@ class OperationsController(final OperationsDAOProvider _ownedOperations, final U
     } on InvalidRecord {
       return badRequest();
     } on DuplicateId {
-      return conflict();
+      return duplicateResourceIdConflict(ErrorCode.duplicateOperationId, 'operation');
     }
     if (operation == null) return notFound();
     return created(

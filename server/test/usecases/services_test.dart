@@ -1,10 +1,11 @@
 import 'package:json_api/client.dart' show RequestFailure;
 import 'package:shared/api.dart';
-import 'package:shared/time.dart';
 import 'package:shared/resource_id.dart';
+import 'package:shared/time.dart';
 import 'package:test/test.dart';
 
 import 'harness.dart';
+import 'throws_conflict.dart';
 
 void main() {
   final harness = TestHarness();
@@ -23,8 +24,8 @@ void main() {
     await harness.stopServer();
   });
 
-  Future<Service> createService() =>
-      client.createService(vehicle.id, date: serviceDate, odometer: 150);
+  Future<Service> createService({String? vehicleId, CalendarDate? date, int odometer = 150}) =>
+      client.createService(vehicleId ?? vehicle.id, date: date ?? serviceDate, odometer: odometer);
 
   test('a new vehicle has an empty service history', () async {
     expect(await client.listServices(vehicle.id), isEmpty);
@@ -78,7 +79,24 @@ void main() {
     expect((await client.listServices(vehicle.id)).single.id, existing.id);
   });
 
-  test('duplicate service IDs return a generic conflict for accessible parents', () async {
+  test('creating a second service on the same date identifies the date conflict', () async {
+    await createService();
+    await expectLater(
+      createService(odometer: 200),
+      throwsConflict(ErrorCode.duplicateServiceDate, '/data/attributes/date'),
+    );
+  });
+
+  test('editing a service onto an occupied date identifies the date conflict', () async {
+    await createService();
+    final later = await createService(date: CalendarDate(2024, 1, 16));
+    await expectLater(
+      client.updateService(later.id, date: serviceDate, odometer: 150),
+      throwsConflict(ErrorCode.duplicateServiceDate, '/data/attributes/date'),
+    );
+  });
+
+  test('duplicate service IDs identify the ID conflict for accessible parents', () async {
     final other = await harness.login();
     final otherVehicle = await other.createVehicle(name: 'Corolla', manufactureDate: manufactured);
     final id = ResourceId.generate();
@@ -87,11 +105,7 @@ void main() {
     for (final (writer, parentId) in [(client, vehicle.id), (other, otherVehicle.id)]) {
       await expectLater(
         writer.createService(parentId, id: id, date: serviceDate, odometer: 200),
-        throwsA(
-          isA<RequestFailure>()
-              .having((failure) => failure.rawResponse.httpResponse.statusCode, 'status code', 409)
-              .having((failure) => failure.rawResponse.document, 'document', isNull),
-        ),
+        throwsConflict(ErrorCode.duplicateServiceId, '/data/id'),
       );
     }
     for (final parentId in [vehicle.id, ResourceId.generate()]) {
@@ -106,8 +120,8 @@ void main() {
   });
 
   test('list services includes their operations when requested', () async {
-    final service = await createService();
-    final emptyService = await createService();
+    final service = await createService(date: CalendarDate(2025, 1, 1), odometer: 100);
+    final emptyService = await createService(date: CalendarDate(2025, 1, 2), odometer: 110);
     final operation = await client.createOperation(service.id, name: 'Oil change');
 
     final services = await client.listServices(vehicle.id, includeOperations: true);
@@ -387,21 +401,6 @@ void main() {
     );
     expect(updated!.date, CalendarDate(2024, 1, 16));
   });
-
-  test(
-    'same-date entries may have different readings; edits exclude their own previous reading',
-    () async {
-      final first = await createService();
-      await client.createService(vehicle.id, date: serviceDate, odometer: 100);
-      final updated = await client.updateService(first.id, date: serviceDate, odometer: 200);
-      expect(updated!.id, first.id);
-      expect(updated.odometer, 200);
-      expect(
-        (await client.listServices(vehicle.id)).map((service) => service.odometer),
-        unorderedEquals([100, 200]),
-      );
-    },
-  );
 
   for (final edit in [
     (label: 'earlier date and higher reading', date: CalendarDate(2024, 1, 14), odometer: 200),

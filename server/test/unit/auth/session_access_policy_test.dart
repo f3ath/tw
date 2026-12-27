@@ -2,10 +2,10 @@ import 'package:http_interop/http_interop.dart';
 import 'package:json_api/document.dart';
 import 'package:json_api/routing.dart';
 import 'package:json_api/server.dart';
-import 'package:test/test.dart';
 import 'package:server/src/auth/session_access_policy.dart';
 import 'package:server/src/auth/session_record.dart';
 import 'package:shared/api.dart';
+import 'package:test/test.dart';
 
 Request httpRequest(String method) => Request(method, Uri(path: '/'), Body.empty(), Headers());
 

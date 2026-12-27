@@ -5,6 +5,7 @@ import 'package:shared/resource_id.dart';
 import 'package:test/test.dart';
 
 import 'harness.dart';
+import 'throws_conflict.dart';
 
 void main() {
   final harness = TestHarness();
@@ -55,21 +56,39 @@ void main() {
     );
   });
 
+  TwApiClient targetUser(TwApiClient client, String userId) => TwApiClient(
+    StandardUriDesign(Uri(path: '/api/v0')),
+    (request) => harness.handler(
+      Request(
+        request.method,
+        request.uri.resolve('../${ResourceType.users}/$userId'),
+        request.body,
+        request.headers,
+      ),
+    ),
+  )..token = client.token;
+
   test('user updates reject a body ID that differs from the URL', () async {
     final client = await harness.login();
     final user = (await client.fetchCurrentUser())!;
-    final mismatched = TwApiClient(
-      StandardUriDesign(Uri(path: '/api/v0')),
-      (request) => harness.handler(
-        Request(request.method, request.uri.resolve(user.id), request.body, request.headers),
-      ),
-    )..token = client.token;
+    final mismatched = targetUser(client, user.id);
 
     await expectLater(
       mismatched.updateUser(ResourceId.generate(), sampleGaragePromptDisabled: true),
-      throwsStatusCode(409),
+      throwsConflict(ErrorCode.resourceIdMismatch, '/data/id'),
     );
     expect((await client.fetchCurrentUser())!.sampleGaragePromptDisabled, isFalse);
+  });
+
+  test('user updates reject a body type that differs from the URL', () async {
+    final client = await harness.login();
+    final user = (await client.fetchCurrentUser())!;
+    final mismatched = targetUser(client, user.id);
+
+    await expectLater(
+      mismatched.updateVehicle(user.id),
+      throwsConflict(ErrorCode.resourceTypeMismatch, '/data/type'),
+    );
   });
 
   test('updating the sample garage preference requires a signed-in session', () async {

@@ -5,9 +5,10 @@ import 'package:json_api/server.dart';
 import 'package:server/src/auth/request_ext.dart';
 import 'package:server/src/db/duplicate_id.dart';
 import 'package:server/src/json_api/base_controller.dart';
-import 'package:server/src/schedules/schedule_resource.dart';
 import 'package:server/src/schedules/schedule_record.dart';
+import 'package:server/src/schedules/schedule_resource.dart';
 import 'package:server/src/schedules/schedules_dao.dart';
+import 'package:shared/api.dart' show ErrorCode;
 import 'package:shared/resource_id.dart';
 
 class SchedulesController(final SchedulesTDAOProvider _ownedSchedules, final UriBuilder _uriFor)
@@ -45,7 +46,7 @@ class SchedulesController(final SchedulesTDAOProvider _ownedSchedules, final Uri
         isArchived: attributes['is_archived'] as bool,
       );
     } on DuplicateId {
-      return conflict();
+      return duplicateResourceIdConflict(ErrorCode.duplicateScheduleId, 'schedule');
     }
     if (schedule == null) return notFound();
 

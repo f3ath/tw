@@ -13,10 +13,10 @@ import 'package:server/src/services/operations_dao.dart';
 import 'package:server/src/services/service_resource.dart';
 import 'package:server/src/services/services_dao.dart';
 import 'package:server/src/validation/date.dart';
-import 'package:server/src/vehicles/vehicle_resource.dart';
 import 'package:server/src/vehicles/vehicle_record.dart';
+import 'package:server/src/vehicles/vehicle_resource.dart';
 import 'package:server/src/vehicles/vehicles_dao.dart';
-import 'package:shared/api.dart' show MileageUnit;
+import 'package:shared/api.dart' show ErrorCode, MileageUnit;
 import 'package:shared/resource_id.dart';
 import 'package:shared/time.dart';
 
@@ -62,7 +62,7 @@ class VehiclesController(
         manufactureDate: manufactureDate,
       );
     } on DuplicateId {
-      return conflict();
+      return duplicateResourceIdConflict(ErrorCode.duplicateVehicleId, 'vehicle');
     }
     return created(
       OutboundDataDocument.resource(VehicleResource(vehicle)),

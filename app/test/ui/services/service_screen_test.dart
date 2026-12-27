@@ -1,10 +1,10 @@
+import 'package:app/testing/samples.dart' as samples;
+import 'package:app/testing/stub.dart';
+import 'package:app/ui/services/service_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 import 'package:shared/time.dart';
-import 'package:app/testing/samples.dart' as samples;
-import 'package:app/testing/stub.dart';
-import 'package:app/ui/services/service_screen.dart';
 
 import '../../robots.dart';
 import '../test_dependencies.dart';

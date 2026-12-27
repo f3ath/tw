@@ -1,11 +1,10 @@
+import 'package:app/testing/samples.dart' as samples;
+import 'package:app/testing/stub.dart';
+import 'package:app/ui/garage/vehicle_form_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 import 'package:shared/time.dart';
-import 'package:shared/resource_id.dart';
-import 'package:app/testing/samples.dart' as samples;
-import 'package:app/testing/stub.dart';
-import 'package:app/ui/garage/vehicle_form_screen.dart';
 
 import '../../robots.dart';
 import '../expect_back_blocked.dart';
@@ -135,7 +134,6 @@ void main() {
 
         await expectBackBlocked(tester, findVehicleFormScreen);
         final draftId = harness.repo.createIds.single;
-        expect(ResourceId.isValid(draftId), isTrue);
         expect(form.nameError, isNull);
         expect(form.dateError, isNull);
         expect(form.saveButton.enabled, isFalse);

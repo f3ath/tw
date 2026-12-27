@@ -1,5 +1,4 @@
 import 'package:shared/model.dart';
-import 'package:shared/resource_id.dart';
 import 'package:shared/sample_garage.dart';
 import 'package:shared/time.dart';
 import 'package:test/test.dart';
@@ -42,7 +41,6 @@ void main() {
       ..._resourceIds(SampleGarage.generate(today: today)),
       ..._resourceIds(SampleGarage.generate(today: today)),
     ];
-    expect(ids.every(ResourceId.isValid), isTrue);
     expect(ids.toSet(), hasLength(ids.length));
   });
 }

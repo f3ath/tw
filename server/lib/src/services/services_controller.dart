@@ -6,12 +6,15 @@ import 'package:server/src/auth/request_ext.dart';
 import 'package:server/src/db/duplicate_id.dart';
 import 'package:server/src/db/invalid_record.dart';
 import 'package:server/src/json_api/base_controller.dart';
-import 'package:server/src/services/service_resource.dart';
-import 'package:server/src/services/operations_dao.dart';
+import 'package:server/src/json_api/errors.dart';
+import 'package:server/src/services/duplicate_service_date.dart';
 import 'package:server/src/services/operation_resource.dart';
+import 'package:server/src/services/operations_dao.dart';
 import 'package:server/src/services/service_record.dart';
+import 'package:server/src/services/service_resource.dart';
 import 'package:server/src/services/services_dao.dart';
 import 'package:server/src/validation/date.dart';
+import 'package:shared/api.dart' show ErrorCode;
 import 'package:shared/resource_id.dart';
 import 'package:shared/time.dart';
 
@@ -45,8 +48,10 @@ class ServicesController(
       );
     } on InvalidRecord {
       return badRequest();
+    } on DuplicateServiceDate {
+      return _dateConflict(input.date);
     } on DuplicateId {
-      return conflict();
+      return duplicateResourceIdConflict(ErrorCode.duplicateServiceId, 'service');
     }
     if (service == null) return notFound();
 
@@ -66,6 +71,8 @@ class ServicesController(
       service = await _ownedServices(
         request.userId,
       ).update(id: target.id, date: input.date, odometer: input.odometer, details: input.details);
+    } on DuplicateServiceDate {
+      return _dateConflict(input.date);
     } on InvalidRecord {
       return badRequest();
     }
@@ -90,6 +97,14 @@ class ServicesController(
     }
     return noContent();
   }
+
+  Response _dateConflict(CalendarDate date) => conflictResponse(
+    code: ErrorCode.duplicateServiceDate,
+    title: 'Duplicate service date',
+    detail:
+        'This vehicle already has a service on $date. Edit that service or choose another date.',
+    pointer: '/data/attributes/date',
+  );
 
   ({CalendarDate date, int odometer, String? details})? _parseInput(
     Map<String, dynamic> attributes,

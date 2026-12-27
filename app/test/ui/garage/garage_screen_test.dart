@@ -1,14 +1,14 @@
+import 'package:app/testing/samples.dart' as samples;
+import 'package:app/testing/stub.dart' as stub;
+import 'package:app/ui/delete_confirmation_dialog.dart';
+import 'package:app/ui/garage/garage_screen.dart';
+import 'package:app/ui/garage/vehicle_form_screen.dart';
+import 'package:app/ui/services/service_screen.dart';
+import 'package:app/ui/theme/app_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 import 'package:shared/time.dart';
-import 'package:app/testing/stub.dart' as stub;
-import 'package:app/testing/samples.dart' as samples;
-import 'package:app/ui/garage/garage_screen.dart';
-import 'package:app/ui/delete_confirmation_dialog.dart';
-import 'package:app/ui/garage/vehicle_form_screen.dart';
-import 'package:app/ui/services/service_screen.dart';
-import 'package:app/ui/theme/app_colors.dart';
 
 import '../../robots.dart';
 import '../test_dependencies.dart';

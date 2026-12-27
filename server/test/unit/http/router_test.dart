@@ -1,6 +1,6 @@
 import 'package:http_interop/http_interop.dart';
-import 'package:test/test.dart';
 import 'package:server/src/http/routing_handler.dart' as http_router;
+import 'package:test/test.dart';
 
 Request request(String uri, {String method = 'GET'}) =>
     Request(method, Uri.parse(uri), Body.empty(), Headers());
