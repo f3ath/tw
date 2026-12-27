@@ -1,4 +1,4 @@
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/sample_garage.dart';
 import 'package:shared/time.dart';
 import 'package:test/test.dart';

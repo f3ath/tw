@@ -6,7 +6,7 @@ import 'package:app/app/schedule_repo.dart';
 import 'package:app/app/service_repo.dart';
 import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/operation_repo.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:app/ui/error_retry_view.dart';
 import 'package:app/ui/garage/garage_screen.dart';
 import 'package:app/ui/garage/sample_garage_dialog.dart';
@@ -28,8 +28,8 @@ class const TwApp({
 }
 
 class _TwAppState() extends State<TwApp> {
-  Future<User?>? _restoration;
-  User? _user;
+  Future<UserRecord?>? _restoration;
+  UserRecord? _user;
 
   @override
   void initState() {
@@ -49,11 +49,14 @@ class _TwAppState() extends State<TwApp> {
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.dark,
-      home: FutureBuilder<User?>(future: _restoration, builder: (_, snapshot) => _home(snapshot)),
+      home: FutureBuilder<UserRecord?>(
+        future: _restoration,
+        builder: (_, snapshot) => _home(snapshot),
+      ),
     ),
   );
 
-  Widget _home(AsyncSnapshot<User?> snapshot) {
+  Widget _home(AsyncSnapshot<UserRecord?> snapshot) {
     if (snapshot.connectionState == .waiting) {
       return const Scaffold(body: LoadingView(indicatorKey: ValueKey('session-loading')));
     }

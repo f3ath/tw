@@ -1,8 +1,8 @@
 import 'package:json_api/document.dart';
-import 'package:server/src/services/operation_record.dart';
+import 'package:server/src/services/operation_row.dart';
 import 'package:shared/api.dart';
 
-class OperationResource(OperationRecord record) extends Resource {
+class OperationResource(OperationRow record) extends Resource {
   this : super(ResourceType.operations, record.id) {
     attributes.addAll({'name': record.name, 'details': record.details});
     relationships.addAll({

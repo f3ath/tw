@@ -1,7 +1,7 @@
 import 'package:postgres/postgres.dart';
-import 'package:server/src/services/service_record.dart';
+import 'package:server/src/services/service_row.dart';
 
-class const ScheduleRecord({
+class const ScheduleRow({
   required final String id,
   required final String vehicleId,
   required final String name,
@@ -9,11 +9,11 @@ class const ScheduleRecord({
   required final int? intervalMonths,
   required final String details,
   final bool isArchived = false,
-  final ServiceRecord? lastPerformed,
+  final ServiceRow? lastPerformed,
 }) {
-  factory fromRow(ResultRow row) => ScheduleRecord.fromMap(row.toColumnMap());
+  factory fromRow(ResultRow row) => ScheduleRow.fromMap(row.toColumnMap());
 
-  factory fromMap(Map<String, dynamic> map) => ScheduleRecord(
+  factory fromMap(Map<String, dynamic> map) => ScheduleRow(
     id: map['id'] as String,
     vehicleId: map['vehicle_id'] as String,
     name: map['name'] as String,
@@ -23,7 +23,7 @@ class const ScheduleRecord({
     isArchived: map['is_archived'] as bool,
     lastPerformed: map['performed_id'] == null
         ? null
-        : ServiceRecord.fromMap(map, prefix: 'performed_'),
+        : ServiceRow.fromMap(map, prefix: 'performed_'),
   );
 
   Map<String, dynamic> toMap() => {

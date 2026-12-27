@@ -1,12 +1,12 @@
 # Vehicle and schedule domain model implementation plan
 
-**Status** — Proposed. No implementation work has started.
+**Status** — Phase 1 is complete. Phase 2 will load `Vehicle` snapshots in Garage.
 
 ## Goal
 
 After sign-in or session restoration, load every vehicle with its schedules and complete service
 history, including operations. Build an immutable `Vehicle` in `shared` for each vehicle.
-Use the same Dart rules to answer three questions in the app and, eventually, in a server job.
+Keep the rules reusable by both the app and server.
 
 - What was the last recorded odometer reading?
 - When was each schedule last performed, and when is it next due?
@@ -18,7 +18,7 @@ refresh-on-return behavior, including returning from a cancelled form.
 
 ## Models, records and rows
 
-| Current shared type | Server database row | Shared record | Shared domain model |
+| Original shared type | Server database row | Shared record | Shared domain model |
 | --- | --- | --- | --- |
 | `Vehicle` | `VehicleRow` | `VehicleRecord` | `Vehicle` |
 | `Schedule` | `ScheduleRow` | `ScheduleRecord` | `Schedule` |
@@ -42,108 +42,81 @@ refresh-on-return behavior, including returning from a cancelled form.
 
 | Phase | Deliverable | Release dependency |
 | --- | --- | --- |
-| 1 | Complete, predictably ordered history | Deploy the compatible server change first |
-| 2 | Separate rows, records and models, then verify shared maintenance rules | Keep existing API fields available |
-| 3 | Garage reads `Vehicle` snapshots | Requires phases 1 and 2 |
-| 4 | Cache raw inputs and share history across screens | Ship with phase 3 after testing both together |
-| 5 | Verify behavior and measure startup | Release the app against the compatible server |
-| 6 | Retire derived API fields and SQL joins | Wait until supported clients no longer depend on them |
+| 1 | Separate rows, records and models, then implement maintenance calculations | Keep existing API fields available |
+| 2 | Garage reads `Vehicle` snapshots | Requires phase 1 |
+| 3 | Cache raw inputs and share history across screens | Ship with phase 2 |
+| 4 | Verify behavior and startup requests | Release the app against the compatible server |
+| 5 | Retire derived API fields and SQL joins | Wait until supported clients no longer depend on them |
 
 Phases are checkpoints for review. Keep each change buildable. The first app release includes
-phases 3–5 so users never get an intermediate build that downloads all history on every return.
+phases 2–4 so users never get an intermediate build that downloads all history on every return.
 
 ### Working agreement
 
-Follow [repository](AGENTS.md), [app](app/AGENTS.md) and [server](server/AGENTS.md) instructions.
+Follow [repository](AGENTS.md), [app](app/AGENTS.md) and [server](server/AGENTS.md) instructions
+and the [server README](server/README.md).
 For each new behavior, run the smallest failing test first, implement it, then run the test
 again. Review each step and make two or three refactoring passes with the tests green.
 Reuse existing coverage for behavior that already passes. Ask before changing a test harness
-or exposing implementation details for a new test, and before exceeding the 300-line limit.
+or exposing implementation details for a new test. If a changed function or method would
+exceed 120 lines, propose a refactoring and wait for explicit approval before proceeding.
 Resolve ambiguous behavior with the user before implementing it.
 
-## Phase 1 — Establish a reliable history contract
+## Phase 1 — Separate rows, records and domain models
 
-The current [service list](server/lib/src/services/services_dao.dart) sorts by date alone.
-The [vehicle](server/lib/src/vehicles/vehicles_dao.dart) and
-[schedule](server/lib/src/schedules/schedules_dao.dart) queries select the latest service by
-date, odometer, creation time and ID, all descending. Same-day services can have different
-readings. The public service model lacks creation time.
+### 1.1 Rename server database types first
 
-- [ ] Preserve the existing selection without adding a timestamp to the API. Return history in
-  descending date, odometer, creation time and ID order. Document the tie order as part of
-  the service list contract. Preserve it through decoding, caching and grouping.
-- [ ] Keep using [BackendServiceRepo.list](app/lib/data/backend_service_repo.dart) with
-  `includeOperations: true`. It already loads operations for a vehicle in the same request.
-  Keep ordinary service reads without includes available to other callers.
-- [ ] Tighten [operation decoding](shared/lib/src/api/client/extensions/services_api.dart)
-  for requested includes. An explicit empty relationship is valid. Missing linkage, an
-  unresolved identifier or an operation belonging to a different service must fail the
-  read. Today unresolved identifiers can disappear silently.
-- [ ] Document that the repository supplies **all** services and their operations. A service
-  returned by a write is sufficient for navigation but cannot stand in for a history read.
-  If pagination is introduced later, assemble all pages before computing maintenance.
-
-**Verification** — Extend [service use cases](server/test/usecases/services_test.dart) through
-`TwApiClient`. Check same-day readings and compare the first linked service in an exact
-date/reading tie with the existing `lastPerformed` ID. Avoid sleeps or assumptions about
-timestamp precision. Use client fixtures for malformed includes and valid empty relationships.
-
-**Exit** — The current app still works. A reader can reproduce both latest-service selections
-from one complete history request per vehicle, without requesting each service's operations.
-
-## Phase 2 — Put maintenance rules in shared
-
-### 2.1 Rename server database types first
-
-- [ ] Rename the six existing server `*Record` classes in the table to `*Row` and their files
+- [x] Rename the six existing server `*Record` classes in the table to `*Row` and their files
   from `*_record.dart` to `*_row.dart`. Update DAOs, controllers, resource serializers,
-  session handling, imports and tests. Leave unrelated names such as `InvalidRecord` alone.
-- [ ] Run server analysis and tests before introducing shared records with the vacated names.
+  session handling, imports and tests. Keep [session access checks](server/lib/src/server/before_api_dispatch.dart)
+  and request validation intact. Leave `InvalidRecord` and `DuplicateServiceDate` unchanged.
+- [x] Run server analysis and tests before introducing shared records with the vacated names.
   Keep database tables, SQL, migrations and JSON:API responses unchanged in this step.
 
-### 2.2 Move shared data types into records
+### 1.2 Move shared data types into records
 
-- [ ] Move all six current shared types in the table from `src/model/` to `src/records/`.
+- [x] Move all six original shared types in the table from `src/model/` to `src/records/`.
   Rename each class and file together, e.g. `ServiceRecord` in `service_record.dart`.
   Update nested types, including `ServiceRecord.operations` and the temporary
-  `ScheduleRecord.lastPerformed`. Preserve legacy derived fields until phase 6.
-- [ ] Create `shared/lib/records.dart` and export the six records and `MileageUnit`.
+  `ScheduleRecord.lastPerformed`. Preserve legacy derived fields until phase 5.
+- [x] Create `shared/lib/records.dart` and export the six records and `MileageUnit`.
   Keep `MileageUnit` as a value type. While records still reference `Odometer` and
   `ScheduleNextDue`, keep both value types available through the records library.
-- [ ] Update [api.dart](shared/lib/api.dart) to export records in place of models.
-  Rename [resource_to_model.dart](shared/lib/src/api/resource_to_model.dart) to
-  `resource_to_record.dart`, update its extension, conversion methods and tests, and
-  return the new record types throughout `TwApiClient`. Preserve wire names and payloads.
-- [ ] Migrate consumers in the same buildable change. Cover repository and authentication
+- [x] Update [api.dart](shared/lib/api.dart) to export records in place of models.
+  Rename `resource_to_model.dart` to [resource_to_record.dart](shared/lib/src/api/resource_to_record.dart),
+  update its extension, conversion methods and tests, and
+  return the new record types throughout `TwApiClient`. Preserve the `ErrorCode` export,
+  wire names and payloads.
+- [x] Migrate consumers in the same buildable change. Cover repository and authentication
   ports, adapters, forms, validated pairs, navigation results, sample data, fakes and tests.
   Use `package:shared/records.dart` for record consumers. Update the import guidance in
   [app/AGENTS.md](app/AGENTS.md) and [app/README.md](app/README.md) to reflect the split.
-- [ ] Verify all three packages compile and existing tests pass before reusing the old names.
+- [x] Verify all three packages compile and existing tests pass before reusing the old names.
   Check sign-in, session restoration and logout as well as maintenance reads and writes.
 
-### 2.3 Build immutable snapshots
+### 1.3 Build immutable snapshots
 
-- [ ] Add `Vehicle` and `Schedule` in `shared/lib/src/model/vehicle.dart` and
+- [x] Add `Vehicle` and `Schedule` in `shared/lib/src/model/vehicle.dart` and
   `shared/lib/src/model/schedule.dart` respectively. Export both and their domain value types
-  from [model.dart](shared/lib/model.dart). Keep them independent of Flutter, SQL, HTTP,
+  from `shared/lib/model.dart`. Keep them independent of Flutter, SQL, HTTP,
   caching and the system clock.
-- [ ] Construct a `Vehicle` from one `VehicleRecord`, its `ScheduleRecord` entries and its
-  complete `ServiceRecord` history. Expose `Vehicle.odometer`, `Vehicle.alerts(asOf)`, `Schedule.lastPerformed`
+- [x] Construct a `Vehicle` from one `VehicleRecord`, its `ScheduleRecord` entries and its
+  complete `ServiceRecord` history. Expose `Vehicle.odometer`, `Schedule.lastPerformed`
   and `Schedule.nextDue`. Both the odometer and the last performed service can be absent.
   Keep the raw records available for forms. Protect collections, including nested operations,
-  from subsequent mutation. Reject mismatched parents and unresolved schedule references.
-- [ ] Scan services and operations once. Track the latest overall service and the latest
-  service per non-null schedule ID. Use one comparison for date and then odometer, keeping
-  the first entry on an exact tie per phase 1. Walk the schedules in their original order
-  to build the results. Avoid rescanning history for each schedule.
-- [ ] Ignore any legacy derived fields in the inputs. Calculate new values solely from
+  from subsequent mutation. Rely on the repository contract for ownership and linkage.
+- [x] Scan services and operations once. Select the greatest service date overall and
+  separately for each non-null schedule ID. Use the same date comparison for both.
+  Walk the schedules in their original order to build the results.
+- [x] Ignore any legacy derived fields in the inputs. Calculate new values solely from
   raw records. Keep stored due values independent of today's date.
 
-### 2.4 Preserve the current rules
+### 1.4 Preserve the current rules
 
 | Case | Expected result |
 | --- | --- |
 | No services | Vehicle odometer is unknown. A recorded zero is a valid reading. |
+| Equal readings on different dates | The later service supplies the reading date. |
 | Service with no linked operations | Contributes to the vehicle reading only. |
 | One service linked to several schedules | Advances each linked schedule independently. |
 | Newer unrelated service | Changes the vehicle reading without advancing the schedule. |
@@ -151,46 +124,42 @@ from one complete history request per vehicle, without requesting each service's
 | Previously performed | Count from the linked service's date and odometer. |
 | Months or distance omitted | Leave that due value absent. One month remains 30 days. |
 | Accepted future-dated service | Preserve current selection behavior. The alert date does not filter history. |
-| Archived schedule | Preserve its history and exclude it from alerts. |
 | Mileage unit change | Preserve the recorded numbers and use the selected unit. |
 
-- [ ] Move [alert logic](app/lib/app/schedule_alerts.dart) and its
-  [boundary tests](app/test/app/schedule_alerts_test.dart) into `shared`. Expose
-  `alerts(asOf)` on the snapshot. Until phase 3, let the existing UI delegate to the same
-  shared rule to avoid keeping two implementations.
-- [ ] Preserve one alert per schedule. Check overdue distance, overdue date, approaching
-  distance, then approaching date. Zero remaining is due now. The approaching thresholds
-  are strictly below 500 distance units and 30 days. Ignore distance without a reading.
-  Preserve ordering by overdue status, metric, remaining amount and name.
-- [ ] Keep localized text, colors, tooltips and date acquisition in the app. Evaluate the
-  same snapshot on two dates to prove that alerts can change without a repository write.
-- [ ] Use [sample garage](shared/lib/sample_garage.dart) records as a regression case.
+- [x] Use [sample garage](shared/lib/sample_garage.dart) records as a regression case.
   Replace its hand-calculated results with the shared calculation. Keep generating fresh
   IDs and preserve the sample creation workflow.
 
-**Verification** — Add focused tests in `shared/test/` for the table, historical edits,
-deletion of the latest linked service, operation reassignment and conflicting legacy fields.
-While both paths exist, use `TwApiClient` in server use cases to compare the shared results
-with the existing odometer, last-performed ID and next-due values on the same records.
+**Verification** — Reuse the calculation cases from the existing server and sample garage
+tests in `shared/test/`. Cover the table, unordered history, historical edits, deletion of
+the latest linked service and operation reassignment. Use raw records as inputs.
 
-**Exit** — The sample has a reading of 100,000 km. Oil is overdue by 500 km, tires are due
-in 250 km and the air filter has no alert. The shared calculation also runs in server tests
-without any app dependency.
+**Exit** — The shared model computes the sample reading of 100,000 km and the next due
+readings of 99,500 km for oil, 100,250 km for tires and 120,000 km for the air filter.
 
-## Phase 3 — Load Vehicle snapshots in Garage
+## Phase 2 — Load Vehicle snapshots in Garage
 
+- [ ] Move [alert logic](app/lib/app/schedule_alerts.dart) and its
+  [boundary tests](app/test/app/schedule_alerts_test.dart) to `shared` as part of the
+  Garage switch. Expose `Vehicle.alerts(asOf)`. Keep localized text, colors, tooltips
+  and date acquisition in the app.
+- [ ] Skip archived schedules. Show at most one alert per active schedule. Check overdue
+  distance, overdue date, approaching distance, then approaching date. Zero remaining is due now. The approaching thresholds
+  are strictly below 500 distance units and 30 days. Ignore distance without a reading.
+  Preserve ordering by overdue status, metric, remaining amount and name.
 - [ ] Extend [loadGarage](app/lib/app/load_garage.dart) to take the service repository.
-  Extract a single-vehicle loader so callers can rebuild one vehicle independently.
+  Reuse [BackendServiceRepo.list](app/lib/data/backend_service_repo.dart), which already
+  includes operations in the service history request.
   Reuse the existing ports and [AppDependencies](app/lib/app/app_dependencies.dart).
 - [ ] Start when the authenticated Garage opens. Fetch the vehicle list once, then request
   schedules and complete history concurrently for each vehicle. Preserve vehicle order
   regardless of completion order. An empty garage needs no dependent reads.
 - [ ] Replace `VehicleWithSchedules` with `Vehicle` in the Garage list. Let cards use the
-  snapshot for alerts and its `VehicleRecord` for existing navigation and edit forms. Remove
-  the temporary alert adapter. Keep the injected clock and evaluate alerts when rendering.
-- [ ] Preserve the current whole-Garage loading, error and Retry behavior. Never interpret
-  a failed read as empty history or trigger the sample prompt on error. Translate invalid
-  remote data into an exception handled by [ListViewModel](app/lib/ui/list_view_model.dart).
+  snapshot for alerts and its `VehicleRecord` for existing navigation and edit forms.
+  Keep the injected clock and evaluate alerts when rendering.
+- [ ] Preserve the current whole-Garage loading, error and Retry behavior through
+  [ListViewModel](app/lib/ui/list_view_model.dart). A failed read must never count as empty
+  history or trigger the sample prompt.
 - [ ] Preserve the one-time empty Garage prompt. Reload after it closes, including after
   partial sample creation. Keep the Log Service shortcut into the new service's Operations.
 
@@ -199,12 +168,12 @@ service reads and more than one vehicle. Update [Garage tests](app/test/ui/garag
 to supply history and linked operations instead of precomputed readings and due values.
 Check failed history, Retry, a late result after navigation, and rebuilds without extra reads.
 
-**Exit** — Garage shows the same alerts when legacy response values are present, absent or
-deliberately inconsistent. No screen depends on a partially assembled `Vehicle`.
+**Exit** — Once all reads succeed, the sample Garage shows oil overdue by 500 km,
+tires due in 250 km and no air filter alert.
 
-## Phase 4 — Cache inputs and reuse them across screens
+## Phase 3 — Cache inputs and reuse them across screens
 
-### 4.1 Give writes enough context
+### 3.1 Give writes enough context
 
 Several update and delete methods currently receive only a child ID.
 [BackendOperationRepo](app/lib/data/backend_operation_repo.dart) also creates operations
@@ -216,8 +185,11 @@ from a service ID. Neither identifies the vehicle whose history must be invalida
   and payloads unchanged. Avoid a reverse lookup request or a second ID index.
 - [ ] Apply the same invalidation to custom and schedule-linked operation creation, editing,
   unlinking, reassignment and deletion. Preserve draft IDs and conflict handling.
+- [ ] Verify that a rejected date change leaves the original history and alerts intact.
+  Reload history after a conflict so a service created elsewhere can appear. Preserve
+  the current form behavior.
 
-### 4.2 Cache one copy of each input
+### 3.2 Cache one copy of each input
 
 Reuse the [MemoryCache](shared/lib/src/cache/memory_cache.dart) wired in
 [main.dart](app/lib/main.dart). Keep keys and tags in the data layer. Use stable tags on
@@ -239,7 +211,7 @@ every read of a key. The existing cache shares concurrent loads and detaches inv
 | Retry a failed Garage assembly | Invalidate `maintenance` before retrying so inconsistent cached inputs can recover |
 | Logout | Clear the entire cache and prevent old-session results from reaching the next user |
 
-- [ ] Apply this matrix after phase 3. It is safe to reuse cached vehicle and schedule
+- [ ] Apply this matrix after phase 2. It is safe to reuse cached vehicle and schedule
   records after service edits only because Garage now ignores their legacy derived values.
 - [ ] Give Garage Retry a way to request a fresh read through the application layer.
   Keep cache keys and tags out of widgets. Ordinary navigation should retain warm inputs.
@@ -254,14 +226,15 @@ every read of a key. The existing cache shares concurrent loads and detaches inv
   can still complete for its original caller. Verify that a later refresh wins and a
   previous session cannot start dependent reads under a new session.
 
-### 4.3 Use the same data on every screen
+### 3.3 Use the same data on every screen
 
 - [ ] Keep Services and Schedules reading their respective cached collections. Keep
   operation suggestions on the schedule collection, including their independent Retry and
   the ability to enter custom work after a suggestion failure.
 - [ ] Have Operations resolve the selected service by ID from the current vehicle history
-  and use its operations. A missing service is a failed read, distinct from an existing
-  service with no operations. Avoid a separate operation-list cache or per-service GET.
+  and use its operations. If the selected service has been deleted since navigation,
+  show the existing read error. An existing service with no operations shows the empty
+  state. Avoid a separate operation-list cache or per-service GET.
 - [ ] Retain the existing list reloads, pending-write navigation guards and draft behavior.
   On return from an operation edit, Operations fetches fresh history once. Services reuses
   it for summaries and Garage rebuilds from it for alerts.
@@ -275,12 +248,11 @@ repository calls on return from actual HTTP requests.
 **Exit** — A change to vehicle A cannot leave its old maintenance results visible after
 refresh or force a history download for vehicle B. The warm request counts below hold.
 
-## Phase 5 — Verify and release the app
+## Phase 4 — Verify and release the app
 
 ### Network and startup checks
 
 Count maintenance GETs only. Exclude sign-in, user preferences, writes and explicit recovery.
-Measure the same data before and after migration on a cold web reload and warm navigation.
 
 | Scenario | Expected GETs after migration |
 | --- | --- |
@@ -291,18 +263,15 @@ Measure the same data before and after migration on a cold web reload and warm n
 | Edit a schedule and return through Garage | 1 schedule request in total |
 | Edit vehicle metadata or delete a vehicle | 1 vehicle-list request, assuming remaining inputs are warm |
 
-- [ ] Compare the sample garage, a multi-vehicle garage and a long history with realistic
-  Markdown details. Record vehicle, service and operation counts, response bytes, time until
-  cards appear and peak memory under normal and throttled networking. Repeat after phase 6.
-- [ ] If cold startup is unacceptable, identify whether requests, payload size or decoding
-  dominates before changing the design. Consider a bulk JSON:API read with a consistent
-  database snapshot for request overhead. Never truncate history to meet a timing goal.
+- [ ] Check the request counts and time to display Garage on a cold web reload with
+  sample data and with multiple vehicles. Confirm warm navigation reuses cached inputs.
 
 ### Walkthrough and release checks
 
-1. Create the sample garage. Verify the phase 2 readings and tooltips.
-2. Log an unrelated service at 105,000 km. Tires become overdue by 4,750 km.
-3. Link a tire rotation operation to that service. The tire alert disappears. Verify its
+1. Create the sample garage. Verify the phase 2 alerts and tooltips.
+2. Log an unrelated service today at 105,000 km. The latest sample service was yesterday.
+   Tires become overdue by 4,750 km.
+3. Add a tire rotation operation to today's existing service. The tire alert disappears. Verify its
    operation name on the Services card and the updated alert state back in Garage.
 4. Remove the operation. The previous tire service becomes the baseline again. Delete the
    105,000 km service and verify the original 250 km warning returns.
@@ -317,18 +286,17 @@ in the [Makefile](Makefile), then `make db-start`, `make test`, `make analyze` a
 `make format-check` for the integrated change. Run `flutter test --platform chrome` in
 `app/` and verify the release web build against the [local stack](README.md).
 
-**Exit** — Record results and any accepted startup trade-offs here. Update the app handover
-and refresh documentation. Release the new app while the server still supplies legacy fields.
-Until phase 6, the previous app remains a rollback option.
+**Exit** — Update the refresh guidance in [app/README.md](app/README.md). Release the app
+while the server still supplies legacy fields.
+Until phase 5, the previous app remains a rollback option.
 
-## Phase 6 — Retire server-side projections
+## Phase 5 — Retire server-side projections
 
 **Compatibility gate** — Confirm supported clients, including already-open web sessions,
 can operate without derived fields. If older clients still need them, retain the compatible
-server until they retire or provide a separately versioned contract. Missing fields can
-silently suppress alerts in an older client.
+server until they retire. Missing fields can silently suppress alerts in an older client.
 
-- [ ] Move permanent calculation assertions into shared tests. Retain server use cases for
+- [ ] Remove server assertions for the retired derived fields. Retain server use cases for
   persisted facts, relationship completeness, ordering, ownership and write validation.
   Verify that the new client accepts responses both with and without the legacy fields.
 - [ ] Remove `VehicleRecord.odometer`, `ScheduleRecord.lastPerformed` and
@@ -341,25 +309,17 @@ silently suppress alerts in an older client.
   included last services and [nextDue serialization](server/lib/src/schedules/schedule_resource.dart).
   Preserve list order and the missing-vehicle response for related collections.
 - [ ] Keep JSON:API service-operation linkage, tenant isolation, foreign keys, transaction
-  locks, chronological odometer checks and operation-link validation. No schema migration
+  locks, the `services_vehicle_date_key` constraint, date and ID conflict responses,
+  chronological odometer checks and operation-link validation. No further schema migration
   is expected.
-- [ ] Repeat phase 5 checks against simplified responses. If deployment fails, restore the
+- [ ] Repeat phase 4 checks against simplified responses. If deployment fails, restore the
   compatible server before rolling back to an app that needs the removed fields.
 
 **Exit** — One shared implementation computes maintenance results. The server returns raw
 records and enforces writes. Both the app and server can construct the same snapshot from
 complete history.
 
-## Limits and follow-up decisions
+## Cache scope
 
-- **Freshness** — Tags observe writes through this app instance. A cold reload gets fresh
-  data. Other tabs and devices can change data without invalidating this session. Independent
-  reads can span concurrent commits. Consider explicit refresh, resume checks or revisions
-  if cross-device freshness becomes a requirement.
-- **Time** — Re-evaluating alerts uses the supplied date. Automatic midnight updates and
-  a user's reminder time zone are separate product decisions.
-- **Reminders** — A future job can map tenant-scoped DAO rows to shared records, preserve
-  phase 1 order, build a `Vehicle` and call `alerts(asOf)`. Defer delivery, scheduling and persisted
-  summaries until needed. Avoid scanning every user's full history on each reminder run.
-- **Scope** — Persistent offline storage, routing changes, linked-schedule deletion policy
-  and unrelated UI fixes remain separate work.
+Cache tags track writes in the current app instance. Changes in another tab or device
+can remain invisible until a fresh load. Separate repository reads can span concurrent writes.

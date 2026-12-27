@@ -1,12 +1,12 @@
 import 'package:postgres/postgres.dart';
-import 'package:server/src/auth/session_record.dart';
+import 'package:server/src/auth/session_row.dart';
 import 'package:server/src/db/database.dart';
 import 'package:shared/resource_id.dart';
 import 'package:shared/time.dart';
 
 class SessionsDAO(final Database database, {final Now _now = DateTime.now}) {
-  Future<SessionRecord> create({required String tokenHash}) async {
-    final session = SessionRecord(
+  Future<SessionRow> create({required String tokenHash}) async {
+    final session = SessionRow(
       id: ResourceId.generate(),
       nonce: ResourceId.generate(),
       tokenHash: tokenHash,
@@ -21,7 +21,7 @@ VALUES (@id:uuid, @token_hash:text, @nonce:text, @user_id:uuid, @now:timestamp, 
     return session;
   }
 
-  Future<SessionRecord?> fetch(String id) async {
+  Future<SessionRow?> fetch(String id) async {
     final rows = await database.execute(
       Sql.named('''
 SELECT *
@@ -31,10 +31,10 @@ WHERE id = @id:uuid
       parameters: {'id': id},
     );
     if (rows.isEmpty) return null;
-    return SessionRecord.fromRow(rows.single);
+    return SessionRow.fromRow(rows.single);
   }
 
-  Future<SessionRecord?> fetchByTokenHash(String tokenHash) async {
+  Future<SessionRow?> fetchByTokenHash(String tokenHash) async {
     final rows = await database.execute(
       Sql.named('''
 SELECT *
@@ -44,10 +44,10 @@ WHERE token_hash = @token_hash:text
       parameters: {'token_hash': tokenHash},
     );
     if (rows.isEmpty) return null;
-    return SessionRecord.fromRow(rows.single);
+    return SessionRow.fromRow(rows.single);
   }
 
-  Future<SessionRecord?> fetchByNonce(String nonce) async {
+  Future<SessionRow?> fetchByNonce(String nonce) async {
     final rows = await database.execute(
       Sql.named('''
 SELECT *
@@ -57,10 +57,10 @@ WHERE nonce = @nonce:text
       parameters: {'nonce': nonce},
     );
     if (rows.isEmpty) return null;
-    return SessionRecord.fromRow(rows.single);
+    return SessionRow.fromRow(rows.single);
   }
 
-  Future<List<SessionRecord>> fetchByUserId(String userId) async {
+  Future<List<SessionRow>> fetchByUserId(String userId) async {
     final rows = await database.execute(
       Sql.named('''
 SELECT *
@@ -70,10 +70,10 @@ ORDER BY created_at
 '''),
       parameters: {'user_id': userId},
     );
-    return rows.map(SessionRecord.fromRow).toList();
+    return rows.map(SessionRow.fromRow).toList();
   }
 
-  Future<SessionRecord?> linkUserByNonce({required String nonce, required String userId}) async {
+  Future<SessionRow?> linkUserByNonce({required String nonce, required String userId}) async {
     final rows = await database.execute(
       Sql.named('''
 UPDATE sessions
@@ -84,7 +84,7 @@ RETURNING *
       parameters: {'nonce': nonce, 'user_id': userId, 'now': _now()},
     );
     if (rows.isEmpty) return null;
-    return SessionRecord.fromRow(rows.single);
+    return SessionRow.fromRow(rows.single);
   }
 
   Future<void> deletePendingOlderThan(Duration maxAge) async {

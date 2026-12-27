@@ -10,7 +10,7 @@ import 'package:server/src/json_api/errors.dart';
 import 'package:server/src/services/duplicate_service_date.dart';
 import 'package:server/src/services/operation_resource.dart';
 import 'package:server/src/services/operations_dao.dart';
-import 'package:server/src/services/service_record.dart';
+import 'package:server/src/services/service_row.dart';
 import 'package:server/src/services/service_resource.dart';
 import 'package:server/src/services/services_dao.dart';
 import 'package:server/src/validation/date.dart';
@@ -37,7 +37,7 @@ class ServicesController(
     if (vehicle == null || vehicle.isEmpty) return badRequest();
     final vehicleId = vehicle.single.id;
     if (!ResourceId.isValid(vehicleId)) return badRequest();
-    final ServiceRecord? service;
+    final ServiceRow? service;
     try {
       service = await _ownedServices(request.userId).create(
         id: resource.id,
@@ -66,7 +66,7 @@ class ServicesController(
     final input = _parseInput(resource.attributes);
     if (input == null) return badRequest();
     if (resource.relationships.containsKey('vehicle')) return badRequest();
-    final ServiceRecord? service;
+    final ServiceRow? service;
     try {
       service = await _ownedServices(
         request.userId,

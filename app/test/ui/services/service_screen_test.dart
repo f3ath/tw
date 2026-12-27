@@ -3,7 +3,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/services/service_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/time.dart';
 
 import '../../robots.dart';
@@ -163,7 +163,7 @@ void main() {
       await form.saveForm();
 
       final id = harness.repo.createIds.single;
-      final saved = Service(
+      final saved = ServiceRecord(
         id,
         vehicleId: samples.santaFe.id,
         date: form.selectedDate!,
@@ -200,14 +200,14 @@ void main() {
           final vehicle = samples.sampleVehicles.singleWhere(
             (vehicle) => vehicle.id == service.vehicleId,
           );
-          final otherService = Service(
+          final otherService = ServiceRecord(
             'other-service',
             vehicleId: vehicle.id,
             date: CalendarDate(2020),
             odometer: 1000,
             details: 'Other service',
           );
-          final otherOperation = Operation(
+          final otherOperation = OperationRecord(
             'other-operation',
             serviceId: otherService.id,
             name: 'Other work',
@@ -261,7 +261,7 @@ void main() {
     });
 
     group('Editing', () {
-      final inspection = Service(
+      final inspection = ServiceRecord(
         'inspection',
         vehicleId: samples.santaFe.id,
         date: CalendarDate(2026, 11, 3),
@@ -420,7 +420,7 @@ void main() {
       testWidgets('confirmed deletion removes only the selected service and reloads history', (
         tester,
       ) async {
-        final inspection = Service(
+        final inspection = ServiceRecord(
           'inspection',
           vehicleId: samples.santaFe.id,
           date: CalendarDate(2026, 11, 3),
@@ -563,7 +563,7 @@ void main() {
   });
 }
 
-void expectServicesVisible(WidgetTester tester, List<Service> services) {
+void expectServicesVisible(WidgetTester tester, List<ServiceRecord> services) {
   for (final service in services) {
     final card = find.byKey(ServiceScreen.serviceKey(service.id));
     expect(card, findsOneWidget);
@@ -584,9 +584,9 @@ void expectServicesVisible(WidgetTester tester, List<Service> services) {
 }
 
 class Harness({
-  required final Vehicle vehicle,
-  Iterable<Service> initialServices = const [],
-  final Iterable<Operation> _initialOperations = const [],
+  required final VehicleRecord vehicle,
+  Iterable<ServiceRecord> initialServices = const [],
+  final Iterable<OperationRecord> _initialOperations = const [],
 }) {
   final repo = InMemoryServiceRepo(initialServices: initialServices);
   late final operationRepo = InMemoryOperationRepo(

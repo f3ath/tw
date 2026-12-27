@@ -1,16 +1,17 @@
-import 'package:shared/api.dart';
-import 'package:shared/time.dart';
-import 'package:app/app/service_repo.dart';
 import 'package:app/app/create_conflict.dart';
+import 'package:app/app/service_repo.dart';
 import 'package:json_api/client.dart' show RequestFailure;
+import 'package:shared/api.dart' show TwApiClient;
+import 'package:shared/records.dart';
+import 'package:shared/time.dart';
 
 class BackendServiceRepo(final TwApiClient _client) implements ServiceRepo {
   @override
-  Future<List<Service>> list(String vehicleId) =>
+  Future<List<ServiceRecord>> list(String vehicleId) =>
       _client.listServices(vehicleId, includeOperations: true);
 
   @override
-  Future<Service> create(
+  Future<ServiceRecord> create(
     String vehicleId, {
     required String id,
     required CalendarDate date,

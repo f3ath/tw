@@ -1,5 +1,6 @@
 import 'package:json_api/client.dart' show RequestFailure;
-import 'package:shared/api.dart';
+import 'package:shared/api.dart' show ErrorCode, TwApiClient;
+import 'package:shared/records.dart';
 import 'package:shared/resource_id.dart';
 import 'package:shared/time.dart';
 import 'package:test/test.dart';
@@ -10,9 +11,9 @@ import 'throws_conflict.dart';
 void main() {
   final harness = TestHarness();
   late TwApiClient client;
-  late Vehicle vehicle;
-  late Service service;
-  late Schedule schedule;
+  late VehicleRecord vehicle;
+  late ServiceRecord service;
+  late ScheduleRecord schedule;
 
   setUp(() async {
     await harness.startServer();
@@ -639,7 +640,7 @@ void main() {
           .createOperation(service.id, scheduleId: schedule.id)
           .then<Object>((value) => value, onError: (Object error) => error),
     ]);
-    expect(results.whereType<Operation>(), hasLength(1));
+    expect(results.whereType<OperationRecord>(), hasLength(1));
     final failure = results.whereType<RequestFailure>().single;
     expect(failure.rawResponse.httpResponse.statusCode, 400);
     expect((await client.listOperations(service.id)).single.scheduleId, schedule.id);

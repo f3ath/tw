@@ -1,15 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
 import 'package:app/app/app_dependencies.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/resource_id.dart';
 import 'package:app/app/vehicle_repo.dart';
 import 'package:app/ui/form/submit_form.dart';
 import 'package:app/ui/form/date_form_field.dart';
 import 'package:shared/time.dart';
 
-class const VehicleFormScreen({super.key, final Now now = DateTime.now, final Vehicle? vehicle})
-    extends StatefulWidget {
+class const VehicleFormScreen({
+  super.key,
+  final Now now = DateTime.now,
+  final VehicleRecord? vehicle,
+}) extends StatefulWidget {
   @override
   State<VehicleFormScreen> createState() => _VehicleFormScreenState();
   static const errorSnackBarKey = ValueKey('vehicle-save-error-snackbar');

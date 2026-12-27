@@ -1,14 +1,14 @@
 import 'package:postgres/postgres.dart';
 
-class const UserRecord({
+class const UserRow({
   required final String id,
   required final String email,
   required final String name,
   final bool sampleGaragePromptDisabled = false,
 }) {
-  factory fromRow(ResultRow row) => UserRecord.fromMap(row.toColumnMap());
+  factory fromRow(ResultRow row) => UserRow.fromMap(row.toColumnMap());
 
-  factory fromMap(Map<String, dynamic> map) => UserRecord(
+  factory fromMap(Map<String, dynamic> map) => UserRow(
     id: map['id'] as String,
     email: map['email'] as String,
     name: map['name'] as String,

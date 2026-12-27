@@ -20,12 +20,12 @@ void main() {
       'vehicles',
       'vehicle-id',
     )..attributes.addAll({'name': 'Civic', 'manufacture_date': '2020-05-01', 'mileage_unit': 'mi'});
-    final vehicle = resource.toVehicle();
+    final vehicle = resource.toVehicleRecord();
     final service =
         (Resource('services', 'service-id')
               ..attributes.addAll({'date': '2024-01-15', 'odometer': 150, 'details': ''})
               ..relationships['vehicle'] = ToOne(Identifier('vehicles', 'vehicle-id')))
-            .toService();
+            .toServiceRecord();
     expect(vehicle.manufactureDate, CalendarDate(2020, 5, 1));
     expect(service.date, CalendarDate(2024, 1, 15));
   });

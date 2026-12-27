@@ -1,25 +1,25 @@
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/time.dart';
 
-const sampleUser = User('user-0', name: 'Begelme Ashambe', email: 'begelme@example.com');
+const sampleUser = UserRecord('user-0', name: 'Begelme Ashambe', email: 'begelme@example.com');
 
-final santaFe = Vehicle(
+final santaFe = VehicleRecord(
   'vehicle-0',
   name: 'Santa Fe',
   manufactureDate: CalendarDate(2013),
   mileageUnit: .km,
 );
 
-final fourRunner = Vehicle(
+final fourRunner = VehicleRecord(
   'vehicle-1',
   name: '4Runner',
   manufactureDate: CalendarDate(2022),
   mileageUnit: .mi,
 );
 
-final sampleVehicles = List<Vehicle>.unmodifiable([santaFe, fourRunner]);
+final sampleVehicles = List<VehicleRecord>.unmodifiable([santaFe, fourRunner]);
 
-final oilChange = Schedule(
+final oilChange = ScheduleRecord(
   id: 'schedule-0',
   vehicleId: santaFe.id,
   name: 'Oil change',
@@ -28,7 +28,7 @@ final oilChange = Schedule(
   details: 'Replace engine oil and filter',
 );
 
-final tireRotation = Schedule(
+final tireRotation = ScheduleRecord(
   id: 'schedule-1',
   vehicleId: fourRunner.id,
   name: 'Tire rotation',
@@ -37,9 +37,9 @@ final tireRotation = Schedule(
   details: '',
 );
 
-final sampleSchedules = List<Schedule>.unmodifiable([oilChange, tireRotation]);
+final sampleSchedules = List<ScheduleRecord>.unmodifiable([oilChange, tireRotation]);
 
-final santaFeOilService = Service(
+final santaFeOilService = ServiceRecord(
   'service-0',
   vehicleId: santaFe.id,
   date: CalendarDate(2026, 11, 1),
@@ -47,7 +47,7 @@ final santaFeOilService = Service(
   details: 'Changed engine oil and filter',
 );
 
-final fourRunnerTireService = Service(
+final fourRunnerTireService = ServiceRecord(
   'service-1',
   vehicleId: fourRunner.id,
   date: CalendarDate(2026, 10, 15),
@@ -55,9 +55,9 @@ final fourRunnerTireService = Service(
   details: '',
 );
 
-final sampleServices = List<Service>.unmodifiable([santaFeOilService, fourRunnerTireService]);
+final sampleServices = List<ServiceRecord>.unmodifiable([santaFeOilService, fourRunnerTireService]);
 
-final oilChangeOperation = Operation(
+final oilChangeOperation = OperationRecord(
   'operation-0',
   serviceId: santaFeOilService.id,
   scheduleId: oilChange.id,
@@ -65,14 +65,14 @@ final oilChangeOperation = Operation(
   details: oilChange.details,
 );
 
-final brakeInspectionOperation = Operation(
+final brakeInspectionOperation = OperationRecord(
   'operation-1',
   serviceId: santaFeOilService.id,
   name: 'Brake inspection',
   details: '',
 );
 
-final tireRotationOperation = Operation(
+final tireRotationOperation = OperationRecord(
   'operation-2',
   serviceId: fourRunnerTireService.id,
   scheduleId: tireRotation.id,
@@ -80,7 +80,7 @@ final tireRotationOperation = Operation(
   details: tireRotation.details,
 );
 
-final sampleOperations = List<Operation>.unmodifiable([
+final sampleOperations = List<OperationRecord>.unmodifiable([
   oilChangeOperation,
   brakeInspectionOperation,
   tireRotationOperation,

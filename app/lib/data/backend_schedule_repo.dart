@@ -1,11 +1,12 @@
-import 'package:json_api/client.dart' show RequestFailure;
-import 'package:shared/api.dart';
-import 'package:app/app/schedule_repo.dart';
 import 'package:app/app/create_conflict.dart';
+import 'package:app/app/schedule_repo.dart';
+import 'package:json_api/client.dart' show RequestFailure;
+import 'package:shared/api.dart' show TwApiClient;
+import 'package:shared/records.dart';
 
 class BackendScheduleRepo(final TwApiClient _client) implements ScheduleRepo {
   @override
-  Future<List<Schedule>> list(String vehicleId) => _client.listSchedules(vehicleId);
+  Future<List<ScheduleRecord>> list(String vehicleId) => _client.listSchedules(vehicleId);
 
   @override
   Future<void> create(

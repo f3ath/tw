@@ -5,7 +5,7 @@ import 'package:json_api/server.dart';
 import 'package:server/src/auth/request_ext.dart';
 import 'package:server/src/db/duplicate_id.dart';
 import 'package:server/src/json_api/base_controller.dart';
-import 'package:server/src/schedules/schedule_record.dart';
+import 'package:server/src/schedules/schedule_row.dart';
 import 'package:server/src/schedules/schedule_resource.dart';
 import 'package:server/src/schedules/schedules_dao.dart';
 import 'package:shared/api.dart' show ErrorCode;
@@ -34,7 +34,7 @@ class SchedulesController(final SchedulesTDAOProvider _ownedSchedules, final Uri
     }
     final vehicleId = vehicle.single.id;
     if (!ResourceId.isValid(vehicleId)) return badRequest();
-    final ScheduleRecord? schedule;
+    final ScheduleRow? schedule;
     try {
       schedule = await _ownedSchedules(request.userId).create(
         id: resource.id,

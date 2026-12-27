@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/time.dart';
 import 'package:app/app/auth_service.dart';
 import 'package:app/app/create_conflict.dart';
@@ -13,10 +13,10 @@ import 'package:app/testing/request_gate.dart';
 
 class InMemoryAuthService({required final InMemoryUserRepo _userRepo}) implements AuthService {
   @override
-  Future<User?> restoreSession() async => null;
+  Future<UserRecord?> restoreSession() async => null;
 
   @override
-  Future<User> login({
+  Future<UserRecord> login({
     Duration pollInterval = const Duration(seconds: 1),
     Duration pollTimeout = const Duration(seconds: 10),
   }) async => _userRepo.user;
@@ -25,8 +25,11 @@ class InMemoryAuthService({required final InMemoryUserRepo _userRepo}) implement
   Future<void> logout() async {}
 }
 
-class InMemoryVehicleRepo({Iterable<Vehicle> initialVehicles = const []}) implements VehicleRepo {
-  final vehicles = <String, Vehicle>{for (final vehicle in initialVehicles) vehicle.id: vehicle};
+class InMemoryVehicleRepo({Iterable<VehicleRecord> initialVehicles = const []})
+    implements VehicleRepo {
+  final vehicles = <String, VehicleRecord>{
+    for (final vehicle in initialVehicles) vehicle.id: vehicle,
+  };
   final createIds = <String>[];
   var listCalls = 0;
 
@@ -54,7 +57,7 @@ class InMemoryVehicleRepo({Iterable<Vehicle> initialVehicles = const []}) implem
     createIds.add(id);
     await _createGate.wait();
     if (vehicles.containsKey(id)) throw const CreateConflict();
-    vehicles[id] = Vehicle(
+    vehicles[id] = VehicleRecord(
       id,
       name: name,
       manufactureDate: manufactureDate,
@@ -64,7 +67,7 @@ class InMemoryVehicleRepo({Iterable<Vehicle> initialVehicles = const []}) implem
   }
 
   @override
-  Future<List<Vehicle>> list() async {
+  Future<List<VehicleRecord>> list() async {
     listCalls++;
     await _listGate.wait();
     return vehicles.values.toList();
@@ -83,7 +86,7 @@ class InMemoryVehicleRepo({Iterable<Vehicle> initialVehicles = const []}) implem
     if (existing == null) {
       throw StateError('Vehicle not found');
     }
-    vehicles[id] = Vehicle(
+    vehicles[id] = VehicleRecord(
       id,
       name: name,
       manufactureDate: manufactureDate,
@@ -99,9 +102,9 @@ class InMemoryVehicleRepo({Iterable<Vehicle> initialVehicles = const []}) implem
   }
 }
 
-class InMemoryScheduleRepo({Iterable<Schedule> initialSchedules = const []})
+class InMemoryScheduleRepo({Iterable<ScheduleRecord> initialSchedules = const []})
     implements ScheduleRepo {
-  final schedules = <String, Schedule>{
+  final schedules = <String, ScheduleRecord>{
     for (final schedule in initialSchedules) schedule.id: schedule,
   };
   final createIds = <String>[];
@@ -120,7 +123,7 @@ class InMemoryScheduleRepo({Iterable<Schedule> initialSchedules = const []})
   Completer<void> pauseNextDelete() => _deleteGate.pause();
 
   @override
-  Future<List<Schedule>> list(String vehicleId) async {
+  Future<List<ScheduleRecord>> list(String vehicleId) async {
     listCalls++;
     await _listGate.wait();
     return schedules.values.where((schedule) => schedule.vehicleId == vehicleId).toList();
@@ -138,7 +141,7 @@ class InMemoryScheduleRepo({Iterable<Schedule> initialSchedules = const []})
     createIds.add(id);
     await _createGate.wait();
     if (schedules.containsKey(id)) throw const CreateConflict();
-    schedules[id] = Schedule(
+    schedules[id] = ScheduleRecord(
       id: id,
       vehicleId: vehicleId,
       name: name,
@@ -159,7 +162,7 @@ class InMemoryScheduleRepo({Iterable<Schedule> initialSchedules = const []})
     await _updateGate.wait();
     final original = schedules[scheduleId];
     if (original == null) throw StateError('Schedule not found');
-    schedules[scheduleId] = Schedule(
+    schedules[scheduleId] = ScheduleRecord(
       id: original.id,
       vehicleId: original.vehicleId,
       name: name,
@@ -177,10 +180,13 @@ class InMemoryScheduleRepo({Iterable<Schedule> initialSchedules = const []})
   }
 }
 
-class InMemoryServiceRepo({Iterable<Service> initialServices = const []}) implements ServiceRepo {
-  final services = <String, Service>{for (final service in initialServices) service.id: service};
+class InMemoryServiceRepo({Iterable<ServiceRecord> initialServices = const []})
+    implements ServiceRepo {
+  final services = <String, ServiceRecord>{
+    for (final service in initialServices) service.id: service,
+  };
   final createIds = <String>[];
-  Map<String, Operation>? _operations;
+  Map<String, OperationRecord>? _operations;
   var listCalls = 0;
   var updateCalls = 0;
   var deleteCalls = 0;
@@ -198,27 +204,27 @@ class InMemoryServiceRepo({Iterable<Service> initialServices = const []}) implem
   Completer<void> pauseNextDelete() => _deleteGate.pause();
 
   @override
-  Future<List<Service>> list(String vehicleId) async {
+  Future<List<ServiceRecord>> list(String vehicleId) async {
     listCalls++;
     await _listGate.wait();
     final vehicleServices = services.values.where((service) => service.vehicleId == vehicleId);
     final operations = _operations;
     if (operations == null) return vehicleServices.toList();
 
-    final operationsByService = <String, List<Operation>>{};
+    final operationsByService = <String, List<OperationRecord>>{};
     for (final operation in operations.values) {
       (operationsByService[operation.serviceId] ??= []).add(operation);
     }
     return vehicleServices.map((service) {
-      final operations = operationsByService[service.id] ?? const <Operation>[];
+      final operations = operationsByService[service.id] ?? const <OperationRecord>[];
       if (operations.isEmpty && service.operations.isEmpty) return service;
-      return Service(
+      return ServiceRecord(
         service.id,
         vehicleId: service.vehicleId,
         date: service.date,
         odometer: service.odometer,
         details: service.details,
-        operations: List.unmodifiable(operations),
+        operations: operations,
       );
     }).toList();
   }
@@ -231,7 +237,7 @@ class InMemoryServiceRepo({Iterable<Service> initialServices = const []}) implem
   }
 
   @override
-  Future<Service> create(
+  Future<ServiceRecord> create(
     String vehicleId, {
     required String id,
     required CalendarDate date,
@@ -241,7 +247,7 @@ class InMemoryServiceRepo({Iterable<Service> initialServices = const []}) implem
     createIds.add(id);
     await _createGate.wait();
     if (services.containsKey(id)) throw const CreateConflict();
-    final service = Service(
+    final service = ServiceRecord(
       id,
       vehicleId: vehicleId,
       date: date,
@@ -263,7 +269,7 @@ class InMemoryServiceRepo({Iterable<Service> initialServices = const []}) implem
     await _updateGate.wait();
     final original = services[serviceId];
     if (original == null) throw StateError('Service not found');
-    services[serviceId] = Service(
+    services[serviceId] = ServiceRecord(
       original.id,
       vehicleId: original.vehicleId,
       date: date,
@@ -275,7 +281,7 @@ class InMemoryServiceRepo({Iterable<Service> initialServices = const []}) implem
 }
 
 class InMemoryOperationRepo({
-  Iterable<Operation> initialOperations = const [],
+  Iterable<OperationRecord> initialOperations = const [],
   InMemoryServiceRepo? serviceRepo,
   InMemoryScheduleRepo? scheduleRepo,
 }) implements OperationRepo {
@@ -285,7 +291,7 @@ class InMemoryOperationRepo({
 
   final _serviceRepo = serviceRepo ?? InMemoryServiceRepo();
   final _scheduleRepo = scheduleRepo ?? InMemoryScheduleRepo();
-  final operations = <String, Operation>{
+  final operations = <String, OperationRecord>{
     for (final operation in initialOperations) operation.id: operation,
   };
   final createIds = <String>[];
@@ -304,7 +310,7 @@ class InMemoryOperationRepo({
   Completer<void> pauseNextDelete() => _deleteGate.pause();
 
   @override
-  Future<List<Operation>> list(String serviceId) async {
+  Future<List<OperationRecord>> list(String serviceId) async {
     listCalls++;
     await _listGate.wait();
     return operations.values.where((operation) => operation.serviceId == serviceId).toList();
@@ -384,7 +390,7 @@ class InMemoryOperationRepo({
         throw Exception('Schedule already recorded in this service');
       }
     }
-    operations[operationId] = Operation(
+    operations[operationId] = OperationRecord(
       original.id,
       serviceId: original.serviceId,
       scheduleId: scheduleId,
@@ -407,7 +413,7 @@ class InMemoryOperationRepo({
     String? scheduleId,
   }) {
     if (operations.containsKey(id)) throw const CreateConflict();
-    operations[id] = Operation(
+    operations[id] = OperationRecord(
       id,
       serviceId: serviceId,
       name: name,

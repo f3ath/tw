@@ -1,11 +1,12 @@
 import 'package:app/app/create_conflict.dart';
 import 'package:app/app/operation_repo.dart';
 import 'package:json_api/client.dart' show RequestFailure;
-import 'package:shared/api.dart';
+import 'package:shared/api.dart' show TwApiClient;
+import 'package:shared/records.dart';
 
 class BackendOperationRepo(final TwApiClient _client) implements OperationRepo {
   @override
-  Future<List<Operation>> list(String serviceId) => _client.listOperations(serviceId);
+  Future<List<OperationRecord>> list(String serviceId) => _client.listOperations(serviceId);
 
   @override
   Future<void> create(

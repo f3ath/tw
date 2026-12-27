@@ -18,9 +18,12 @@ void main() {
       ..attributes.addAll(service.attributes)
       ..relationships['vehicle'] = vehicle;
 
-    final schedule = resource.toSchedule(included: [unrelatedService, service]);
+    final schedule = resource.toScheduleRecord(included: [unrelatedService, service]);
 
-    expect(schedule.lastPerformed, isA<Service>().having((value) => value.id, 'id', service.id));
+    expect(
+      schedule.lastPerformed,
+      isA<ServiceRecord>().having((value) => value.id, 'id', service.id),
+    );
     expect(schedule.nextDue, isNull);
   });
 
@@ -34,7 +37,7 @@ void main() {
       })
       ..relationships['vehicle'] = ToOne(Identifier(ResourceType.vehicles, 'vehicle-id'));
 
-    expect(resource.toSchedule().nextDue, (date: CalendarDate(2026, 7, 10), odometer: null));
+    expect(resource.toScheduleRecord().nextDue, (date: CalendarDate(2026, 7, 10), odometer: null));
   });
 
   group('Vehicle parsing', () {
@@ -50,29 +53,29 @@ void main() {
     });
 
     test('defaults omitted details to an empty string', () {
-      expect(resource.toVehicle().details, isEmpty);
+      expect(resource.toVehicleRecord().details, isEmpty);
     });
 
     test('preserves multiline details', () {
       const details = '## Engine\n- Oil\n  - 0W-20\n';
       resource.attributes['details'] = details;
 
-      expect(resource.toVehicle().details, details);
+      expect(resource.toVehicleRecord().details, details);
     });
 
     test('preserves the reading and its calendar date', () {
       resource.attributes['odometer'] = {'value': 0, 'date': '2024-01-15'};
 
-      final odometer = resource.toVehicle().odometer!;
+      final odometer = resource.toVehicleRecord().odometer!;
       expect(odometer.value, 0);
       expect(odometer.date, CalendarDate(2024, 1, 15));
     });
 
     test('allows an omitted or null reading', () {
-      expect(resource.toVehicle().odometer, isNull);
+      expect(resource.toVehicleRecord().odometer, isNull);
 
       resource.attributes['odometer'] = null;
-      expect(resource.toVehicle().odometer, isNull);
+      expect(resource.toVehicleRecord().odometer, isNull);
     });
 
     test('rejects malformed readings', () {
@@ -85,7 +88,7 @@ void main() {
         {'value': 150, 'date': '2024-01-15T00:00:00Z'},
       ]) {
         resource.attributes['odometer'] = reading;
-        expect(resource.toVehicle, throwsFormatException, reason: '$reading');
+        expect(resource.toVehicleRecord, throwsFormatException, reason: '$reading');
       }
     });
   });

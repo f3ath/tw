@@ -1,11 +1,11 @@
 import 'package:postgres/postgres.dart';
 import 'package:server/src/db/database.dart';
 import 'package:server/src/db/duplicate_id.dart';
-import 'package:server/src/schedules/schedule_record.dart';
+import 'package:server/src/schedules/schedule_row.dart';
 import 'package:shared/time.dart';
 
 class SchedulesDAO(final Database _database, {final Now _now = DateTime.now}) {
-  Future<ScheduleRecord?> create({
+  Future<ScheduleRow?> create({
     required String id,
     required String vehicleId,
     required String name,
@@ -38,10 +38,10 @@ RETURNING *
     } on UniqueViolationException {
       throw DuplicateId();
     }
-    return rows.isEmpty ? null : ScheduleRecord.fromRow(rows.single);
+    return rows.isEmpty ? null : ScheduleRow.fromRow(rows.single);
   }
 
-  Future<List<ScheduleRecord>> fetchByVehicleId({required String vehicleId}) async {
+  Future<List<ScheduleRow>> fetchByVehicleId({required String vehicleId}) async {
     final rows = await _database.execute(
       Sql.named('''
 SELECT schedule.id, schedule.vehicle_id, schedule.name, schedule.interval_distance,
@@ -63,10 +63,10 @@ ORDER BY schedule.created_at
 '''),
       parameters: {'vehicle_id': vehicleId},
     );
-    return rows.map(ScheduleRecord.fromRow).toList();
+    return rows.map(ScheduleRow.fromRow).toList();
   }
 
-  Future<ScheduleRecord?> fetchById({required String id}) async {
+  Future<ScheduleRow?> fetchById({required String id}) async {
     final rows = await _database.execute(
       Sql.named('''
 SELECT *
@@ -75,10 +75,10 @@ WHERE id = @id:uuid
 '''),
       parameters: {'id': id},
     );
-    return rows.isEmpty ? null : ScheduleRecord.fromRow(rows.single);
+    return rows.isEmpty ? null : ScheduleRow.fromRow(rows.single);
   }
 
-  Future<List<ScheduleRecord>> fetchAll() async {
+  Future<List<ScheduleRow>> fetchAll() async {
     final rows = await _database.execute(
       Sql.named('''
 SELECT *
@@ -86,10 +86,10 @@ FROM schedules
 ORDER BY created_at
 '''),
     );
-    return rows.map(ScheduleRecord.fromRow).toList();
+    return rows.map(ScheduleRow.fromRow).toList();
   }
 
-  Future<ScheduleRecord?> update({
+  Future<ScheduleRow?> update({
     required String id,
     required String name,
     required int? intervalDistance,
@@ -122,7 +122,7 @@ RETURNING *
     if (rows.isEmpty) {
       return null;
     }
-    return ScheduleRecord.fromRow(rows.single);
+    return ScheduleRow.fromRow(rows.single);
   }
 
   Future<bool> delete({required String id}) async {

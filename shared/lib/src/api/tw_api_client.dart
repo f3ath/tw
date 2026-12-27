@@ -3,8 +3,8 @@ import 'package:json_api/client.dart';
 import 'package:json_api/document.dart';
 import 'package:json_api/query.dart';
 import 'package:json_api/routing.dart';
-import 'package:shared/model.dart';
-import 'package:shared/src/api/resource_to_model.dart';
+import 'package:shared/records.dart';
+import 'package:shared/src/api/resource_to_record.dart';
 import 'package:shared/src/api/resource_type.dart';
 import 'package:shared/time.dart';
 
@@ -28,14 +28,14 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
 
   /// Operations
 
-  Future<List<Operation>> listOperations(String serviceId) async =>
+  Future<List<OperationRecord>> listOperations(String serviceId) async =>
       (await _jsonApi.fetchRelatedCollection(
         ResourceType.services,
         serviceId,
         'operations',
-      )).collection.map((it) => it.toOperation()).toList();
+      )).collection.map((it) => it.toOperationRecord()).toList();
 
-  Future<Operation> createOperation(
+  Future<OperationRecord> createOperation(
     String serviceId, {
     String? id,
     String? scheduleId,
@@ -62,10 +62,10 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
     if (resource == null) {
       throw InvalidResponse('Missing created operation');
     }
-    return resource.toOperation();
+    return resource.toOperationRecord();
   }
 
-  Future<Operation?> updateOperation(
+  Future<OperationRecord?> updateOperation(
     String operationId, {
     String? scheduleId,
     String? name,
@@ -77,7 +77,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
       one: {'schedule': scheduleId == null ? null : Identifier(ResourceType.schedules, scheduleId)},
       attributes: {'name': ?name, 'details': ?details},
     );
-    return response.resource?.toOperation();
+    return response.resource?.toOperationRecord();
   }
 
   Future<void> deleteOperation(String operationId) async {
@@ -86,18 +86,18 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
 
   /// Schedules
 
-  Future<List<Schedule>> listSchedules(String vehicleId) async {
+  Future<List<ScheduleRecord>> listSchedules(String vehicleId) async {
     final response = await _jsonApi.fetchRelatedCollection(
       ResourceType.vehicles,
       vehicleId,
       'schedule',
     );
     return response.collection
-        .map((resource) => resource.toSchedule(included: response.included))
+        .map((resource) => resource.toScheduleRecord(included: response.included))
         .toList();
   }
 
-  Future<Schedule> createSchedule(
+  Future<ScheduleRecord> createSchedule(
     String vehicleId, {
     String? id,
     required String name,
@@ -123,17 +123,17 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
       if (resource == null) {
         throw InvalidResponse('Missing created schedule');
       }
-      return resource.toSchedule();
+      return resource.toScheduleRecord();
     }
     final response = await _jsonApi.createNew(
       ResourceType.schedules,
       one: one,
       attributes: attributes,
     );
-    return response.resource.toSchedule();
+    return response.resource.toScheduleRecord();
   }
 
-  Future<Schedule?> updateSchedule(
+  Future<ScheduleRecord?> updateSchedule(
     String scheduleId, {
     required String name,
     required int? intervalDistance,
@@ -152,7 +152,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
         'is_archived': ?isArchived,
       },
     );
-    return response.resource?.toSchedule();
+    return response.resource?.toScheduleRecord();
   }
 
   Future<void> deleteSchedule(String scheduleId) async {
@@ -161,7 +161,10 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
 
   /// Services
 
-  Future<List<Service>> listServices(String vehicleId, {bool includeOperations = false}) async {
+  Future<List<ServiceRecord>> listServices(
+    String vehicleId, {
+    bool includeOperations = false,
+  }) async {
     final response = await _jsonApi.fetchRelatedCollection(
       ResourceType.vehicles,
       vehicleId,
@@ -172,22 +175,20 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
     );
     final operationsById = {
       for (final resource in response.included)
-        if (resource.type == ResourceType.operations) resource.id: resource.toOperation(),
+        if (resource.type == ResourceType.operations) resource.id: resource.toOperationRecord(),
     };
     return response.collection.map((resource) {
       final operations = resource.many('operations') ?? const <Identifier>[];
-      return resource.toService(
-        operations: List.unmodifiable(
-          operations
-              .where((identifier) => identifier.type == ResourceType.operations)
-              .map((identifier) => operationsById[identifier.id])
-              .whereType<Operation>(),
-        ),
+      return resource.toServiceRecord(
+        operations: operations
+            .where((identifier) => identifier.type == ResourceType.operations)
+            .map((identifier) => operationsById[identifier.id])
+            .whereType<OperationRecord>(),
       );
     }).toList();
   }
 
-  Future<Service> createService(
+  Future<ServiceRecord> createService(
     String vehicleId, {
     String? id,
     required CalendarDate date,
@@ -211,10 +212,10 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
     if (resource == null) {
       throw InvalidResponse('Missing created service');
     }
-    return resource.toService();
+    return resource.toServiceRecord();
   }
 
-  Future<Service?> updateService(
+  Future<ServiceRecord?> updateService(
     String serviceId, {
     required CalendarDate date,
     required int odometer,
@@ -225,7 +226,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
       serviceId,
       attributes: {'date': date.toIsoDateString(), 'odometer': odometer, 'details': ?details},
     );
-    return response.resource?.toService();
+    return response.resource?.toServiceRecord();
   }
 
   Future<void> deleteService(String serviceId) async {
@@ -234,7 +235,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
 
   /// Sessions
 
-  Future<Session> createSession() async {
+  Future<SessionRecord> createSession() async {
     final response = await _jsonApi.createNew(ResourceType.sessions);
     final resource = response.resource;
     final token = resource.attributes['token'];
@@ -242,18 +243,18 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
       throw InvalidResponse('Missing session token');
     }
     this.token = token;
-    return resource.toSession();
+    return resource.toSessionRecord();
   }
 
   Future<List<Resource>> listSessions() async =>
       (await _jsonApi.fetchCollection(ResourceType.sessions)).collection;
 
-  Future<Session> fetchSession(String id) async {
+  Future<SessionRecord> fetchSession(String id) async {
     final r = await _jsonApi.fetchResource(ResourceType.sessions, id);
-    return r.resource.toSession();
+    return r.resource.toSessionRecord();
   }
 
-  Future<Session> fetchCurrentSession() async {
+  Future<SessionRecord> fetchCurrentSession() async {
     if (token == null) {
       throw StateError('Unauthenticated');
     }
@@ -276,7 +277,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
 
   /// Users
 
-  Future<User?> fetchCurrentUser() async {
+  Future<UserRecord?> fetchCurrentUser() async {
     if (token == null) {
       throw StateError('Unauthenticated');
     }
@@ -285,10 +286,10 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
       'current',
       'user',
     )).resource;
-    return resource?.toUser();
+    return resource?.toUserRecord();
   }
 
-  Future<User> updateUser(String id, {required bool sampleGaragePromptDisabled}) async {
+  Future<UserRecord> updateUser(String id, {required bool sampleGaragePromptDisabled}) async {
     final response = await _jsonApi.updateResource(
       ResourceType.users,
       id,
@@ -296,12 +297,12 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
     );
     final resource = response.resource;
     if (resource == null) throw InvalidResponse('Missing updated user');
-    return resource.toUser();
+    return resource.toUserRecord();
   }
 
   /// Vehicles
 
-  Future<Vehicle> createVehicle({
+  Future<VehicleRecord> createVehicle({
     String? id,
     required String name,
     required CalendarDate manufactureDate,
@@ -320,18 +321,18 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
     if (resource == null) {
       throw InvalidResponse('Missing created vehicle');
     }
-    return resource.toVehicle();
+    return resource.toVehicleRecord();
   }
 
-  Future<List<Vehicle>> listVehicles() async =>
+  Future<List<VehicleRecord>> listVehicles() async =>
       (await _jsonApi.fetchCollection(ResourceType.vehicles)).collection
-          .map((it) => it.toVehicle())
+          .map((it) => it.toVehicleRecord())
           .toList();
 
-  Future<Vehicle> fetchVehicle(String id) async =>
-      (await _jsonApi.fetchResource(ResourceType.vehicles, id)).resource.toVehicle();
+  Future<VehicleRecord> fetchVehicle(String id) async =>
+      (await _jsonApi.fetchResource(ResourceType.vehicles, id)).resource.toVehicleRecord();
 
-  Future<Vehicle?> updateVehicle(
+  Future<VehicleRecord?> updateVehicle(
     String id, {
     String? name,
     CalendarDate? manufactureDate,
@@ -348,7 +349,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
         if (manufactureDate != null) 'manufacture_date': manufactureDate.toIsoDateString(),
       },
     );
-    return response.resource?.toVehicle();
+    return response.resource?.toVehicleRecord();
   }
 
   Future<void> deleteVehicle(String id) async {

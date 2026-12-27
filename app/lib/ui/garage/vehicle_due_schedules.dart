@@ -1,13 +1,13 @@
 import 'package:app/app/schedule_alerts.dart';
 import 'package:app/ui/theme/app_colors.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/time.dart';
 
 class const VehicleDueSchedules({
   super.key,
-  required final Vehicle vehicle,
-  required final List<Schedule> schedules,
+  required final VehicleRecord vehicle,
+  required final List<ScheduleRecord> schedules,
   required final CalendarDate asOf,
 }) extends StatelessWidget {
   @override

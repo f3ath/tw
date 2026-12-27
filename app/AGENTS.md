@@ -5,7 +5,7 @@ These instructions apply throughout `app/` and supplement the [root instructions
 ## Hexagonal architecture
 
 - Keep dependencies pointing inward. Flutter UI and infrastructure adapters depend on the application core through its public contracts. Keep domain rules, application behavior, and port interfaces independent of Flutter, HTTP, storage, and platform APIs.
-- Define repository and authentication ports in `lib/app/` using application and domain terms. Reuse the models from `package:shared/model.dart`. Put business rules and invariants in the core. Introduce a use case when a workflow needs orchestration or shared business rules.
+- Define repository and authentication ports in `lib/app/` using application and domain terms. Import data records and their value types from `package:shared/records.dart`. Reserve `package:shared/model.dart` for domain models. Put business rules and invariants in the core. Introduce a use case when a workflow needs orchestration or shared business rules.
 - Put backend and platform adapters in `lib/data/`. Implement application ports there and translate transport data and failures at the boundary. Use the shared `TwApiClient` for backend calls.
 - Wire backend adapters in `lib/main.dart`. Inject ports through constructors and the existing `AppDependencies` above the navigator. `TwApp` and `AppDependencies` are Flutter wiring, even though their files are in `lib/app/`.
 

@@ -4,6 +4,7 @@ Flutter application for vehicle maintenance.
 
 ## Working agreement
 
+- Import data records and their value types from `package:shared/records.dart`. Reserve `package:shared/model.dart` for domain models.
 - Tests are the source of truth. Add meaningful behavior tests alongside features,
   using controlled futures and clocks for asynchronous behavior; prefer TDD where useful.
 - Use in-memory repositories as test doubles in application and widget tests;

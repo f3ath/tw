@@ -1,10 +1,10 @@
 import 'package:json_api/document.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/src/api/resource_type.dart';
 import 'package:shared/time.dart';
 
-extension ModelResource on Resource {
-  Vehicle toVehicle() => Vehicle(
+extension ResourceToRecord on Resource {
+  VehicleRecord toVehicleRecord() => VehicleRecord(
     id,
     name: attributes['name'] as String,
     details: attributes['details'] as String? ?? '',
@@ -22,19 +22,19 @@ extension ModelResource on Resource {
     },
   );
 
-  User toUser() => User(
+  UserRecord toUserRecord() => UserRecord(
     id,
     name: attributes['name'] as String,
     email: attributes['email'] as String,
     sampleGaragePromptDisabled: attributes['sample_garage_prompt_disabled'] as bool? ?? false,
   );
 
-  Session toSession() {
+  SessionRecord toSessionRecord() {
     final redirect = attributes['redirect'];
-    return Session(id, completionUri: redirect is String ? Uri.parse(redirect) : null);
+    return SessionRecord(id, completionUri: redirect is String ? Uri.parse(redirect) : null);
   }
 
-  Service toService({List<Operation> operations = const []}) => Service(
+  ServiceRecord toServiceRecord({Iterable<OperationRecord> operations = const []}) => ServiceRecord(
     id,
     vehicleId: one('vehicle')!.single.id,
     date:
@@ -44,12 +44,12 @@ extension ModelResource on Resource {
     operations: operations,
   );
 
-  Schedule toSchedule({Iterable<Resource> included = const []}) {
+  ScheduleRecord toScheduleRecord({Iterable<Resource> included = const []}) {
     final serviceId = one('lastPerformed')?.singleOrNull?.id;
     final service = included
         .where((resource) => resource.type == ResourceType.services && resource.id == serviceId)
         .firstOrNull;
-    return Schedule(
+    return ScheduleRecord(
       id: id,
       vehicleId: relationships['vehicle']!.single.id,
       name: attributes['name'] as String,
@@ -57,12 +57,12 @@ extension ModelResource on Resource {
       intervalMonths: attributes['interval_months'] as int?,
       details: attributes['details'] as String,
       isArchived: attributes['is_archived'] as bool? ?? false,
-      lastPerformed: service?.toService(),
+      lastPerformed: service?.toServiceRecord(),
       nextDue: _scheduleNextDue(attributes['nextDue'] as Map<String, Object?>?),
     );
   }
 
-  Operation toOperation() => Operation(
+  OperationRecord toOperationRecord() => OperationRecord(
     id,
     serviceId: one('service')!.single.id,
     name: attributes['name'] as String,

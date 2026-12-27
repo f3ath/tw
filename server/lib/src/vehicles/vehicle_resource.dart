@@ -1,8 +1,8 @@
 import 'package:json_api/document.dart';
-import 'package:server/src/vehicles/vehicle_record.dart';
+import 'package:server/src/vehicles/vehicle_row.dart';
 import 'package:shared/api.dart';
 
-class VehicleResource(VehicleRecord record) extends Resource {
+class VehicleResource(VehicleRow record) extends Resource {
   this : super(ResourceType.vehicles, record.id) {
     attributes.addAll({
       'name': record.name,

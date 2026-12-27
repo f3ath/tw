@@ -2,7 +2,7 @@ import 'package:postgres/postgres.dart';
 import 'package:server/src/db/database.dart';
 import 'package:server/src/db/duplicate_id.dart';
 import 'package:server/src/db/invalid_record.dart';
-import 'package:server/src/services/operation_record.dart';
+import 'package:server/src/services/operation_row.dart';
 import 'package:shared/time.dart';
 
 class OperationsDAO(final ScopedDatabase _database, {final Now _now = DateTime.now}) {
@@ -11,7 +11,7 @@ SELECT *
 FROM service_operations AS operation
 ''';
 
-  Future<List<OperationRecord>?> fetchByServiceId(String serviceId) =>
+  Future<List<OperationRow>?> fetchByServiceId(String serviceId) =>
       _database.runTx((session) async {
         final services = await session.execute(
           Sql.named('''
@@ -30,10 +30,10 @@ ORDER BY operation.created_at, operation.id
 '''),
           parameters: {'service_id': serviceId},
         );
-        return rows.map(OperationRecord.fromRow).toList();
+        return rows.map(OperationRow.fromRow).toList();
       });
 
-  Future<List<OperationRecord>> fetchByServiceIds(List<String> serviceIds) async {
+  Future<List<OperationRow>> fetchByServiceIds(List<String> serviceIds) async {
     if (serviceIds.isEmpty) return [];
     final rows = await _database.execute(
       Sql.named('''
@@ -43,13 +43,13 @@ ORDER BY operation.created_at, operation.id
 '''),
       parameters: {'service_ids': serviceIds},
     );
-    return rows.map(OperationRecord.fromRow).toList();
+    return rows.map(OperationRow.fromRow).toList();
   }
 
-  Future<OperationRecord?> fetchById(String id) =>
+  Future<OperationRow?> fetchById(String id) =>
       _database.runTx((session) => _fetchById(session, id));
 
-  Future<OperationRecord?> create({
+  Future<OperationRow?> create({
     required String id,
     required String serviceId,
     String? scheduleId,
@@ -100,7 +100,7 @@ WHERE id = @service_id:uuid
     return _fetchById(session, id);
   });
 
-  Future<OperationRecord?> update({
+  Future<OperationRow?> update({
     required String id,
     String? scheduleId,
     String? name,
@@ -205,7 +205,7 @@ LIMIT 1
     if (duplicates.isNotEmpty) throw InvalidRecord();
   }
 
-  Future<OperationRecord?> _fetchById(TxSession session, String id) async {
+  Future<OperationRow?> _fetchById(TxSession session, String id) async {
     final rows = await session.execute(
       Sql.named('''
 $_select
@@ -213,7 +213,7 @@ WHERE operation.id = @id:uuid
 '''),
       parameters: {'id': id},
     );
-    return rows.isEmpty ? null : OperationRecord.fromRow(rows.single);
+    return rows.isEmpty ? null : OperationRow.fromRow(rows.single);
   }
 }
 

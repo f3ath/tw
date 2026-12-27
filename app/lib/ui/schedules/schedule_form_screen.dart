@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
 import 'package:app/app/app_dependencies.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/resource_id.dart';
 import 'package:app/app/schedule_repo.dart';
 import 'package:app/ui/form/submit_form.dart';
 
 class const ScheduleFormScreen({
   super.key,
-  required final Vehicle vehicle,
-  final Schedule? schedule,
+  required final VehicleRecord vehicle,
+  final ScheduleRecord? schedule,
 }) extends StatefulWidget {
   static const nameFieldKey = ValueKey('schedule-name-field');
   static const distanceFieldKey = ValueKey('schedule-distance-field');

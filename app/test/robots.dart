@@ -20,7 +20,7 @@ import 'package:app/ui/welcome/welcome_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/time.dart';
 
 final findWelcomeScreen = find.byType(WelcomeScreen);
@@ -420,7 +420,7 @@ class OperationRobot(super.tester) extends TestRobot {
     await tester.pumpAndSettle();
   }
 
-  Service get selectedService =>
+  ServiceRecord get selectedService =>
       tester.widget<OperationScreen>(findOperationScreen).vehicleService.service;
   final findVehicleNameText = find.byKey(OperationScreen.vehicleNameTextKey);
   final findServiceDateText = find.byKey(ServiceInfoText.serviceInfoTextKey);

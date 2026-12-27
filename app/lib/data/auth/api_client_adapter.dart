@@ -1,6 +1,7 @@
 import 'package:app/data/auth/auth_api.dart';
 import 'package:json_api/client.dart' show RequestFailure;
-import 'package:shared/api.dart';
+import 'package:shared/api.dart' show TwApiClient;
+import 'package:shared/records.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiClientAdapter(
@@ -13,7 +14,7 @@ class ApiClientAdapter(
   Future<void>? _logout;
 
   @override
-  Future<User?> restoreSession() async {
+  Future<UserRecord?> restoreSession() async {
     _client.token = await _preferences.getString(_tokenKey);
     if (_client.token == null) return null;
 
@@ -34,7 +35,7 @@ class ApiClientAdapter(
   Future<void> saveSession() => _preferences.setString(_tokenKey, _client.token!);
 
   @override
-  Future<User?> getCurrentUser() => _client.fetchCurrentUser();
+  Future<UserRecord?> getCurrentUser() => _client.fetchCurrentUser();
 
   @override
   Future<void> logout() => _logout ??= _deleteSession().whenComplete(() {

@@ -5,7 +5,7 @@ import 'package:app/ui/schedules/schedule_form_screen.dart';
 import 'package:app/ui/schedules/schedule_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 
 import '../../robots.dart';
 import '../test_dependencies.dart';
@@ -85,7 +85,7 @@ void main() {
     ]) {
       testWidgets('formats a single interval as "${scenario.expected}"', (tester) async {
         final vehicle = samples.fourRunner;
-        final schedule = Schedule(
+        final schedule = ScheduleRecord(
           id: 'single-interval',
           vehicleId: vehicle.id,
           name: 'Inspection',
@@ -135,7 +135,7 @@ void main() {
 
     testWidgets('Back discards schedule edits and refreshes the list', (tester) async {
       final vehicle = samples.santaFe;
-      final inspection = Schedule(
+      final inspection = ScheduleRecord(
         id: 'inspection',
         vehicleId: vehicle.id,
         name: 'Inspection',
@@ -201,7 +201,7 @@ void main() {
       await form.saveForm();
 
       final id = harness.repo.createIds.single;
-      final saved = Schedule(
+      final saved = ScheduleRecord(
         id: id,
         vehicleId: samples.santaFe.id,
         name: 'Inspection',
@@ -234,7 +234,7 @@ void main() {
     });
 
     testWidgets('Delete opens confirmation and Cancel preserves the list', (tester) async {
-      final inspection = Schedule(
+      final inspection = ScheduleRecord(
         id: 'inspection',
         vehicleId: samples.santaFe.id,
         name: 'Inspection',
@@ -281,7 +281,7 @@ void main() {
     });
 
     testWidgets('deleting the selected schedule preserves the other schedules', (tester) async {
-      final inspection = Schedule(
+      final inspection = ScheduleRecord(
         id: 'inspection',
         vehicleId: samples.santaFe.id,
         name: 'Inspection',
@@ -375,7 +375,7 @@ void main() {
   });
 }
 
-void expectSchedulesVisible(List<Schedule> schedules) {
+void expectSchedulesVisible(List<ScheduleRecord> schedules) {
   for (final schedule in schedules) {
     final row = find.byKey(ScheduleScreen.scheduleKey(schedule.id));
     expect(row, findsOneWidget);
@@ -386,7 +386,10 @@ void expectSchedulesVisible(List<Schedule> schedules) {
   }
 }
 
-class Harness({required final Vehicle vehicle, Iterable<Schedule> initialSchedules = const []}) {
+class Harness({
+  required final VehicleRecord vehicle,
+  Iterable<ScheduleRecord> initialSchedules = const [],
+}) {
   final repo = InMemoryScheduleRepo(initialSchedules: initialSchedules);
 
   Future<void> pumpScreen(WidgetTester tester) => tester.pumpWidget(

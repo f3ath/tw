@@ -7,9 +7,9 @@ void main() {
     final resource = Resource(ResourceType.users, 'user-id')
       ..attributes.addAll({'name': 'Alex', 'email': 'alex@example.com'});
 
-    expect(resource.toUser().sampleGaragePromptDisabled, isFalse);
+    expect(resource.toUserRecord().sampleGaragePromptDisabled, isFalse);
 
     resource.attributes['sample_garage_prompt_disabled'] = true;
-    expect(resource.toUser().sampleGaragePromptDisabled, isTrue);
+    expect(resource.toUserRecord().sampleGaragePromptDisabled, isTrue);
   });
 }

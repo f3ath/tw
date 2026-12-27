@@ -1,10 +1,10 @@
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/time.dart';
 
 abstract interface class ServiceRepo {
-  Future<List<Service>> list(String vehicleId);
+  Future<List<ServiceRecord>> list(String vehicleId);
 
-  Future<Service> create(
+  Future<ServiceRecord> create(
     String vehicleId, {
     required String id,
     required CalendarDate date,

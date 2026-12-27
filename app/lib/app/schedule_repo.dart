@@ -1,7 +1,7 @@
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 
 abstract interface class ScheduleRepo {
-  Future<List<Schedule>> list(String vehicleId);
+  Future<List<ScheduleRecord>> list(String vehicleId);
 
   Future<void> create(
     String vehicleId, {

@@ -1,7 +1,7 @@
 import 'package:app/app/vehicle_service.dart';
 import 'package:app/testing/samples.dart' as samples;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 
 void main() {
   group('VehicleService', () {
@@ -21,7 +21,7 @@ void main() {
 
     test('matches by vehicle ID rather than instance identity', () {
       final original = samples.santaFe;
-      final vehicle = Vehicle(
+      final vehicle = VehicleRecord(
         original.id,
         name: 'Updated vehicle name',
         manufactureDate: original.manufactureDate,

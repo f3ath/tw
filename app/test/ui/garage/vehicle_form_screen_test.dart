@@ -3,7 +3,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/garage/vehicle_form_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/time.dart';
 
 import '../../robots.dart';
@@ -179,7 +179,7 @@ void main() {
     group('Editing', () {
       for (final (action, details) in [('edits', 'New notes\n  Second line'), ('clears', '')]) {
         testWidgets('prefills and $action details', (tester) async {
-          final vehicle = Vehicle(
+          final vehicle = VehicleRecord(
             'car',
             name: 'Civic',
             manufactureDate: CalendarDate(2008),
@@ -271,7 +271,7 @@ void main() {
   });
 }
 
-class Harness({final Vehicle? vehicle, Iterable<Vehicle> initialVehicles = const []}) {
+class Harness({final VehicleRecord? vehicle, Iterable<VehicleRecord> initialVehicles = const []}) {
   final repo = InMemoryVehicleRepo(initialVehicles: initialVehicles);
   DateTime now() => DateTime(2009, 10, 15);
   final _navigatorKey = GlobalKey<NavigatorState>();

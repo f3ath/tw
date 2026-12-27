@@ -6,7 +6,7 @@ import 'package:server/src/auth/request_ext.dart';
 import 'package:server/src/db/duplicate_id.dart';
 import 'package:server/src/db/invalid_record.dart';
 import 'package:server/src/json_api/base_controller.dart';
-import 'package:server/src/services/operation_record.dart';
+import 'package:server/src/services/operation_row.dart';
 import 'package:server/src/services/operation_resource.dart';
 import 'package:server/src/services/operations_dao.dart';
 import 'package:shared/api.dart';
@@ -37,7 +37,7 @@ class OperationsController(final OperationsDAOProvider _ownedOperations, final U
     }
     final attributes = resource.attributes;
     if (!_isValid(attributes, nameRequired: scheduleId == null)) return badRequest();
-    final OperationRecord? operation;
+    final OperationRow? operation;
     try {
       operation = await _ownedOperations(request.userId).create(
         id: resource.id,
@@ -68,7 +68,7 @@ class OperationsController(final OperationsDAOProvider _ownedOperations, final U
     final scheduleId = schedule?.singleOrNull?.id;
     final attributes = resource.attributes;
     if (!_isValid(attributes)) return badRequest();
-    final OperationRecord? operation;
+    final OperationRow? operation;
     try {
       operation = await _ownedOperations(request.userId).update(
         id: target.id,

@@ -1,7 +1,7 @@
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 
 abstract interface class OperationRepo {
-  Future<List<Operation>> list(String serviceId);
+  Future<List<OperationRecord>> list(String serviceId);
 
   Future<void> create(
     String serviceId, {

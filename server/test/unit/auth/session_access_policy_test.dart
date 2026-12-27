@@ -3,7 +3,7 @@ import 'package:json_api/document.dart';
 import 'package:json_api/routing.dart';
 import 'package:json_api/server.dart';
 import 'package:server/src/auth/session_access_policy.dart';
-import 'package:server/src/auth/session_record.dart';
+import 'package:server/src/auth/session_row.dart';
 import 'package:shared/api.dart';
 import 'package:test/test.dart';
 
@@ -19,8 +19,8 @@ CreateResourceRequest create(String type) => CreateResourceRequest(
 
 void main() {
   const policy = SessionAccessPolicy();
-  const pending = SessionRecord(id: 'session-id', tokenHash: 'key');
-  const authenticated = SessionRecord(id: 'session-id', tokenHash: 'key', userId: 'user-id');
+  const pending = SessionRow(id: 'session-id', tokenHash: 'key');
+  const authenticated = SessionRow(id: 'session-id', tokenHash: 'key', userId: 'user-id');
   final ownSession = FetchResourceRequest(
     httpRequest('get'),
     ResourceTarget(ResourceType.sessions, pending.id),

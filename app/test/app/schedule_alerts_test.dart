@@ -1,6 +1,6 @@
 import 'package:app/app/schedule_alerts.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/time.dart';
 
 void main() {
@@ -63,8 +63,8 @@ void main() {
   });
 }
 
-Schedule schedule(String name, {CalendarDate? date, int? odometer, bool archived = false}) =>
-    Schedule(
+ScheduleRecord schedule(String name, {CalendarDate? date, int? odometer, bool archived = false}) =>
+    ScheduleRecord(
       id: name,
       vehicleId: 'vehicle-id',
       name: name,

@@ -1,14 +1,14 @@
 import 'package:postgres/postgres.dart';
 
-class const SessionRecord({
+class const SessionRow({
   required final String id,
   required final String tokenHash,
   final String? nonce,
   final String? userId,
 }) {
-  factory fromRow(ResultRow row) => SessionRecord.fromMap(row.toColumnMap());
+  factory fromRow(ResultRow row) => SessionRow.fromMap(row.toColumnMap());
 
-  factory fromMap(Map<String, dynamic> map) => SessionRecord(
+  factory fromMap(Map<String, dynamic> map) => SessionRow(
     id: map['id'] as String,
     tokenHash: map['token_hash'] as String,
     nonce: map['nonce'] as String?,

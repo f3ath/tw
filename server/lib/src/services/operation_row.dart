@@ -1,15 +1,15 @@
 import 'package:postgres/postgres.dart';
 
-class const OperationRecord({
+class const OperationRow({
   required final String id,
   required final String serviceId,
   required final String name,
   required final String details,
   final String? scheduleId,
 }) {
-  factory fromRow(ResultRow row) => OperationRecord.fromMap(row.toColumnMap());
+  factory fromRow(ResultRow row) => OperationRow.fromMap(row.toColumnMap());
 
-  factory fromMap(Map<String, dynamic> map) => OperationRecord(
+  factory fromMap(Map<String, dynamic> map) => OperationRow(
     id: map['id'] as String,
     serviceId: map['service_id'] as String,
     name: map['name'] as String,

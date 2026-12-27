@@ -6,12 +6,12 @@ import 'package:app/ui/schedules/schedule_summary.dart';
 import 'package:app/ui/services/service_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 
 void main() {
   const details = '## Brakes\n- Check pads';
   final vehicle = samples.santaFe;
-  final schedule = Schedule(
+  final schedule = ScheduleRecord(
     id: 'inspection',
     vehicleId: vehicle.id,
     name: 'Inspection',
@@ -20,14 +20,14 @@ void main() {
     details: details,
   );
 
-  final service = Service(
+  final service = ServiceRecord(
     'service',
     vehicleId: vehicle.id,
     date: samples.santaFeOilService.date,
     odometer: 120000,
     details: details,
   );
-  final operation = Operation(
+  final operation = OperationRecord(
     'operation',
     serviceId: service.id,
     name: 'Inspection',

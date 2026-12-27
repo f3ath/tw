@@ -10,7 +10,7 @@ import 'package:app/ui/operations/operation_card.dart';
 import 'package:app/ui/operations/operation_form_screen.dart';
 import 'package:app/ui/operations/service_info_text.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 
 class const OperationScreen({super.key, required final VehicleService vehicleService})
     extends StatefulWidget {
@@ -30,13 +30,15 @@ class const OperationScreen({super.key, required final VehicleService vehicleSer
 
 class _OperationScreenState extends State<OperationScreen> {
   late final OperationRepo _repo;
-  late final ListViewModel<Operation> _model;
+  late final ListViewModel<OperationRecord> _model;
 
   @override
   void initState() {
     super.initState();
     _repo = AppDependencies.read(context).operationRepo;
-    _model = ListViewModel<Operation>(fetch: () => _repo.list(widget.vehicleService.service.id));
+    _model = ListViewModel<OperationRecord>(
+      fetch: () => _repo.list(widget.vehicleService.service.id),
+    );
     _model.load();
   }
 
@@ -76,13 +78,10 @@ class _OperationScreenState extends State<OperationScreen> {
           ],
         ),
         actions: [
-          AddIconButton.operation(
-            key: OperationScreen.addButtonKey,
-            onPressed: _openOperationForm,
-          ),
+          AddIconButton.operation(key: OperationScreen.addButtonKey, onPressed: _openOperationForm),
         ],
       ),
-      body: ListStateView<Operation>(
+      body: ListStateView<OperationRecord>(
         model: _model,
         loadingIndicatorKey: OperationScreen.loadingIndicatorKey,
         errorTextKey: OperationScreen.errorTextKey,
@@ -95,7 +94,7 @@ class _OperationScreenState extends State<OperationScreen> {
     );
   }
 
-  OperationCard _buildOperationCard(Operation operation) => OperationCard(
+  OperationCard _buildOperationCard(OperationRecord operation) => OperationCard(
     key: OperationScreen.operationKey(operation.id),
     operation: operation,
     onAction: (action) {
@@ -108,7 +107,7 @@ class _OperationScreenState extends State<OperationScreen> {
     },
   );
 
-  Future<void> _deleteOperation(Operation operation) => confirmDeleteAndRefresh(
+  Future<void> _deleteOperation(OperationRecord operation) => confirmDeleteAndRefresh(
     context: context,
     title: 'Delete operation?',
     message: 'Delete "${operation.name}"? This cannot be undone.',
@@ -117,7 +116,7 @@ class _OperationScreenState extends State<OperationScreen> {
     errorSnackBarKey: OperationScreen.deleteErrorSnackBarKey,
   );
 
-  Future<void> _openOperationForm({Operation? operation}) => openAndRefresh<void>(
+  Future<void> _openOperationForm({OperationRecord? operation}) => openAndRefresh<void>(
     context: context,
     builder: (_) =>
         OperationFormScreen(vehicleService: widget.vehicleService, operation: operation),

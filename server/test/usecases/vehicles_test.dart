@@ -1,5 +1,6 @@
 import 'package:json_api/client.dart' show RequestFailure;
-import 'package:shared/api.dart';
+import 'package:shared/api.dart' show ErrorCode;
+import 'package:shared/records.dart';
 import 'package:shared/resource_id.dart';
 import 'package:shared/time.dart';
 import 'package:test/test.dart';
@@ -187,7 +188,7 @@ void main() {
             .then<Object>((vehicle) => vehicle, onError: (Object error) => error),
     ]);
 
-    expect(results.whereType<Vehicle>().single.id, id);
+    expect(results.whereType<VehicleRecord>().single.id, id);
     expect(results.whereType<RequestFailure>().single.rawResponse.httpResponse.statusCode, 409);
     expect((await client.listVehicles()).single.id, id);
   });

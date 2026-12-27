@@ -4,7 +4,7 @@ import 'package:app/app/auth/auth_exceptions.dart';
 import 'package:app/app/auth_service.dart';
 import 'package:app/data/auth/auth_api.dart';
 import 'package:app/data/auth/login_window.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/time.dart';
 
 class BackendAuthService({
@@ -14,10 +14,10 @@ class BackendAuthService({
   final Now _now = DateTime.now,
 }) implements AuthService {
   @override
-  Future<User?> restoreSession() => _authApi.restoreSession();
+  Future<UserRecord?> restoreSession() => _authApi.restoreSession();
 
   @override
-  Future<User> login({
+  Future<UserRecord> login({
     Duration pollInterval = const Duration(seconds: 2),
     Duration pollTimeout = const Duration(seconds: 30),
   }) async {

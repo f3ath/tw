@@ -1,16 +1,31 @@
-import 'package:shared/src/model/service.dart';
+import 'package:shared/records.dart';
 import 'package:shared/time.dart';
 
-typedef ScheduleNextDue = ({CalendarDate? date, int? odometer});
+final class Schedule({
+  required final ScheduleRecord record,
+  required CalendarDate manufactureDate,
+  required final ServiceRecord? lastPerformed,
+}) {
+  final ScheduleNextDue nextDue = calculateNextDue(
+    manufactureDate: manufactureDate,
+    months: record.intervalMonths,
+    distance: record.intervalDistance,
+    lastDate: lastPerformed?.date,
+    lastOdometer: lastPerformed?.odometer,
+  );
 
-class const Schedule({
-  required final String id,
-  required final String vehicleId,
-  required final String name,
-  required final int? intervalDistance,
-  required final int? intervalMonths,
-  required final String details,
-  final bool isArchived = false,
-  final Service? lastPerformed,
-  final ScheduleNextDue? nextDue,
-});
+  /// Also used by the server while it supplies due values to older clients.
+  static ScheduleNextDue calculateNextDue({
+    required CalendarDate manufactureDate,
+    required int? months,
+    required int? distance,
+    required CalendarDate? lastDate,
+    required int? lastOdometer,
+  }) {
+    final baseDate = lastDate ?? manufactureDate;
+    return (
+      date: months == null ? null : baseDate.addDays(30 * months),
+      odometer: distance == null ? null : (lastOdometer ?? 0) + distance,
+    );
+  }
+}

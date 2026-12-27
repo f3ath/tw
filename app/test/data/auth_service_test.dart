@@ -6,7 +6,7 @@ import 'package:app/data/auth/backend_auth_service.dart';
 import 'package:app/data/auth/login_window.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 
 void main() {
   setUpAll(() {
@@ -15,7 +15,7 @@ void main() {
   });
   group('AuthService', () {
     final oauthUri = Uri.parse('https://example.com');
-    final user = User('id', name: 'name', email: 'email');
+    final user = UserRecord('id', name: 'name', email: 'email');
     late AuthApi authApi;
     late LoginWindow window;
 

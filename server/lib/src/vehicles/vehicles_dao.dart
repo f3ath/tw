@@ -2,12 +2,12 @@ import 'package:postgres/postgres.dart';
 import 'package:server/src/db/database.dart';
 import 'package:server/src/db/duplicate_id.dart';
 import 'package:server/src/db/invalid_record.dart';
-import 'package:server/src/vehicles/vehicle_record.dart';
-import 'package:shared/model.dart' show MileageUnit;
+import 'package:server/src/vehicles/vehicle_row.dart';
+import 'package:shared/records.dart' show MileageUnit;
 import 'package:shared/time.dart';
 
 class VehiclesDAO(final ScopedDatabase _database, {final Now _now = DateTime.now}) {
-  Future<VehicleRecord> create({
+  Future<VehicleRow> create({
     required String id,
     required String name,
     required String details,
@@ -35,10 +35,10 @@ RETURNING *
     } on UniqueViolationException {
       throw DuplicateId();
     }
-    return VehicleRecord.fromRow(rows.single);
+    return VehicleRow.fromRow(rows.single);
   }
 
-  Future<List<VehicleRecord>> fetchAll() async {
+  Future<List<VehicleRow>> fetchAll() async {
     final rows = await _database.execute(
       Sql.named('''
 SELECT vehicle.id, vehicle.name, vehicle.details, vehicle.owner_id,
@@ -57,10 +57,10 @@ LEFT JOIN LATERAL (
 ORDER BY vehicle.created_at
 '''),
     );
-    return rows.map(VehicleRecord.fromRow).toList();
+    return rows.map(VehicleRow.fromRow).toList();
   }
 
-  Future<VehicleRecord?> fetchById({required String id}) async {
+  Future<VehicleRow?> fetchById({required String id}) async {
     final rows = await _database.execute(
       Sql.named('''
 SELECT *
@@ -72,7 +72,7 @@ WHERE id = @id:uuid
     if (rows.isEmpty) {
       return null;
     }
-    return VehicleRecord.fromRow(rows.single);
+    return VehicleRow.fromRow(rows.single);
   }
 
   Future<bool> existsById({required String id}) async {
@@ -89,7 +89,7 @@ SELECT EXISTS (
     return rows.single.single as bool;
   }
 
-  Future<VehicleRecord?> update({
+  Future<VehicleRow?> update({
     required String id,
     String? name,
     String? details,
@@ -142,7 +142,7 @@ RETURNING *
     if (rows.isEmpty) {
       return null;
     }
-    return VehicleRecord.fromRow(rows.single);
+    return VehicleRow.fromRow(rows.single);
   });
 
   Future<bool> delete({required String id}) async {

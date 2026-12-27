@@ -3,7 +3,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/schedules/schedule_form_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 
 import '../../robots.dart';
 import '../expect_back_blocked.dart';
@@ -277,9 +277,9 @@ void main() {
 }
 
 class Harness({
-  required final Vehicle vehicle,
-  final Schedule? schedule,
-  Iterable<Schedule> initialSchedules = const [],
+  required final VehicleRecord vehicle,
+  final ScheduleRecord? schedule,
+  Iterable<ScheduleRecord> initialSchedules = const [],
 }) {
   final repo = InMemoryScheduleRepo(initialSchedules: initialSchedules);
   final _navigatorKey = GlobalKey<NavigatorState>();

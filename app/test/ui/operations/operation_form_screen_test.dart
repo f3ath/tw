@@ -4,7 +4,7 @@ import 'package:app/testing/stub.dart';
 import 'package:app/ui/operations/operation_form_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:shared/time.dart';
 
 import '../../robots.dart';
@@ -19,7 +19,7 @@ void main() {
       final schedules = [
         samples.oilChange,
         for (var i = 0; i < 12; i++)
-          Schedule(
+          ScheduleRecord(
             id: 'inspection-$i',
             vehicleId: samples.santaFe.id,
             name: 'Inspection $i',
@@ -48,7 +48,7 @@ void main() {
     });
 
     for (final schedules in [
-      <Schedule>[],
+      <ScheduleRecord>[],
       [samples.tireRotation],
     ]) {
       testWidgets('custom work remains available without eligible schedules ${schedules.length}', (
@@ -76,7 +76,7 @@ void main() {
     });
 
     testWidgets('filters suggestions and supports keyboard selection', (tester) async {
-      final second = Schedule(
+      final second = ScheduleRecord(
         id: 'oil-inspection',
         vehicleId: samples.santaFe.id,
         name: 'Oil inspection',
@@ -223,7 +223,7 @@ void main() {
     }
 
     testWidgets('the same schedule may be recorded for a different service', (tester) async {
-      final service = Service(
+      final service = ServiceRecord(
         'second-service',
         vehicleId: samples.santaFe.id,
         date: CalendarDate(2026, 11, 4),
@@ -466,7 +466,7 @@ void main() {
   });
 }
 
-Schedule changedOilChange({String? vehicleId}) => Schedule(
+ScheduleRecord changedOilChange({String? vehicleId}) => ScheduleRecord(
   id: samples.oilChange.id,
   vehicleId: vehicleId ?? samples.oilChange.vehicleId,
   name: samples.oilChange.name,
@@ -477,8 +477,8 @@ Schedule changedOilChange({String? vehicleId}) => Schedule(
 
 class Harness({
   final VehicleService? vehicleService,
-  final Iterable<Operation> initialOperations = const [],
-  Iterable<Schedule> initialSchedules = const [],
+  final Iterable<OperationRecord> initialOperations = const [],
+  Iterable<ScheduleRecord> initialSchedules = const [],
 }) {
   final scheduleRepo = InMemoryScheduleRepo(initialSchedules: initialSchedules);
   final serviceRepo = InMemoryServiceRepo(initialServices: samples.sampleServices);

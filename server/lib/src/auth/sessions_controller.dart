@@ -6,7 +6,7 @@ import 'package:json_api/routing.dart';
 import 'package:json_api/server.dart';
 import 'package:server/src/auth/oauth/oauth.dart';
 import 'package:server/src/auth/request_ext.dart';
-import 'package:server/src/auth/session_record.dart';
+import 'package:server/src/auth/session_row.dart';
 import 'package:server/src/auth/session_resource.dart';
 import 'package:server/src/auth/sessions_dao.dart';
 import 'package:server/src/auth/token_hash.dart';
@@ -79,7 +79,7 @@ class SessionsController(
     return ok(OutboundDataDocument.resource(UserResource(user)));
   }
 
-  Future<SessionRecord?> _fetchAccessibleSession(Request request, String id) async {
+  Future<SessionRow?> _fetchAccessibleSession(Request request, String id) async {
     final token = request.sessionToken;
     if (id == 'current') {
       if (token == null) return null;

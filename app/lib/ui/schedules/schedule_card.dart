@@ -1,11 +1,11 @@
 import 'package:app/ui/markdown_text.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:app/ui/schedules/schedule_interval.dart';
 
 class const ScheduleCard({
   super.key,
-  required final Schedule schedule,
+  required final ScheduleRecord schedule,
   required final MileageUnit mileageUnit,
   required final ValueChanged<ScheduleAction> onAction,
 }) extends StatelessWidget {

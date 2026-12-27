@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 
 class const ServiceInfoText({
   super.key,
-  required final Service service,
+  required final ServiceRecord service,
   required final MileageUnit mileageUnit,
   final TextStyle? style,
 }) extends StatelessWidget {

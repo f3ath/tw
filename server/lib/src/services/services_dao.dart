@@ -3,11 +3,11 @@ import 'package:server/src/db/database.dart';
 import 'package:server/src/db/duplicate_id.dart';
 import 'package:server/src/db/invalid_record.dart';
 import 'package:server/src/services/duplicate_service_date.dart';
-import 'package:server/src/services/service_record.dart';
+import 'package:server/src/services/service_row.dart';
 import 'package:shared/time.dart';
 
 class ServicesDAO(final ScopedDatabase _database, {final Now _now = DateTime.now}) {
-  Future<ServiceRecord?> create({
+  Future<ServiceRow?> create({
     required String id,
     required String vehicleId,
     required CalendarDate date,
@@ -34,10 +34,10 @@ RETURNING *
         'now': _now(),
       },
     );
-    return rows.isEmpty ? null : ServiceRecord.fromRow(rows.single);
+    return rows.isEmpty ? null : ServiceRow.fromRow(rows.single);
   });
 
-  Future<List<ServiceRecord>> fetchByVehicleId({required String vehicleId}) async {
+  Future<List<ServiceRow>> fetchByVehicleId({required String vehicleId}) async {
     final rows = await _database.execute(
       Sql.named('''
 SELECT *
@@ -47,10 +47,10 @@ ORDER BY date DESC
 '''),
       parameters: {'vehicle_id': vehicleId},
     );
-    return rows.map(ServiceRecord.fromRow).toList();
+    return rows.map(ServiceRow.fromRow).toList();
   }
 
-  Future<ServiceRecord?> update({
+  Future<ServiceRow?> update({
     required String id,
     required CalendarDate date,
     required int odometer,
@@ -95,10 +95,10 @@ RETURNING *
         'now': _now(),
       },
     );
-    return rows.isEmpty ? null : ServiceRecord.fromRow(rows.single);
+    return rows.isEmpty ? null : ServiceRow.fromRow(rows.single);
   });
 
-  Future<ServiceRecord?> _write(Future<ServiceRecord?> Function(TxSession) action) async {
+  Future<ServiceRow?> _write(Future<ServiceRow?> Function(TxSession) action) async {
     try {
       return await _database.runTx(action);
     } on UniqueViolationException catch (error) {

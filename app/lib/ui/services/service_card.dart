@@ -1,11 +1,11 @@
 import 'package:app/ui/markdown_text.dart';
 import 'package:app/ui/operations/service_info_text.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 
 class const ServiceCard({
   super.key,
-  required final Service service,
+  required final ServiceRecord service,
   required final MileageUnit mileageUnit,
   required final ValueChanged<ServiceAction> onAction,
 }) extends StatelessWidget {

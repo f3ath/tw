@@ -1,5 +1,5 @@
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 
 abstract interface class UserRepo {
-  Future<User> update(String id, {required bool sampleGaragePromptDisabled});
+  Future<UserRecord> update(String id, {required bool sampleGaragePromptDisabled});
 }

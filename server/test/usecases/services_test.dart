@@ -1,5 +1,6 @@
 import 'package:json_api/client.dart' show RequestFailure;
-import 'package:shared/api.dart';
+import 'package:shared/api.dart' show ErrorCode, TwApiClient;
+import 'package:shared/records.dart';
 import 'package:shared/resource_id.dart';
 import 'package:shared/time.dart';
 import 'package:test/test.dart';
@@ -10,7 +11,7 @@ import 'throws_conflict.dart';
 void main() {
   final harness = TestHarness();
   late TwApiClient client;
-  late Vehicle vehicle;
+  late VehicleRecord vehicle;
   final manufactured = CalendarDate(2020, 1, 1);
   final serviceDate = CalendarDate(2024, 1, 15);
 
@@ -24,7 +25,11 @@ void main() {
     await harness.stopServer();
   });
 
-  Future<Service> createService({String? vehicleId, CalendarDate? date, int odometer = 150}) =>
+  Future<ServiceRecord> createService({
+    String? vehicleId,
+    CalendarDate? date,
+    int odometer = 150,
+  }) =>
       client.createService(vehicleId ?? vehicle.id, date: date ?? serviceDate, odometer: odometer);
 
   test('a new vehicle has an empty service history', () async {
@@ -447,7 +452,7 @@ void main() {
           .createService(vehicle.id, date: CalendarDate(2024, 1, 20), odometer: 100)
           .then<Object>((value) => value, onError: (Object error) => error),
     ]);
-    expect(results.whereType<Service>(), hasLength(1));
+    expect(results.whereType<ServiceRecord>(), hasLength(1));
     final failure = results.whereType<RequestFailure>().single;
     expect(failure.rawResponse.httpResponse.statusCode, 400);
     expect(await client.listServices(vehicle.id), hasLength(1));
@@ -467,7 +472,10 @@ void main() {
     ]);
     final failure = results.whereType<RequestFailure>().single;
     expect(failure.rawResponse.httpResponse.statusCode, 400);
-    expect(results.where((value) => value is Service || value is Vehicle), hasLength(1));
+    expect(
+      results.where((value) => value is ServiceRecord || value is VehicleRecord),
+      hasLength(1),
+    );
     final current = await client.fetchVehicle(vehicle.id);
     for (final service in await client.listServices(vehicle.id)) {
       expect(service.date >= current.manufactureDate, isTrue);

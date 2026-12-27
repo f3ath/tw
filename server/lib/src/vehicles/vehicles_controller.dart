@@ -13,7 +13,7 @@ import 'package:server/src/services/operations_dao.dart';
 import 'package:server/src/services/service_resource.dart';
 import 'package:server/src/services/services_dao.dart';
 import 'package:server/src/validation/date.dart';
-import 'package:server/src/vehicles/vehicle_record.dart';
+import 'package:server/src/vehicles/vehicle_row.dart';
 import 'package:server/src/vehicles/vehicle_resource.dart';
 import 'package:server/src/vehicles/vehicles_dao.dart';
 import 'package:shared/api.dart' show ErrorCode, MileageUnit;
@@ -52,7 +52,7 @@ class VehiclesController(
     }
     final details = attributes['details'];
     if (details is! String) return badRequest();
-    final VehicleRecord vehicle;
+    final VehicleRow vehicle;
     try {
       vehicle = await _ownedVehicles(request.userId).create(
         id: resource.id,
@@ -96,7 +96,7 @@ class VehiclesController(
         (attributes.containsKey('manufacture_date') && manufactureDate == null)) {
       return badRequest();
     }
-    final VehicleRecord? vehicle;
+    final VehicleRow? vehicle;
     try {
       vehicle = await _ownedVehicles(request.userId).update(
         id: target.id,

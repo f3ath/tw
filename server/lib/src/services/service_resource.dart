@@ -1,10 +1,10 @@
 import 'package:json_api/document.dart';
-import 'package:server/src/services/operation_record.dart';
+import 'package:server/src/services/operation_row.dart';
 import 'package:server/src/services/operation_resource.dart';
-import 'package:server/src/services/service_record.dart';
+import 'package:server/src/services/service_row.dart';
 import 'package:shared/api.dart';
 
-class ServiceResource(ServiceRecord record) extends Resource {
+class ServiceResource(ServiceRow record) extends Resource {
   this : super(ResourceType.services, record.id) {
     attributes.addAll({
       'date': record.date.toIsoDateString(),
@@ -15,10 +15,8 @@ class ServiceResource(ServiceRecord record) extends Resource {
   }
 }
 
-class ServicesWithOperationsDocument(
-  Iterable<ServiceRecord> services,
-  List<OperationRecord>? operations,
-) extends OutboundDataDocument {
+class ServicesWithOperationsDocument(Iterable<ServiceRow> services, List<OperationRow>? operations)
+    extends OutboundDataDocument {
   this
     : super.collection(
         operations == null
@@ -29,8 +27,8 @@ class ServicesWithOperationsDocument(
   }
 
   static Iterable<ServiceResource> _servicesWithLinkage(
-    Iterable<ServiceRecord> services,
-    Iterable<OperationRecord> operations,
+    Iterable<ServiceRow> services,
+    Iterable<OperationRow> operations,
   ) {
     final identifiersByService = <String, List<Identifier>>{};
     for (final operation in operations) {

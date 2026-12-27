@@ -1,10 +1,10 @@
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 
 /// Authentication handling
 abstract interface class AuthService {
-  Future<User?> restoreSession();
+  Future<UserRecord?> restoreSession();
 
-  Future<User> login({Duration pollInterval, Duration pollTimeout});
+  Future<UserRecord> login({Duration pollInterval, Duration pollTimeout});
 
   Future<void> logout();
 }

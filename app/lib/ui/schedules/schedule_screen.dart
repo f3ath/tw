@@ -3,14 +3,15 @@ import 'package:app/ui/open_and_refresh.dart';
 import 'package:app/ui/confirm_delete_and_refresh.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:app/app/app_dependencies.dart';
-import 'package:shared/model.dart';
+import 'package:shared/records.dart';
 import 'package:app/app/schedule_repo.dart';
 import 'package:app/ui/list_view_model.dart';
 import 'package:app/ui/list_state_view.dart';
 import 'package:app/ui/schedules/schedule_card.dart';
 import 'package:app/ui/schedules/schedule_form_screen.dart';
 
-class const ScheduleScreen({super.key, required final Vehicle vehicle}) extends StatefulWidget {
+class const ScheduleScreen({super.key, required final VehicleRecord vehicle})
+    extends StatefulWidget {
   static const addButtonKey = ValueKey('schedules-add-button');
   static const loadingIndicatorKey = ValueKey('schedules-loading-indicator');
   static const errorTextKey = ValueKey('schedules-error-text');
@@ -25,13 +26,13 @@ class const ScheduleScreen({super.key, required final Vehicle vehicle}) extends 
 
 class _ScheduleScreenState extends State<ScheduleScreen> {
   late final ScheduleRepo _repo;
-  late final ListViewModel<Schedule> _model;
+  late final ListViewModel<ScheduleRecord> _model;
 
   @override
   void initState() {
     super.initState();
     _repo = AppDependencies.read(context).scheduleRepo;
-    _model = ListViewModel<Schedule>(fetch: () => _repo.list(widget.vehicle.id));
+    _model = ListViewModel<ScheduleRecord>(fetch: () => _repo.list(widget.vehicle.id));
     _model.load();
   }
 
@@ -65,7 +66,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
           ),
         ],
       ),
-      body: ListStateView<Schedule>(
+      body: ListStateView<ScheduleRecord>(
         model: _model,
         loadingIndicatorKey: ScheduleScreen.loadingIndicatorKey,
         errorTextKey: ScheduleScreen.errorTextKey,
@@ -78,26 +79,27 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     );
   }
 
-  ScheduleCard _buildScheduleCard(Schedule schedule, _ScheduleActions actions) => ScheduleCard(
-    key: ScheduleScreen.scheduleKey(schedule.id),
-    schedule: schedule,
-    mileageUnit: widget.vehicle.mileageUnit,
-    onAction: (action) => actions.handle(action, schedule),
-  );
+  ScheduleCard _buildScheduleCard(ScheduleRecord schedule, _ScheduleActions actions) =>
+      ScheduleCard(
+        key: ScheduleScreen.scheduleKey(schedule.id),
+        schedule: schedule,
+        mileageUnit: widget.vehicle.mileageUnit,
+        onAction: (action) => actions.handle(action, schedule),
+      );
 }
 
 class const _ScheduleActions({
   required final BuildContext context,
-  required final Vehicle vehicle,
+  required final VehicleRecord vehicle,
   required final Future<void> Function(String) delete,
   required final Future<void> Function() reload,
 }) {
-  Future<void> handle(ScheduleAction action, Schedule schedule) => switch (action) {
+  Future<void> handle(ScheduleAction action, ScheduleRecord schedule) => switch (action) {
     .edit => openForm(schedule: schedule),
     .delete => _deleteSchedule(schedule),
   };
 
-  Future<void> _deleteSchedule(Schedule schedule) => confirmDeleteAndRefresh(
+  Future<void> _deleteSchedule(ScheduleRecord schedule) => confirmDeleteAndRefresh(
     context: context,
     title: 'Delete schedule?',
     message: 'Delete "${schedule.name}"? This cannot be undone.',
@@ -106,7 +108,7 @@ class const _ScheduleActions({
     errorSnackBarKey: ScheduleScreen.deleteErrorSnackBarKey,
   );
 
-  Future<void> openForm({Schedule? schedule}) => openAndRefresh<void>(
+  Future<void> openForm({ScheduleRecord? schedule}) => openAndRefresh<void>(
     context: context,
     builder: (_) => ScheduleFormScreen(vehicle: vehicle, schedule: schedule),
     refresh: reload,

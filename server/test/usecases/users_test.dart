@@ -1,6 +1,7 @@
 import 'package:http_interop/http_interop.dart';
 import 'package:json_api/routing.dart';
-import 'package:shared/api.dart';
+import 'package:shared/api.dart' show ErrorCode, ResourceType, TwApiClient;
+import 'package:shared/records.dart';
 import 'package:shared/resource_id.dart';
 import 'package:test/test.dart';
 
@@ -94,7 +95,7 @@ void main() {
   test('updating the sample garage preference requires a signed-in session', () async {
     final client = harness.newClient();
     final id = ResourceId.generate();
-    Future<User> update() => client.updateUser(id, sampleGaragePromptDisabled: true);
+    Future<UserRecord> update() => client.updateUser(id, sampleGaragePromptDisabled: true);
 
     await expectLater(update(), throwsStatusCode(401));
     await client.createSession();

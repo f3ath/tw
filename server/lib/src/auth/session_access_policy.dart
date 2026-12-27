@@ -1,11 +1,11 @@
 import 'package:json_api/routing.dart';
 import 'package:json_api/server.dart';
-import 'package:server/src/auth/session_record.dart';
+import 'package:server/src/auth/session_row.dart';
 import 'package:shared/api.dart';
 
 /// Controls access to API routes. Controllers enforce resource ownership.
 class const SessionAccessPolicy() {
-  bool allows(JsonApiRequest request, SessionRecord? session) {
+  bool allows(JsonApiRequest request, SessionRow? session) {
     // Anyone may create a session.
     if (request case CreateResourceRequest(target: CollectionTarget(type: ResourceType.sessions))) {
       return true;
