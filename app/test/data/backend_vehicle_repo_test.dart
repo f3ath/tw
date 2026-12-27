@@ -9,6 +9,7 @@ import 'package:http_interop_http/http_interop_http.dart';
 import 'package:json_api/client.dart' show RequestFailure;
 import 'package:json_api/routing.dart';
 import 'package:shared/api.dart';
+import 'package:shared/cache.dart';
 import 'package:shared/time.dart';
 
 void main() {
@@ -26,7 +27,7 @@ void main() {
         StandardUriDesign(Uri.parse('https://example.test/api/v0')),
         httpClient.sendInterop,
       );
-      final repo = BackendVehicleRepo(client);
+      final repo = BackendVehicleRepo(client, MemoryCache());
 
       await expectLater(
         repo.create(id: id, name: 'Civic', manufactureDate: CalendarDate(2020), mileageUnit: .mi),

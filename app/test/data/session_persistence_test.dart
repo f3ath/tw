@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:app/data/auth/api_client_adapter.dart';
 import 'package:app/data/auth/backend_auth_service.dart';
 import 'package:app/data/auth/login_window.dart';
+import 'package:app/data/backend_vehicle_repo.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -10,9 +11,11 @@ import 'package:http_interop_http/http_interop_http.dart';
 import 'package:json_api/client.dart' show RequestFailure;
 import 'package:json_api/routing.dart';
 import 'package:shared/api.dart';
+import 'package:shared/cache.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  final baseUri = Uri.parse('https://example.test/api/v0');
   late Map<String, String> stored;
   late SessionBackend backend;
   setUp(() {
@@ -20,16 +23,22 @@ void main() {
     backend = SessionBackend();
   });
 
-  BackendAuthService openApp() {
-    final baseUri = Uri.parse('https://example.test/api/v0');
-    final httpClient = MockClient(backend.send);
+  TwApiClient createClient(MockClient httpClient) {
     addTearDown(httpClient.close);
-    final client = TwApiClient(StandardUriDesign(baseUri), httpClient.sendInterop);
-    return BackendAuthService(
-      authApi: ApiClientAdapter(client, preferences: PreferencesStub(stored), baseUri: baseUri),
-      newWindow: LoginWindowStub.new,
-    );
+    return TwApiClient(StandardUriDesign(baseUri), httpClient.sendInterop);
   }
+
+  ApiClientAdapter createAdapter(TwApiClient client, void Function() onLogout) => ApiClientAdapter(
+    client,
+    onLogout: onLogout,
+    preferences: PreferencesStub(stored),
+    baseUri: baseUri,
+  );
+
+  BackendAuthService openApp() => BackendAuthService(
+    authApi: createAdapter(createClient(MockClient(backend.send)), () {}),
+    newWindow: LoginWindowStub.new,
+  );
 
   test('a completed login can be restored by a fresh app instance', () async {
     final user = await openApp().login();
@@ -56,6 +65,59 @@ void main() {
 
     backend.userStatus = 200;
     expect(await restartedApp.restoreSession(), isNotNull);
+  });
+
+  test('logout clears the garage and other cached values', () async {
+    final httpClient = MockClient((request) async {
+      if (request.url.path != '/api/v0/vehicles') return backend.send(request);
+      final first = switch (request.headers['authorization']) {
+        'Bearer session-token' => true,
+        'Bearer second-session' => false,
+        _ => fail('Unexpected session'),
+      };
+      return http.Response(
+        jsonEncode({
+          'data': [
+            if (first)
+              {
+                'type': 'vehicles',
+                'id': 'first-car',
+                'attributes': {
+                  'name': 'Civic',
+                  'manufacture_date': '2020-01-01',
+                  'mileage_unit': 'mi',
+                },
+              },
+          ],
+        }),
+        200,
+        headers: {'content-type': 'application/vnd.api+json'},
+      );
+    });
+    final client = createClient(httpClient);
+    final cache = MemoryCache();
+    final vehicles = BackendVehicleRepo(client, cache);
+    final auth = createAdapter(client, cache.clear);
+
+    await auth.startLogin();
+    expect((await vehicles.list()).single.name, 'Civic');
+    cache.write('untagged', 'old');
+    await auth.logout();
+    client.token = 'second-session';
+    expect(await vehicles.list(), isEmpty);
+    expect(await cache.read('untagged', () async => 'fresh'), 'fresh');
+  });
+
+  test('onLogout runs once even when revocation fails', () async {
+    final httpClient = MockClient(backend.send);
+    final client = createClient(httpClient);
+    var calls = 0;
+    final auth = createAdapter(client, () => calls++);
+    await auth.startLogin();
+    backend.revokeStatus = 503;
+
+    await expectLater(auth.logout(), throwsA(isA<RequestFailure>()));
+    expect(calls, 1);
   });
 
   test('logout clears the saved session even when revocation fails', () async {

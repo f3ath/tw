@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiClientAdapter(
   final TwApiClient _client, {
+  required final void Function() _onLogout,
   required final SharedPreferencesAsync _preferences,
   required Uri baseUri,
 }) implements AuthApi {
@@ -38,6 +39,7 @@ class ApiClientAdapter(
   @override
   Future<void> logout() => _logout ??= _deleteSession().whenComplete(() {
     _logout = null;
+    _onLogout();
   });
 
   Future<void> _deleteSession() async {
