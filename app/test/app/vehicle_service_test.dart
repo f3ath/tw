@@ -1,7 +1,7 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:shared/model.dart';
 import 'package:app/app/vehicle_service.dart';
 import 'package:app/testing/samples.dart' as samples;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared/model.dart';
 
 void main() {
   group('VehicleService', () {

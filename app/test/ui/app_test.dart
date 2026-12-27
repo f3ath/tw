@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
-import 'package:app/app/auth_service.dart';
 import 'package:app/app/app.dart';
 import 'package:app/app/app_dependencies.dart';
+import 'package:app/app/auth_service.dart';
 import 'package:app/testing/in_memory_user_repo.dart';
+import 'package:app/testing/samples.dart' as samples;
 import 'package:app/testing/stub.dart';
 import 'package:app/ui/garage/sample_garage_dialog.dart';
 import 'package:app/ui/services/service_screen.dart';
-import 'package:app/testing/samples.dart' as samples;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared/model.dart';
 
 import '../robots.dart';
 

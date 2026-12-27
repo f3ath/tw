@@ -1,10 +1,10 @@
-import 'package:json_api/client.dart' show RequestFailure;
 import 'package:shared/api.dart';
-import 'package:shared/time.dart';
 import 'package:shared/resource_id.dart';
+import 'package:shared/time.dart';
 import 'package:test/test.dart';
 
 import 'harness.dart';
+import 'throws_conflict.dart';
 
 void main() {
   final harness = TestHarness();
@@ -86,7 +86,7 @@ void main() {
     expect(await client.listSchedules(vehicle.id), isEmpty);
   });
 
-  test('duplicate schedule IDs return a generic conflict for accessible parents', () async {
+  test('duplicate schedule IDs return an ID conflict for accessible parents', () async {
     final other = await harness.login();
     final otherVehicle = await other.createVehicle(
       name: 'Corolla',
@@ -98,11 +98,7 @@ void main() {
     for (final (writer, parentId) in [(client, vehicle.id), (other, otherVehicle.id)]) {
       await expectLater(
         writer.createSchedule(parentId, id: id, name: 'Tires', intervalMonths: 12),
-        throwsA(
-          isA<RequestFailure>()
-              .having((failure) => failure.rawResponse.httpResponse.statusCode, 'status code', 409)
-              .having((failure) => failure.rawResponse.document, 'document', isNull),
-        ),
+        throwsConflict(ErrorCode.duplicateScheduleId, '/data/id'),
       );
     }
     await expectLater(

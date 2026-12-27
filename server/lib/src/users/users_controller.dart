@@ -12,8 +12,6 @@ class UsersController(final UsersDAO _users) extends BaseController {
   Future<Response> updateResource(Request request, ResourceTarget target, Resource resource) async {
     final userId = request.userId;
     if (target.id != userId) return notFound();
-    if (resource.type != target.type || resource.id != target.id) return conflict();
-
     if (resource.relationships.isNotEmpty || resource.attributes.length != 1) return badRequest();
     final disabled = resource.attributes['sample_garage_prompt_disabled'];
     if (disabled is! bool) return badRequest();

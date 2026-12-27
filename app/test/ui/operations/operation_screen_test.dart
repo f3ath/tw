@@ -1,11 +1,11 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:app/app/vehicle_service.dart';
-import 'package:shared/model.dart';
-import 'package:shared/resource_id.dart';
 import 'package:app/testing/samples.dart' as samples;
 import 'package:app/testing/stub.dart';
 import 'package:app/ui/operations/operation_screen.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared/model.dart';
+import 'package:shared/resource_id.dart';
 
 import '../../robots.dart';
 import '../expect_back_blocked.dart';

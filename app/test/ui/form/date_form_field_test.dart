@@ -1,7 +1,7 @@
+import 'package:app/ui/form/date_form_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/time.dart';
-import 'package:app/ui/form/date_form_field.dart';
 
 void main() {
   group('DateFormField', () {

@@ -2,8 +2,16 @@ import 'package:http_interop/http_interop.dart';
 import 'package:json_api/document.dart';
 import 'package:json_api/routing.dart';
 import 'package:json_api/server.dart';
+import 'package:server/src/json_api/errors.dart';
 
 abstract class BaseController() implements Controller {
+  Response duplicateResourceIdConflict(String code, String resource) => conflictResponse(
+    code: code,
+    title: 'Duplicate $resource ID',
+    detail: 'This $resource ID is already in use. Use a different ID for a new $resource.',
+    pointer: '/data/id',
+  );
+
   @override
   Future<Response> addMany(Request request, RelationshipTarget target, ToMany rel) {
     throw UnimplementedError();

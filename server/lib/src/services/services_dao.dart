@@ -2,6 +2,7 @@ import 'package:postgres/postgres.dart';
 import 'package:server/src/db/database.dart';
 import 'package:server/src/db/duplicate_id.dart';
 import 'package:server/src/db/invalid_record.dart';
+import 'package:server/src/services/duplicate_service_date.dart';
 import 'package:server/src/services/service_record.dart';
 import 'package:shared/time.dart';
 
@@ -12,32 +13,27 @@ class ServicesDAO(final ScopedDatabase _database, {final Now _now = DateTime.now
     required CalendarDate date,
     required int odometer,
     required String details,
-  }) => _database.runTx((session) async {
+  }) => _write((session) async {
     if (!await _validate(session, vehicleId: vehicleId, date: date, odometer: odometer)) {
       return null;
     }
-    final Result rows;
-    try {
-      rows = await session.execute(
-        Sql.named('''
+    final rows = await session.execute(
+      Sql.named('''
 INSERT INTO services (id, owner_id, vehicle_id, date, odometer, details, created_at, updated_at)
 SELECT @id:uuid, owner_id, id, @date:date, @odometer:int4, @details:text, @now:timestamp, @now:timestamp
 FROM vehicles
 WHERE id = @vehicle_id:uuid
 RETURNING *
 '''),
-        parameters: {
-          'id': id,
-          'vehicle_id': vehicleId,
-          'date': date.toDateTime(),
-          'odometer': odometer,
-          'details': details,
-          'now': _now(),
-        },
-      );
-    } on UniqueViolationException {
-      throw DuplicateId();
-    }
+      parameters: {
+        'id': id,
+        'vehicle_id': vehicleId,
+        'date': date.toDateTime(),
+        'odometer': odometer,
+        'details': details,
+        'now': _now(),
+      },
+    );
     return rows.isEmpty ? null : ServiceRecord.fromRow(rows.single);
   });
 
@@ -59,7 +55,7 @@ ORDER BY date DESC
     required CalendarDate date,
     required int odometer,
     String? details,
-  }) => _database.runTx((session) async {
+  }) => _write((session) async {
     final existing = await session.execute(
       Sql.named('''
 SELECT vehicle_id
@@ -101,6 +97,23 @@ RETURNING *
     );
     return rows.isEmpty ? null : ServiceRecord.fromRow(rows.single);
   });
+
+  Future<ServiceRecord?> _write(Future<ServiceRecord?> Function(TxSession) action) async {
+    try {
+      return await _database.runTx(action);
+    } on UniqueViolationException catch (error) {
+      switch (error.constraintName) {
+        case 'services_vehicle_date_key':
+          throw DuplicateServiceDate();
+        case 'services_pkey':
+        case 'services_owner_id_id_key':
+        case 'services_owner_id_vehicle_id_id_key':
+          throw DuplicateId();
+        default:
+          rethrow;
+      }
+    }
+  }
 
   Future<bool> _validate(
     TxSession session, {

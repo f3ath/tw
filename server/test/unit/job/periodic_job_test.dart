@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
-import 'package:test/test.dart';
 import 'package:server/src/job/periodic_job.dart';
 import 'package:server/src/log/log.dart';
+import 'package:test/test.dart';
 
 void main() {
   test('runs at the configured interval and stops cleanly', () {

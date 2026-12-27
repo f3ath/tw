@@ -1,10 +1,11 @@
 import 'package:json_api/client.dart' show RequestFailure;
 import 'package:shared/api.dart';
-import 'package:shared/time.dart';
 import 'package:shared/resource_id.dart';
+import 'package:shared/time.dart';
 import 'package:test/test.dart';
 
 import 'harness.dart';
+import 'throws_conflict.dart';
 
 void main() {
   final harness = TestHarness();
@@ -153,7 +154,7 @@ void main() {
     expect(await client.listVehicles(), isEmpty);
   });
 
-  test('return a generic conflict for duplicate IDs within and across tenants', () async {
+  test('return an ID conflict for duplicate IDs within and across tenants', () async {
     final owner = await harness.login();
     final other = await harness.login();
     final id = 'a${ResourceId.generate().substring(1)}';
@@ -162,11 +163,7 @@ void main() {
     for (final client in [owner, other]) {
       await expectLater(
         client.createVehicle(id: id.toUpperCase(), name: 'Corolla', manufactureDate: manufactured),
-        throwsA(
-          isA<RequestFailure>()
-              .having((failure) => failure.rawResponse.httpResponse.statusCode, 'status code', 409)
-              .having((failure) => failure.rawResponse.document, 'document', isNull),
-        ),
+        throwsConflict(ErrorCode.duplicateVehicleId, '/data/id'),
       );
     }
     await expectLater(other.fetchVehicle(id), throwsStatusCode(404));

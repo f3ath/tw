@@ -51,7 +51,7 @@ LEFT JOIN LATERAL (
     SELECT service.id, service.vehicle_id, service.date, service.odometer, service.details
     FROM services AS service
     WHERE service.vehicle_id = vehicle.id
-    ORDER BY service.date DESC, service.odometer DESC, service.created_at DESC, service.id DESC
+    ORDER BY service.date DESC
     LIMIT 1
 ) AS last_service ON TRUE
 ORDER BY vehicle.created_at

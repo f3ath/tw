@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:app/app/create_conflict.dart';
-import 'package:flutter_test/flutter_test.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('FormSubmissionController', () {

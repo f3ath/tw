@@ -55,7 +55,7 @@ LEFT JOIN LATERAL (
     FROM service_operations AS operation
     JOIN services AS service ON service.id = operation.service_id
     WHERE operation.schedule_id = schedule.id
-    ORDER BY service.date DESC, service.odometer DESC, service.created_at DESC, service.id DESC
+    ORDER BY service.date DESC
     LIMIT 1
 ) AS performed ON TRUE
 WHERE schedule.vehicle_id = @vehicle_id:uuid
