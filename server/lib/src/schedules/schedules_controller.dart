@@ -98,4 +98,3 @@ class SchedulesController(final SchedulesTDAOProvider _ownedSchedules, final Uri
         attributes['is_archived'] is bool;
   }
 }
-
