@@ -11,7 +11,6 @@ import 'package:server/src/auth/session_resource.dart';
 import 'package:server/src/auth/sessions_dao.dart';
 import 'package:server/src/auth/token_hash.dart';
 import 'package:server/src/http/responses.dart';
-import 'package:server/src/json_api/base_controller.dart';
 import 'package:server/src/users/user_resource.dart';
 import 'package:server/src/users/users_dao.dart';
 

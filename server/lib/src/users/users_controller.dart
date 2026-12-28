@@ -3,7 +3,6 @@ import 'package:json_api/document.dart';
 import 'package:json_api/routing.dart';
 import 'package:json_api/server.dart';
 import 'package:server/src/auth/request_ext.dart';
-import 'package:server/src/json_api/base_controller.dart';
 import 'package:server/src/users/user_resource.dart';
 import 'package:server/src/users/users_dao.dart';
 

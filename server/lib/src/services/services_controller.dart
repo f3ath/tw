@@ -5,7 +5,6 @@ import 'package:json_api/server.dart';
 import 'package:server/src/auth/request_ext.dart';
 import 'package:server/src/db/duplicate_id.dart';
 import 'package:server/src/db/invalid_record.dart';
-import 'package:server/src/json_api/base_controller.dart';
 import 'package:server/src/json_api/errors.dart';
 import 'package:server/src/services/duplicate_service_date.dart';
 import 'package:server/src/services/operation_resource.dart';
