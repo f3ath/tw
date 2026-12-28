@@ -52,3 +52,10 @@ Response resourceIdMismatch() => conflictResponse(
   detail: 'The resource ID must match the ID in the request URL.',
   pointer: '/data/id',
 );
+
+Response duplicateResourceIdConflict(String code, String resource) => conflictResponse(
+  code: code,
+  title: 'Duplicate $resource ID',
+  detail: 'This $resource ID is already in use. Use a different ID for a new $resource.',
+  pointer: '/data/id',
+);
