@@ -30,8 +30,21 @@ class VehiclesController(
 }) extends BaseController {
   @override
   Future<Response> fetchCollection(Request request, Target target) async {
-    final vehicles = await _ownedVehicles(request.userId).fetchAll();
-    return ok(OutboundDataDocument.collection(vehicles.map(VehicleResource.new)));
+    final knownRelationships = {'schedules'};
+    final include = Include.fromUri(request.uri);
+    if (include != null && !knownRelationships.containsAll(include)) {
+      return badRequest();
+    }
+    final vehicles = (await _ownedVehicles(request.userId).fetchAll()).map(VehicleResource.new);
+    if (include == null) {
+      return ok(OutboundDataDocument.collection(vehicles));
+    }
+    final doc = CompoundDocument.collection(vehicles);
+    doc.included.addAll(
+      (await _ownedSchedules(request.userId).fetchByVehicleIds(vehicles.map((it) => it.id)))
+          .map(ScheduleResource.new),
+    );
+    return ok(doc);
   }
 
   @override
@@ -131,7 +144,7 @@ class VehiclesController(
       };
 
   Future<Response> _fetchSchedules(Request request, String vehicleId) async {
-    if (Include.fromUri(request.uri).isNotEmpty) return badRequest();
+    if (Include.fromUri(request.uri) != null) return badRequest();
     final userId = request.userId;
     final vehicle = await _ownedVehicles(userId).fetchById(id: vehicleId);
     if (vehicle == null) return notFound();
@@ -142,14 +155,14 @@ class VehiclesController(
 
   Future<Response> _fetchServices(Request request, String vehicleId) async {
     final include = Include.fromUri(request.uri);
-    final emptyInclude = include.length == 1 && include.single.isEmpty;
+    final emptyInclude = include == null || include.isEmpty;
     if (!emptyInclude && include.any((path) => path != 'operations')) return badRequest();
 
     final userId = request.userId;
     if (!await _ownedVehicles(userId).existsById(id: vehicleId)) return notFound();
 
     final services = await _ownedServices(userId).fetchByVehicleId(vehicleId: vehicleId);
-    if (include.isEmpty) {
+    if (emptyInclude) {
       return ok(OutboundDataDocument.collection(services.map(ServiceResource.new)));
     }
     final operations = emptyInclude

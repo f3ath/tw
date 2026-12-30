@@ -19,6 +19,109 @@ void main() {
     await harness.stopServer();
   });
 
+  group('Creation', () {
+    test('Client-generated IDs are supported', () async {
+      final client = await harness.login();
+      final id = ResourceId.generate();
+      final created = await client.createVehicle(
+        id: id,
+        name: 'Civic',
+        manufactureDate: manufactured,
+      );
+
+      expect(created.id, id);
+      expect((await client.fetchVehicle(id)).name, 'Civic');
+      expect((await client.listVehicles()).single.id, id);
+    });
+
+    test('Multiline details are preserved', () async {
+      final client = await harness.login();
+      const details = '## Engine\n- Oil\n  - 0W-20\n';
+      final created = await client.createVehicle(
+        name: 'Civic',
+        manufactureDate: manufactured,
+        details: details,
+      );
+
+      expect(created.details, details);
+      expect((await client.fetchVehicle(created.id)).details, details);
+      expect((await client.listVehicles()).single.details, details);
+    });
+
+    test('persist an uppercase vehicle ID in the database output format', () async {
+      final client = await harness.login();
+      final id = 'a${ResourceId.generate().substring(1)}';
+      final created = await client.createVehicle(
+        id: id.toUpperCase(),
+        name: 'Civic',
+        manufactureDate: manufactured,
+      );
+
+      expect(created.id, id);
+      final fetched = await client.fetchVehicle(id);
+      expect(fetched.name, 'Civic');
+    });
+
+    test('concurrent vehicle creates with the same ID have one winner', () async {
+      final client = await harness.login();
+      final otherHarness = TestHarness();
+      addTearDown(otherHarness.stopServer);
+      await otherHarness.startServer();
+      final other = await otherHarness.login(email: (await client.fetchCurrentUser())!.email);
+      final id = ResourceId.generate();
+
+      final results = await Future.wait([
+        for (final writer in [client, other])
+          writer
+              .createVehicle(id: id, name: 'Civic', manufactureDate: manufactured)
+              .then<Object>((vehicle) => vehicle, onError: (Object error) => error),
+      ]);
+
+      expect(results.whereType<Vehicle>().single.id, id);
+      expect(results.whereType<RequestFailure>().single.rawResponse.httpResponse.statusCode, 409);
+      expect((await client.listVehicles()).single.id, id);
+    });
+
+    test('reject vehicle IDs outside the hyphenated UUID v4 format', () async {
+      final client = await harness.login();
+      const validId = '12345678-abcd-4abc-8abc-1234567890ab';
+      for (final id in [
+        '',
+        'not-a-uuid',
+        validId.replaceAll('-', ''),
+        '12345678-abcd-7abc-8abc-1234567890ab',
+        '12345678-abcd-4abc-7abc-1234567890ab',
+        '$validId\n',
+      ]) {
+        await expectLater(
+          client.createVehicle(id: id, name: 'Civic', manufactureDate: manufactured),
+          throwsStatusCode(400),
+          reason: 'Rejected ID: ${id.codeUnits}',
+        );
+      }
+      expect(await client.listVehicles(), isEmpty);
+    });
+
+    test('return an ID conflict for duplicate IDs within and across tenants', () async {
+      final owner = await harness.login();
+      final other = await harness.login();
+      final id = 'a${ResourceId.generate().substring(1)}';
+      await owner.createVehicle(id: id, name: 'Civic', manufactureDate: manufactured);
+
+      for (final client in [owner, other]) {
+        await expectLater(
+          client.createVehicle(id: id.toUpperCase(), name: 'Corolla', manufactureDate: manufactured),
+          throwsConflict(ErrorCode.duplicateVehicleId, '/data/id'),
+        );
+      }
+      await expectLater(other.fetchVehicle(id), throwsStatusCode(404));
+      expect(await other.listVehicles(), isEmpty);
+      expect((await owner.listVehicles()).single.id, id);
+      expect((await owner.fetchVehicle(id)).name, 'Civic');
+    });
+
+  });
+
   test('mileage units can be changed in both directions and omitted on updates', () async {
     final client = await harness.login();
     final vehicle = await client.createVehicle(name: 'Civic', manufactureDate: manufactured);
@@ -73,20 +176,6 @@ void main() {
     });
   }
 
-  test('creating a vehicle preserves multiline details', () async {
-    final client = await harness.login();
-    const details = '## Engine\n- Oil\n  - 0W-20\n';
-    final created = await client.createVehicle(
-      name: 'Civic',
-      manufactureDate: manufactured,
-      details: details,
-    );
-
-    expect(created.details, details);
-    expect((await client.fetchVehicle(created.id)).details, details);
-    expect((await client.listVehicles()).single.details, details);
-  });
-
   test('vehicle updates preserve details until explicitly replaced or cleared', () async {
     final client = await harness.login();
     final vehicle = await client.createVehicle(
@@ -107,90 +196,7 @@ void main() {
     expect((await client.fetchVehicle(id)).details, isEmpty);
   });
 
-  test('persist an explicit vehicle ID', () async {
-    final client = await harness.login();
-    final id = ResourceId.generate();
-    final created = await client.createVehicle(
-      id: id,
-      name: 'Civic',
-      manufactureDate: manufactured,
-    );
 
-    expect(created.id, id);
-    expect((await client.fetchVehicle(id)).name, 'Civic');
-    expect((await client.listVehicles()).single.id, id);
-  });
-
-  test('persist an uppercase vehicle ID in the database output format', () async {
-    final client = await harness.login();
-    final id = 'a${ResourceId.generate().substring(1)}';
-    final created = await client.createVehicle(
-      id: id.toUpperCase(),
-      name: 'Civic',
-      manufactureDate: manufactured,
-    );
-
-    expect(created.id, id);
-    expect((await client.fetchVehicle(id)).name, 'Civic');
-  });
-
-  test('reject vehicle IDs outside the hyphenated UUID v4 format', () async {
-    final client = await harness.login();
-    const validId = '12345678-abcd-4abc-8abc-1234567890ab';
-    for (final id in [
-      '',
-      'not-a-uuid',
-      validId.replaceAll('-', ''),
-      '12345678-abcd-7abc-8abc-1234567890ab',
-      '12345678-abcd-4abc-7abc-1234567890ab',
-      '$validId\n',
-    ]) {
-      await expectLater(
-        client.createVehicle(id: id, name: 'Civic', manufactureDate: manufactured),
-        throwsStatusCode(400),
-        reason: 'Rejected ID: ${id.codeUnits}',
-      );
-    }
-    expect(await client.listVehicles(), isEmpty);
-  });
-
-  test('return an ID conflict for duplicate IDs within and across tenants', () async {
-    final owner = await harness.login();
-    final other = await harness.login();
-    final id = 'a${ResourceId.generate().substring(1)}';
-    await owner.createVehicle(id: id, name: 'Civic', manufactureDate: manufactured);
-
-    for (final client in [owner, other]) {
-      await expectLater(
-        client.createVehicle(id: id.toUpperCase(), name: 'Corolla', manufactureDate: manufactured),
-        throwsConflict(ErrorCode.duplicateVehicleId, '/data/id'),
-      );
-    }
-    await expectLater(other.fetchVehicle(id), throwsStatusCode(404));
-    expect(await other.listVehicles(), isEmpty);
-    expect((await owner.listVehicles()).single.id, id);
-    expect((await owner.fetchVehicle(id)).name, 'Civic');
-  });
-
-  test('concurrent vehicle creates with the same ID have one winner', () async {
-    final client = await harness.login();
-    final otherHarness = TestHarness();
-    addTearDown(otherHarness.stopServer);
-    await otherHarness.startServer();
-    final other = await otherHarness.login(email: (await client.fetchCurrentUser())!.email);
-    final id = ResourceId.generate();
-
-    final results = await Future.wait([
-      for (final writer in [client, other])
-        writer
-            .createVehicle(id: id, name: 'Civic', manufactureDate: manufactured)
-            .then<Object>((vehicle) => vehicle, onError: (Object error) => error),
-    ]);
-
-    expect(results.whereType<Vehicle>().single.id, id);
-    expect(results.whereType<RequestFailure>().single.rawResponse.httpResponse.statusCode, 409);
-    expect((await client.listVehicles()).single.id, id);
-  });
 
   test('save edited vehicle fields while preserving its ID', () async {
     final client = await harness.login();

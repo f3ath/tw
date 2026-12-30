@@ -362,7 +362,7 @@ packages:
     description:
       path: "."
       ref: v9
-      resolved-ref: c2bc3666e6a4f2c34cedd66d1315da7d04ad6908
+      resolved-ref: "4ffe8e4d273c8fb3bea4e6db90b3f9baae0f65c9"
       url: "https://github.com/f3ath/json-api-dart"
     source: git
     version: "9.0.0-alpha.9"
@@ -578,10 +578,10 @@ packages:
     dependency: transitive
     description:
       name: postgres
-      sha256: "9a9f2cfae799df24f16dae063412a1278540aa174b55a5d011b23f809faaea89"
+      sha256: d718f789ba002c9ba3eee64727364fcd2f5b2b0ce386afe7022f33e2ab0e00a4
       url: "https://pub.dev"
     source: hosted
-    version: "3.8.0"
+    version: "3.9.0"
   pub_semver:
     dependency: transitive
     description:

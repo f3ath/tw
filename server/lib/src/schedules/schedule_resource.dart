@@ -40,7 +40,7 @@ class ScheduleResource(ScheduleRecord record) extends Resource {
         services.putIfAbsent(performed.id, () => ServiceResource(performed));
       }
     }
-    return OutboundDataDocument.collection(schedules)..included.addAll(services.values);
+    return CompoundDocument.collection(schedules)..included.addAll(services.values);
   }
 
   static Map<String, Object> _nextDueAttributes(

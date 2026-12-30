@@ -18,7 +18,7 @@ class ServiceResource(ServiceRecord record) extends Resource {
 class ServicesWithOperationsDocument(
   Iterable<ServiceRecord> services,
   List<OperationRecord>? operations,
-) extends OutboundDataDocument {
+) extends CompoundDocument {
   this
     : super.collection(
         operations == null

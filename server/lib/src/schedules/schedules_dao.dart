@@ -66,6 +66,18 @@ ORDER BY schedule.created_at
     return rows.map(ScheduleRecord.fromRow).toList();
   }
 
+  Future<List<ScheduleRecord>> fetchByVehicleIds(Iterable<String> vehicleIds) async {
+    final rows = await _database.execute(
+      Sql.named('''
+SELECT *
+FROM schedules
+WHERE vehicle_id = ANY(@vehicle_ids::uuid[])
+'''),
+      parameters: {'vehicle_ids': vehicleIds.toList()},
+    );
+    return rows.map(ScheduleRecord.fromRow).toList();
+  }
+
   Future<ScheduleRecord?> fetchById({required String id}) async {
     final rows = await _database.execute(
       Sql.named('''
