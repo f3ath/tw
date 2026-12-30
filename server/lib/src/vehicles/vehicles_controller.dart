@@ -31,7 +31,7 @@ class VehiclesController(
 }) extends BaseController {
   @override
   Future<Response> fetchCollection(Request request, Target target) async {
-    final knownRelationships = {'schedules'};
+    final knownRelationships = {'schedules', 'services'};
     final include = Include.fromUri(request.uri);
     if (include != null && !knownRelationships.containsAll(include)) {
       return badRequest();
@@ -41,10 +41,16 @@ class VehiclesController(
       return ok(OutboundDataDocument.collection(vehicles));
     }
     final doc = CompoundDocument.collection(vehicles);
-    doc.included.addAll(
-      (await _ownedSchedules(request.userId).fetchByVehicleIds(vehicles.map((it) => it.id)))
-          .map(ScheduleResource.new),
-    );
+    if (include.contains('schedules')) {
+      doc.included.addAll(
+        (await _ownedSchedules(request.userId).fetchAll()).map(ScheduleResource.new),
+      );
+    }
+    if (include.contains('services')) {
+      doc.included.addAll(
+        (await _ownedServices(request.userId).fetchAll()).map(ServiceResource.new),
+      );
+    }
     return ok(doc);
   }
 

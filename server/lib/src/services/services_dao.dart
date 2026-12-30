@@ -50,6 +50,16 @@ ORDER BY date DESC
     return rows.map(ServiceRecord.fromRow).toList();
   }
 
+  Future<List<ServiceRecord>> fetchAll() async {
+    final rows = await _database.execute(
+      Sql.named('''
+SELECT *
+FROM services
+'''),
+    );
+    return rows.map(ServiceRecord.fromRow).toList();
+  }
+
   Future<ServiceRecord?> update({
     required String id,
     required CalendarDate date,

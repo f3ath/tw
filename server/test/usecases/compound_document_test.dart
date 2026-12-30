@@ -25,10 +25,12 @@ void main() {
     late TwApiClient client;
     late VehicleRecord civic;
     late ScheduleRecord oil;
+    late ServiceRecord service;
     setUp(() async {
       client = await harness.login();
       civic = await client.createVehicle(name: 'Civic', manufactureDate: manufactured);
       oil = await client.createSchedule(civic.id, name: 'Oil', intervalDistance: 3000);
+      service = await client.createService(civic.id, date: CalendarDate(2021, 5, 1), odometer: 10000);
     });
 
     test('Empty included list', () async {
@@ -63,11 +65,11 @@ void main() {
       final result = await client.api.fetchCollection(
         ResourceType.vehicles,
         query: [
-          Include(['schedules']),
+          Include(['services']),
         ],
       );
       expect(result.collection.single.id, civic.id);
-      expect(result.included.single.id, oil.id);
+      expect(result.included.single.id, service.id);
     });
   });
 }

@@ -146,7 +146,10 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
 
   /// Services
 
-  Future<List<ServiceRecord>> listServices(String vehicleId, {bool includeOperations = false}) async {
+  Future<List<ServiceRecord>> listServices(
+    String vehicleId, {
+    bool includeOperations = false,
+  }) async {
     final response = await api.fetchRelatedCollection(
       ResourceType.vehicles,
       vehicleId,
@@ -299,11 +302,10 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
     return resource.toVehicle();
   }
 
-  Future<List<VehicleRecord>> listVehicles({Iterable<QueryEncodable> query = const []}) async =>
-      (await api.fetchCollection(
-        ResourceType.vehicles,
-        query: query,
-      )).collection.map((it) => it.toVehicle()).toList();
+  Future<List<VehicleRecord>> listVehicles() async =>
+      (await api.fetchCollection(ResourceType.vehicles)).collection
+          .map((it) => it.toVehicle())
+          .toList();
 
   Future<VehicleRecord> fetchVehicle(String id) async =>
       (await api.fetchResource(ResourceType.vehicles, id)).resource.toVehicle();
