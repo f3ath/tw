@@ -2,7 +2,7 @@ import 'package:shared/model.dart';
 
 /// Outbound port to call server API
 abstract interface class AuthApi {
-  Future<User?> restoreSession();
+  Future<UserRecord?> restoreSession();
 
   Future<void> saveSession();
 
@@ -11,5 +11,5 @@ abstract interface class AuthApi {
 
   Future<void> logout();
 
-  Future<User?> getCurrentUser();
+  Future<UserRecord?> getCurrentUser();
 }

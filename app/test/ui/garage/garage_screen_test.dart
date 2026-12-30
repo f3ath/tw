@@ -20,7 +20,7 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final vehicle = Vehicle(
+      final vehicle = VehicleRecord(
         'vehicle-id',
         name: 'Civic',
         manufactureDate: CalendarDate(2008),
@@ -40,7 +40,7 @@ void main() {
     });
 
     testWidgets('shows vehicle age using the injected clock', (tester) async {
-      final vehicle = Vehicle(
+      final vehicle = VehicleRecord(
         'vehicle-id',
         name: 'Civic',
         manufactureDate: CalendarDate(2008, 10, 15),
@@ -55,7 +55,7 @@ void main() {
     testWidgets('shows overdue and due-soon schedules above the matching vehicle details', (
       tester,
     ) async {
-      final vehicle = Vehicle(
+      final vehicle = VehicleRecord(
         'vehicle-id',
         name: 'Civic',
         manufactureDate: CalendarDate(2008),
@@ -66,7 +66,7 @@ void main() {
       final harness = Harness(initialVehicles: [vehicle, samples.santaFe]);
       harness.scheduleRepo.schedules.addAll({
         'brakes': dueTomorrow('brakes', vehicle, 'Brakes', details: 'Check the pads'),
-        'oil': Schedule(
+        'oil': ScheduleRecord(
           id: 'oil',
           vehicleId: vehicle.id,
           name: 'Oil change',
@@ -268,7 +268,7 @@ void main() {
         await form.saveForm();
 
         final id = harness.repo.createIds.single;
-        final saved = Vehicle(
+        final saved = VehicleRecord(
           id,
           name: 'New Car',
           manufactureDate: CalendarDate(2009, 10, 2),
@@ -400,7 +400,7 @@ void main() {
 
       testWidgets('editing a service refreshes the odometer used by due schedules', (tester) async {
         final date = CalendarDate(2009, 10, 14);
-        Vehicle vehicleWithReading(int value) => Vehicle(
+        VehicleRecord vehicleWithReading(int value) => VehicleRecord(
           'vehicle-id',
           name: 'Civic',
           manufactureDate: CalendarDate(2008),
@@ -409,7 +409,7 @@ void main() {
         );
         final vehicle = vehicleWithReading(20000);
         final harness = Harness(initialVehicles: [vehicle]);
-        final service = Service(
+        final service = ServiceRecord(
           'service-id',
           vehicleId: vehicle.id,
           date: date,
@@ -417,7 +417,7 @@ void main() {
           details: '',
         );
         harness.serviceRepo.services[service.id] = service;
-        harness.scheduleRepo.schedules['oil'] = Schedule(
+        harness.scheduleRepo.schedules['oil'] = ScheduleRecord(
           id: 'oil',
           vehicleId: vehicle.id,
           name: 'Oil change',
@@ -610,7 +610,7 @@ void main() {
       await form.saveForm();
 
       final id = harness.serviceRepo.createIds.single;
-      harness.serviceRepo.services[id] = Service(
+      harness.serviceRepo.services[id] = ServiceRecord(
         id,
         vehicleId: vehicle.id,
         date: CalendarDate.today(now: harness.now),
@@ -713,7 +713,7 @@ void main() {
   });
 }
 
-Schedule dueTomorrow(String id, Vehicle vehicle, String name, {String details = ''}) => Schedule(
+ScheduleRecord dueTomorrow(String id, VehicleRecord vehicle, String name, {String details = ''}) => ScheduleRecord(
   id: id,
   vehicleId: vehicle.id,
   name: name,
@@ -743,7 +743,7 @@ Finder expectScheduleAlert(
 void expectUserName(WidgetTester tester, String name) =>
     expect(GarageRobot(tester).userNameText.data, equals(name));
 
-void expectVehiclesVisible(Iterable<Vehicle> vehicles) {
+void expectVehiclesVisible(Iterable<VehicleRecord> vehicles) {
   for (final vehicle in vehicles) {
     final card = find.byKey(GarageScreen.vehicleCardKey(vehicle.id));
     expect(card, findsOneWidget);
@@ -751,7 +751,7 @@ void expectVehiclesVisible(Iterable<Vehicle> vehicles) {
   }
 }
 
-class Harness({Iterable<Vehicle>? initialVehicles}) {
+class Harness({Iterable<VehicleRecord>? initialVehicles}) {
   final repo = stub.InMemoryVehicleRepo(
     initialVehicles: initialVehicles ?? [samples.santaFe, samples.fourRunner],
   );

@@ -9,7 +9,7 @@ import 'package:shared/time.dart';
 class BackendVehicleRepo(final TwApiClient _client, final Cache _cache) implements VehicleRepo {
   static const _garageKey = 'garage';
   @override
-  Future<List<Vehicle>> list() => _cache.read(_garageKey, _client.listVehicles);
+  Future<List<VehicleRecord>> list() => _cache.read(_garageKey, _client.listVehicles);
 
   @override
   Future<void> create({

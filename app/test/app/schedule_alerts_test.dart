@@ -63,8 +63,8 @@ void main() {
   });
 }
 
-Schedule schedule(String name, {CalendarDate? date, int? odometer, bool archived = false}) =>
-    Schedule(
+ScheduleRecord schedule(String name, {CalendarDate? date, int? odometer, bool archived = false}) =>
+    ScheduleRecord(
       id: name,
       vehicleId: 'vehicle-id',
       name: name,

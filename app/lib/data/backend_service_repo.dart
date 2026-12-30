@@ -7,11 +7,11 @@ import 'package:shared/time.dart';
 
 class BackendServiceRepo(final TwApiClient _client) implements ServiceRepo {
   @override
-  Future<List<Service>> list(String vehicleId) =>
+  Future<List<ServiceRecord>> list(String vehicleId) =>
       _client.listServices(vehicleId, includeOperations: true);
 
   @override
-  Future<Service> create(
+  Future<ServiceRecord> create(
     String vehicleId, {
     required String id,
     required CalendarDate date,

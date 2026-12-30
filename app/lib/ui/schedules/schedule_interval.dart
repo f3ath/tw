@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 
 String formatScheduleInterval(
-  Schedule schedule,
+  ScheduleRecord schedule,
   MileageUnit unit,
   MaterialLocalizations localizations,
 ) {

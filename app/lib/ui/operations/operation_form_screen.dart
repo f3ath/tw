@@ -15,7 +15,7 @@ import 'package:shared/resource_id.dart';
 class const OperationFormScreen({
   super.key,
   required final VehicleService vehicleService,
-  final Operation? operation,
+  final OperationRecord? operation,
 }) extends StatefulWidget {
   static const nameFieldKey = ValueKey('operation-name-field');
   static const detailsFieldKey = ValueKey('operation-details-field');
@@ -32,7 +32,7 @@ class const OperationFormScreen({
 class _OperationFormScreenState extends State<OperationFormScreen> {
   late final OperationRepo _repo = AppDependencies.read(context).operationRepo;
   late final ScheduleRepo _scheduleRepo;
-  late final ListViewModel<Schedule> _schedules;
+  late final ListViewModel<ScheduleRecord> _schedules;
   late Future<void> _scheduleLoad;
   late final _changes = Listenable.merge([_submission, _schedules]);
   late final _nameController = TextEditingController(text: widget.operation?.name);
@@ -40,7 +40,7 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
   final _nameFocus = FocusNode();
   late String? _scheduleId = widget.operation?.scheduleId;
 
-  Schedule? get _selectedSchedule {
+  ScheduleRecord? get _selectedSchedule {
     for (final schedule in _schedules.items) {
       if (schedule.id == _scheduleId) return schedule;
     }
@@ -57,7 +57,7 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
   void initState() {
     super.initState();
     _scheduleRepo = AppDependencies.read(context).scheduleRepo;
-    _schedules = ListViewModel<Schedule>(
+    _schedules = ListViewModel<ScheduleRecord>(
       fetch: () => _scheduleRepo.list(widget.vehicleService.vehicle.id),
     );
     _scheduleLoad = _schedules.load();
@@ -112,7 +112,7 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
                     ),
                   ],
                 ),
-              Autocomplete<Schedule>(
+              Autocomplete<ScheduleRecord>(
                 textEditingController: _nameController,
                 focusNode: _nameFocus,
                 displayStringForOption: (schedule) => schedule.name,
@@ -175,8 +175,8 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
 
   Widget _buildScheduleOptions(
     BuildContext context,
-    AutocompleteOnSelected<Schedule> onSelected,
-    Iterable<Schedule> options,
+    AutocompleteOnSelected<ScheduleRecord> onSelected,
+    Iterable<ScheduleRecord> options,
   ) {
     final highlightedIndex = AutocompleteHighlightedOption.of(context);
     return Material(
@@ -212,7 +212,7 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
     conflictMessage: 'This operation may already be saved. Check the operations list.',
   );
 
-  Future<Iterable<Schedule>> _scheduleOptions(TextEditingValue value) async {
+  Future<Iterable<ScheduleRecord>> _scheduleOptions(TextEditingValue value) async {
     await _scheduleLoad;
     if (!mounted || _submission.isSubmitting || _schedules.hasError) return const [];
     final query = value.text.trim().toLowerCase();
@@ -226,7 +226,7 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
     _scheduleLoad = _schedules.load();
   }
 
-  void _selectSchedule(Schedule schedule) {
+  void _selectSchedule(ScheduleRecord schedule) {
     if (_submission.isSubmitting) return;
     setState(() {
       _scheduleId = schedule.id;

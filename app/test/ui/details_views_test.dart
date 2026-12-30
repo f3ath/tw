@@ -11,7 +11,7 @@ import 'package:shared/model.dart';
 void main() {
   const details = '## Brakes\n- Check pads';
   final vehicle = samples.santaFe;
-  final schedule = Schedule(
+  final schedule = ScheduleRecord(
     id: 'inspection',
     vehicleId: vehicle.id,
     name: 'Inspection',
@@ -20,14 +20,14 @@ void main() {
     details: details,
   );
 
-  final service = Service(
+  final service = ServiceRecord(
     'service',
     vehicleId: vehicle.id,
     date: samples.santaFeOilService.date,
     odometer: 120000,
     details: details,
   );
-  final operation = Operation(
+  final operation = OperationRecord(
     'operation',
     serviceId: service.id,
     name: 'Inspection',

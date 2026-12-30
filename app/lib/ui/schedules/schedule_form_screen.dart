@@ -8,8 +8,8 @@ import 'package:shared/resource_id.dart';
 
 class const ScheduleFormScreen({
   super.key,
-  required final Vehicle vehicle,
-  final Schedule? schedule,
+  required final VehicleRecord vehicle,
+  final ScheduleRecord? schedule,
 }) extends StatefulWidget {
   static const nameFieldKey = ValueKey('schedule-name-field');
   static const distanceFieldKey = ValueKey('schedule-distance-field');

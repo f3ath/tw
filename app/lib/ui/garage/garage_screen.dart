@@ -151,13 +151,13 @@ class const _GarageActions({
   required final Future<void> Function() reload,
   required final Future<void> Function(String) delete,
 }) {
-  Future<void> openVehicleForm({Vehicle? vehicle}) => openAndRefresh<void>(
+  Future<void> openVehicleForm({VehicleRecord? vehicle}) => openAndRefresh<void>(
     context: context,
     builder: (_) => VehicleFormScreen(now: now, vehicle: vehicle),
     refresh: reload,
   );
 
-  Future<void> handle(VehicleAction action, Vehicle vehicle) => switch (action) {
+  Future<void> handle(VehicleAction action, VehicleRecord vehicle) => switch (action) {
     .edit => openVehicleForm(vehicle: vehicle),
     .delete => _deleteVehicle(vehicle),
     .services => _openServices(vehicle),
@@ -165,7 +165,7 @@ class const _GarageActions({
     .schedules => _openSchedules(vehicle),
   };
 
-  Future<void> _deleteVehicle(Vehicle vehicle) => confirmDeleteAndRefresh(
+  Future<void> _deleteVehicle(VehicleRecord vehicle) => confirmDeleteAndRefresh(
     context: context,
     title: 'Delete vehicle?',
     message: 'Delete "${vehicle.name}"? This cannot be undone.',
@@ -174,20 +174,20 @@ class const _GarageActions({
     errorSnackBarKey: GarageScreen.deleteErrorSnackBarKey,
   );
 
-  Future<void> _openSchedules(Vehicle vehicle) => openAndRefresh<void>(
+  Future<void> _openSchedules(VehicleRecord vehicle) => openAndRefresh<void>(
     context: context,
     builder: (_) => ScheduleScreen(vehicle: vehicle),
     refresh: reload,
   );
 
-  Future<void> _openServices(Vehicle vehicle) => openAndRefresh<void>(
+  Future<void> _openServices(VehicleRecord vehicle) => openAndRefresh<void>(
     context: context,
     builder: (_) => ServiceScreen(vehicle: vehicle),
     refresh: reload,
   );
 
-  Future<void> _openServiceForm(Vehicle vehicle) async {
-    final service = await Navigator.of(context).push<Service>(
+  Future<void> _openServiceForm(VehicleRecord vehicle) async {
+    final service = await Navigator.of(context).push<ServiceRecord>(
       MaterialPageRoute(
         builder: (_) => ServiceFormScreen(
           vehicle: vehicle,

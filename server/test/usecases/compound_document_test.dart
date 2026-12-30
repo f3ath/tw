@@ -23,8 +23,8 @@ void main() {
 
   group('Garage', () {
     late TwApiClient client;
-    late Vehicle civic;
-    late Schedule oil;
+    late VehicleRecord civic;
+    late ScheduleRecord oil;
     setUp(() async {
       client = await harness.login();
       civic = await client.createVehicle(name: 'Civic', manufactureDate: manufactured);

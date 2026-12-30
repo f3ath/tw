@@ -3,7 +3,7 @@ import 'package:shared/model.dart';
 
 class const ServiceInfoText({
   super.key,
-  required final Service service,
+  required final ServiceRecord service,
   required final MileageUnit mileageUnit,
   final TextStyle? style,
 }) extends StatelessWidget {

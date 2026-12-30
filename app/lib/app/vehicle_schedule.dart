@@ -1,6 +1,6 @@
 import 'package:shared/model.dart';
 
-final class VehicleSchedule({required final Vehicle vehicle, required final Schedule schedule}) {
+final class VehicleSchedule({required final VehicleRecord vehicle, required final ScheduleRecord schedule}) {
   this {
     if (schedule.vehicleId != vehicle.id) {
       throw ArgumentError.value(

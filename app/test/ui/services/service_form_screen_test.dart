@@ -342,13 +342,13 @@ void main() {
 }
 
 class Harness({
-  final Vehicle? vehicle,
-  final Service? service,
-  Iterable<Service> initialServices = const [],
+  final VehicleRecord? vehicle,
+  final ServiceRecord? service,
+  Iterable<ServiceRecord> initialServices = const [],
 }) {
   final repo = InMemoryServiceRepo(initialServices: initialServices);
   final _navigatorKey = GlobalKey<NavigatorState>();
-  late Future<Service?> result;
+  late Future<ServiceRecord?> result;
 
   Future<void> pumpForm(WidgetTester tester) async {
     await tester.pumpWidget(
@@ -357,7 +357,7 @@ class Harness({
         child: MaterialApp(navigatorKey: _navigatorKey, home: const Scaffold()),
       ),
     );
-    result = _navigatorKey.currentState!.push<Service>(
+    result = _navigatorKey.currentState!.push<ServiceRecord>(
       MaterialPageRoute(
         builder: (_) => ServiceFormScreen(
           vehicle: vehicle ?? samples.santaFe,

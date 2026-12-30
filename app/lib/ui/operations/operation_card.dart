@@ -4,7 +4,7 @@ import 'package:shared/model.dart';
 
 class const OperationCard({
   super.key,
-  required final Operation operation,
+  required final OperationRecord operation,
   required final ValueChanged<OperationAction> onAction,
 }) extends StatelessWidget {
   static ValueKey<String> menuKey(String id) => ValueKey('operation-menu-$id');

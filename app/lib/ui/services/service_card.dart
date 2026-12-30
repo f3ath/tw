@@ -5,7 +5,7 @@ import 'package:shared/model.dart';
 
 class const ServiceCard({
   super.key,
-  required final Service service,
+  required final ServiceRecord service,
   required final MileageUnit mileageUnit,
   required final ValueChanged<ServiceAction> onAction,
 }) extends StatelessWidget {

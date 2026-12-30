@@ -78,7 +78,7 @@ void main() {
               .then<Object>((vehicle) => vehicle, onError: (Object error) => error),
       ]);
 
-      expect(results.whereType<Vehicle>().single.id, id);
+      expect(results.whereType<VehicleRecord>().single.id, id);
       expect(results.whereType<RequestFailure>().single.rawResponse.httpResponse.statusCode, 409);
       expect((await client.listVehicles()).single.id, id);
     });

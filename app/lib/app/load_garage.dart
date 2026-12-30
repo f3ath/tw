@@ -2,12 +2,12 @@ import 'package:app/app/schedule_repo.dart';
 import 'package:app/app/vehicle_repo.dart';
 import 'package:shared/model.dart';
 
-typedef VehicleWithSchedules = ({Vehicle vehicle, List<Schedule> schedules});
+typedef VehicleWithSchedules = ({VehicleRecord vehicle, List<ScheduleRecord> schedules});
 
 Future<List<VehicleWithSchedules>> loadGarage(VehicleRepo vehicles, ScheduleRepo schedules) async {
-  Future<VehicleWithSchedules> loadVehicle(Vehicle vehicle) async {
+  Future<VehicleWithSchedules> loadVehicle(VehicleRecord vehicle) async {
     final items = await schedules.list(vehicle.id);
-    return (vehicle: vehicle, schedules: List<Schedule>.unmodifiable(items));
+    return (vehicle: vehicle, schedules: List<ScheduleRecord>.unmodifiable(items));
   }
 
   final items = await vehicles.list();

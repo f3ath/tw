@@ -11,7 +11,7 @@ import 'throws_conflict.dart';
 void main() {
   final harness = TestHarness();
   late TwApiClient client;
-  late Vehicle vehicle;
+  late VehicleRecord vehicle;
 
   setUp(() async {
     await harness.startServer();
@@ -23,7 +23,7 @@ void main() {
     await harness.stopServer();
   });
 
-  Future<Schedule> createSchedule() =>
+  Future<ScheduleRecord> createSchedule() =>
       client.createSchedule(vehicle.id, name: 'Oil', intervalDistance: 5000, intervalMonths: 6);
 
   test(

@@ -21,7 +21,7 @@ void main() {
 
     test('matches by vehicle ID rather than instance identity', () {
       final original = samples.santaFe;
-      final vehicle = Vehicle(
+      final vehicle = VehicleRecord(
         original.id,
         name: 'Updated vehicle name',
         manufactureDate: original.manufactureDate,

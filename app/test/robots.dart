@@ -420,7 +420,7 @@ class OperationRobot(super.tester) extends TestRobot {
     await tester.pumpAndSettle();
   }
 
-  Service get selectedService =>
+  ServiceRecord get selectedService =>
       tester.widget<OperationScreen>(findOperationScreen).vehicleService.service;
   final findVehicleNameText = find.byKey(OperationScreen.vehicleNameTextKey);
   final findServiceDateText = find.byKey(ServiceInfoText.serviceInfoTextKey);

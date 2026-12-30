@@ -3,10 +3,10 @@ import 'package:shared/resource_id.dart';
 import 'package:shared/time.dart';
 
 final class SampleGarage {
-  final Vehicle vehicle;
-  final List<Schedule> schedules;
-  final List<Service> services;
-  final List<Operation> operations;
+  final VehicleRecord vehicle;
+  final List<ScheduleRecord> schedules;
+  final List<ServiceRecord> services;
+  final List<OperationRecord> operations;
 
   const new _(this.vehicle, this.schedules, this.services, this.operations);
 
@@ -36,7 +36,7 @@ final class SampleGarage {
       ),
     ];
     final latest = history.last.service;
-    final vehicle = Vehicle(
+    final vehicle = VehicleRecord(
       vehicleId,
       name: 'My Toyota (Sample)',
       manufactureDate: CalendarDate(today.year - 8),
@@ -53,9 +53,9 @@ final class SampleGarage {
 }
 
 final class const _MaintenanceEntry(
-  final Schedule schedule,
-  final Service service,
-  final Operation operation,
+  final ScheduleRecord schedule,
+  final ServiceRecord service,
+  final OperationRecord operation,
 ) {
   factory generate(
     String vehicleId,
@@ -66,14 +66,14 @@ final class const _MaintenanceEntry(
   }) {
     final scheduleId = ResourceId.generate();
     final serviceId = ResourceId.generate();
-    final operation = Operation(
+    final operation = OperationRecord(
       ResourceId.generate(),
       serviceId: serviceId,
       scheduleId: scheduleId,
       name: name,
       details: '',
     );
-    final service = Service(
+    final service = ServiceRecord(
       serviceId,
       vehicleId: vehicleId,
       date: date,
@@ -81,7 +81,7 @@ final class const _MaintenanceEntry(
       details: name,
       operations: List.unmodifiable([operation]),
     );
-    final schedule = Schedule(
+    final schedule = ScheduleRecord(
       id: scheduleId,
       vehicleId: vehicleId,
       name: name,

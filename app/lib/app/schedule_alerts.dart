@@ -16,7 +16,7 @@ class const ScheduleAlert(final String name, final ScheduleMetric metric, final 
 }
 
 List<ScheduleAlert> scheduleAlerts(
-  Iterable<Schedule> schedules, {
+  Iterable<ScheduleRecord> schedules, {
   required CalendarDate today,
   required int? odometer,
 }) {
@@ -29,7 +29,7 @@ List<ScheduleAlert> scheduleAlerts(
   return List.unmodifiable(alerts);
 }
 
-ScheduleAlert? _alertFor(Schedule schedule, CalendarDate today, int? odometer) {
+ScheduleAlert? _alertFor(ScheduleRecord schedule, CalendarDate today, int? odometer) {
   const dueSoonDays = 30;
   const dueSoonDistance = 500;
   final due = schedule.nextDue;

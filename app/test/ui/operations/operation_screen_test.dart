@@ -60,7 +60,7 @@ void main() {
     }
 
     for (final initialOperations in [
-      <Operation>[],
+      <OperationRecord>[],
       [samples.tireRotationOperation],
     ]) {
       testWidgets('shows an empty state with ${initialOperations.length} unrelated operations', (
@@ -158,7 +158,7 @@ void main() {
         initialOperations: [samples.oilChangeOperation, samples.brakeInspectionOperation],
       );
       final schedule = samples.oilChange;
-      harness.scheduleRepo.schedules[schedule.id] = Schedule(
+      harness.scheduleRepo.schedules[schedule.id] = ScheduleRecord(
         id: schedule.id,
         vehicleId: schedule.vehicleId,
         name: 'Updated oil change',
@@ -471,7 +471,7 @@ void main() {
         await form.saveForm();
 
         final id = harness.repo.createIds.single;
-        final saved = Operation(
+        final saved = OperationRecord(
           id,
           serviceId: samples.santaFeOilService.id,
           scheduleId: samples.oilChange.id,
@@ -547,7 +547,7 @@ void main() {
   });
 }
 
-void expectOperationsVisible(WidgetTester tester, Iterable<Operation> operations) {
+void expectOperationsVisible(WidgetTester tester, Iterable<OperationRecord> operations) {
   final robot = OperationRobot(tester);
   for (final operation in operations) {
     final card = robot.findOperationCard(operation.id);
@@ -565,9 +565,9 @@ void expectOperationsVisible(WidgetTester tester, Iterable<Operation> operations
 }
 
 class Harness({
-  required final Vehicle vehicle,
-  required final Service service,
-  final Iterable<Operation> initialOperations = const [],
+  required final VehicleRecord vehicle,
+  required final ServiceRecord service,
+  final Iterable<OperationRecord> initialOperations = const [],
 }) {
   final serviceRepo = InMemoryServiceRepo(initialServices: [service]);
   final scheduleRepo = InMemoryScheduleRepo(initialSchedules: samples.sampleSchedules);

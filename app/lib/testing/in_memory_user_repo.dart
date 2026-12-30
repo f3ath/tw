@@ -1,15 +1,15 @@
 import 'package:app/app/user_repo.dart';
 import 'package:shared/model.dart';
 
-class InMemoryUserRepo(User initialUser) implements UserRepo {
-  User _user = initialUser;
+class InMemoryUserRepo(UserRecord initialUser) implements UserRepo {
+  UserRecord _user = initialUser;
 
-  User get user => _user;
+  UserRecord get user => _user;
 
   @override
-  Future<User> update(String id, {required bool sampleGaragePromptDisabled}) async {
+  Future<UserRecord> update(String id, {required bool sampleGaragePromptDisabled}) async {
     if (id != _user.id) throw StateError('User not found');
-    _user = User(
+    _user = UserRecord(
       id,
       name: _user.name,
       email: _user.email,

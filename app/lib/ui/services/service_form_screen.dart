@@ -10,8 +10,8 @@ import 'package:shared/time.dart';
 
 class const ServiceFormScreen({
   super.key,
-  required final Vehicle vehicle,
-  final Service? service,
+  required final VehicleRecord vehicle,
+  final ServiceRecord? service,
   final Now now = DateTime.now,
   final VoidCallback? onViewHistory,
 }) extends StatefulWidget {
@@ -124,7 +124,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
           ),
   );
 
-  Future<Service?> _persistService() async {
+  Future<ServiceRecord?> _persistService() async {
     final service = widget.service;
     if (service == null) {
       return _repo.create(

@@ -277,9 +277,9 @@ void main() {
 }
 
 class Harness({
-  required final Vehicle vehicle,
-  final Schedule? schedule,
-  Iterable<Schedule> initialSchedules = const [],
+  required final VehicleRecord vehicle,
+  final ScheduleRecord? schedule,
+  Iterable<ScheduleRecord> initialSchedules = const [],
 }) {
   final repo = InMemoryScheduleRepo(initialSchedules: initialSchedules);
   final _navigatorKey = GlobalKey<NavigatorState>();

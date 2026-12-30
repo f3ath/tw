@@ -22,7 +22,7 @@ void main() {
 
     final schedule = resource.toSchedule(included: [unrelatedService, service]);
 
-    expect(schedule.lastPerformed, isA<Service>().having((value) => value.id, 'id', service.id));
+    expect(schedule.lastPerformed, isA<ServiceRecord>().having((value) => value.id, 'id', service.id));
     expect(schedule.nextDue, isNull);
   });
 

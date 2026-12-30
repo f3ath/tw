@@ -4,7 +4,7 @@ import 'package:shared/src/api/resource_type.dart';
 import 'package:shared/time.dart';
 
 extension ModelResource on Resource {
-  Vehicle toVehicle() => Vehicle(
+  VehicleRecord toVehicle() => VehicleRecord(
     id,
     name: attributes['name'] as String,
     details: attributes['details'] as String? ?? '',
@@ -22,19 +22,19 @@ extension ModelResource on Resource {
     },
   );
 
-  User toUser() => User(
+  UserRecord toUser() => UserRecord(
     id,
     name: attributes['name'] as String,
     email: attributes['email'] as String,
     sampleGaragePromptDisabled: attributes['sample_garage_prompt_disabled'] as bool? ?? false,
   );
 
-  Session toSession() {
+  SessionRecord toSession() {
     final redirect = attributes['redirect'];
-    return Session(id, completionUri: redirect is String ? Uri.parse(redirect) : null);
+    return SessionRecord(id, completionUri: redirect is String ? Uri.parse(redirect) : null);
   }
 
-  Service toService({List<Operation> operations = const []}) => Service(
+  ServiceRecord toService({List<OperationRecord> operations = const []}) => ServiceRecord(
     id,
     vehicleId: one('vehicle')!.single.id,
     date:
@@ -44,12 +44,12 @@ extension ModelResource on Resource {
     operations: operations,
   );
 
-  Schedule toSchedule({Iterable<Resource> included = const []}) {
+  ScheduleRecord toSchedule({Iterable<Resource> included = const []}) {
     final serviceId = one('lastPerformed')?.singleOrNull?.id;
     final service = included
         .where((resource) => resource.type == ResourceType.services && resource.id == serviceId)
         .firstOrNull;
-    return Schedule(
+    return ScheduleRecord(
       id: id,
       vehicleId: relationships['vehicle']!.single.id,
       name: attributes['name'] as String,
@@ -62,7 +62,7 @@ extension ModelResource on Resource {
     );
   }
 
-  Operation toOperation() => Operation(
+  OperationRecord toOperation() => OperationRecord(
     id,
     serviceId: one('service')!.single.id,
     name: attributes['name'] as String,

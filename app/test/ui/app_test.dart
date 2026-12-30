@@ -74,7 +74,7 @@ TwApp _emptyApp({AuthService? authService, InMemoryUserRepo? userRepo}) {
 
 void _testSessionFlows() {
   testWidgets('opens the garage when startup restores a user', (tester) async {
-    final restoredUser = Completer<User?>();
+    final restoredUser = Completer<UserRecord?>();
     await tester.pumpWidget(
       _emptyApp(authService: AuthServiceMock()..restoredUser = restoredUser.future),
     );
@@ -105,8 +105,8 @@ void _testSessionFlows() {
     final welcome = WelcomeRobot(tester);
     final garage = GarageRobot(tester);
 
-    final authResult = Completer<User>();
-    const user = User('id', name: 'User Name', email: 'email');
+    final authResult = Completer<UserRecord>();
+    const user = UserRecord('id', name: 'User Name', email: 'email');
     final authService = AuthServiceMock();
     authService.loginResult = authResult.future;
 
@@ -312,14 +312,14 @@ void _testOperationRepository() {
 }
 
 class AuthServiceMock() implements AuthService {
-  Future<User> loginResult = Future.value(User('id', name: 'name', email: 'email'));
-  Future<User?> restoredUser = Future.value();
+  Future<UserRecord> loginResult = Future.value(UserRecord('id', name: 'name', email: 'email'));
+  Future<UserRecord?> restoredUser = Future.value();
 
   @override
-  Future<User?> restoreSession() => restoredUser;
+  Future<UserRecord?> restoreSession() => restoredUser;
 
   @override
-  Future<User> login({
+  Future<UserRecord> login({
     Duration pollInterval = const Duration(seconds: 2),
     Duration pollTimeout = const Duration(seconds: 10),
   }) async => loginResult;

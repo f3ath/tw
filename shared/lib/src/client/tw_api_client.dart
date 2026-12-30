@@ -25,14 +25,14 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
 
   /// Operations
 
-  Future<List<Operation>> listOperations(String serviceId) async =>
+  Future<List<OperationRecord>> listOperations(String serviceId) async =>
       (await api.fetchRelatedCollection(
         ResourceType.services,
         serviceId,
         'operations',
       )).collection.map((it) => it.toOperation()).toList();
 
-  Future<Operation> createOperation(
+  Future<OperationRecord> createOperation(
     String serviceId, {
     String? id,
     String? scheduleId,
@@ -58,7 +58,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
     return resource.toOperation();
   }
 
-  Future<Operation?> updateOperation(
+  Future<OperationRecord?> updateOperation(
     String operationId, {
     String? scheduleId,
     String? name,
@@ -79,14 +79,14 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
 
   /// Schedules
 
-  Future<List<Schedule>> listSchedules(String vehicleId) async {
+  Future<List<ScheduleRecord>> listSchedules(String vehicleId) async {
     final response = await api.fetchRelatedCollection(ResourceType.vehicles, vehicleId, 'schedule');
     return response.collection
         .map((resource) => resource.toSchedule(included: response.included))
         .toList();
   }
 
-  Future<Schedule> createSchedule(
+  Future<ScheduleRecord> createSchedule(
     String vehicleId, {
     String? id,
     required String name,
@@ -118,7 +118,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
     return response.resource.toSchedule();
   }
 
-  Future<Schedule?> updateSchedule(
+  Future<ScheduleRecord?> updateSchedule(
     String scheduleId, {
     required String name,
     required int? intervalDistance,
@@ -146,7 +146,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
 
   /// Services
 
-  Future<List<Service>> listServices(String vehicleId, {bool includeOperations = false}) async {
+  Future<List<ServiceRecord>> listServices(String vehicleId, {bool includeOperations = false}) async {
     final response = await api.fetchRelatedCollection(
       ResourceType.vehicles,
       vehicleId,
@@ -166,13 +166,13 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
           operations
               .where((identifier) => identifier.type == ResourceType.operations)
               .map((identifier) => operationsById[identifier.id])
-              .whereType<Operation>(),
+              .whereType<OperationRecord>(),
         ),
       );
     }).toList();
   }
 
-  Future<Service> createService(
+  Future<ServiceRecord> createService(
     String vehicleId, {
     String? id,
     required CalendarDate date,
@@ -190,7 +190,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
     return resource.toService();
   }
 
-  Future<Service?> updateService(
+  Future<ServiceRecord?> updateService(
     String serviceId, {
     required CalendarDate date,
     required int odometer,
@@ -210,7 +210,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
 
   /// Sessions
 
-  Future<Session> createSession() async {
+  Future<SessionRecord> createSession() async {
     final response = await api.createNew(ResourceType.sessions);
     final resource = response.resource;
     final token = resource.attributes['token'];
@@ -224,12 +224,12 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
   Future<List<Resource>> listSessions() async =>
       (await api.fetchCollection(ResourceType.sessions)).collection;
 
-  Future<Session> fetchSession(String id) async {
+  Future<SessionRecord> fetchSession(String id) async {
     final r = await api.fetchResource(ResourceType.sessions, id);
     return r.resource.toSession();
   }
 
-  Future<Session> fetchCurrentSession() async {
+  Future<SessionRecord> fetchCurrentSession() async {
     if (token == null) {
       throw StateError('Unauthenticated');
     }
@@ -252,7 +252,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
 
   /// Users
 
-  Future<User?> fetchCurrentUser() async {
+  Future<UserRecord?> fetchCurrentUser() async {
     if (token == null) {
       throw StateError('Unauthenticated');
     }
@@ -264,7 +264,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
     return resource?.toUser();
   }
 
-  Future<User> updateUser(String id, {required bool sampleGaragePromptDisabled}) async {
+  Future<UserRecord> updateUser(String id, {required bool sampleGaragePromptDisabled}) async {
     final response = await api.updateResource(
       ResourceType.users,
       id,
@@ -277,7 +277,7 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
 
   /// Vehicles
 
-  Future<Vehicle> createVehicle({
+  Future<VehicleRecord> createVehicle({
     String? id,
     required String name,
     required CalendarDate manufactureDate,
@@ -299,16 +299,16 @@ class TwApiClient(UriDesign urlDesign, Handler handler) {
     return resource.toVehicle();
   }
 
-  Future<List<Vehicle>> listVehicles({Iterable<QueryEncodable> query = const []}) async =>
+  Future<List<VehicleRecord>> listVehicles({Iterable<QueryEncodable> query = const []}) async =>
       (await api.fetchCollection(
         ResourceType.vehicles,
         query: query,
       )).collection.map((it) => it.toVehicle()).toList();
 
-  Future<Vehicle> fetchVehicle(String id) async =>
+  Future<VehicleRecord> fetchVehicle(String id) async =>
       (await api.fetchResource(ResourceType.vehicles, id)).resource.toVehicle();
 
-  Future<Vehicle?> updateVehicle(
+  Future<VehicleRecord?> updateVehicle(
     String id, {
     String? name,
     CalendarDate? manufactureDate,

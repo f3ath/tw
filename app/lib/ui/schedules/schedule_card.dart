@@ -5,7 +5,7 @@ import 'package:shared/model.dart';
 
 class const ScheduleCard({
   super.key,
-  required final Schedule schedule,
+  required final ScheduleRecord schedule,
   required final MileageUnit mileageUnit,
   required final ValueChanged<ScheduleAction> onAction,
 }) extends StatelessWidget {

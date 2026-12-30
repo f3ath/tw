@@ -96,7 +96,7 @@ void main() {
   test('updating the sample garage preference requires a signed-in session', () async {
     final client = harness.newClient();
     final id = ResourceId.generate();
-    Future<User> update() => client.updateUser(id, sampleGaragePromptDisabled: true);
+    Future<UserRecord> update() => client.updateUser(id, sampleGaragePromptDisabled: true);
 
     await expectLater(update(), throwsStatusCode(401));
     await client.createSession();

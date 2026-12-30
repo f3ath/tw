@@ -1,9 +1,9 @@
-import 'package:shared/src/model/service.dart';
+import 'package:shared/src/model/service_record.dart';
 import 'package:shared/time.dart';
 
 typedef ScheduleNextDue = ({CalendarDate? date, int? odometer});
 
-class const Schedule({
+class const ScheduleRecord({
   required final String id,
   required final String vehicleId,
   required final String name,
@@ -11,6 +11,6 @@ class const Schedule({
   required final int? intervalMonths,
   required final String details,
   final bool isArchived = false,
-  final Service? lastPerformed,
+  final ServiceRecord? lastPerformed,
   final ScheduleNextDue? nextDue,
 });

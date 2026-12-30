@@ -2,7 +2,7 @@ import 'package:shared/model.dart';
 import 'package:shared/time.dart';
 
 abstract interface class VehicleRepo {
-  Future<List<Vehicle>> list();
+  Future<List<VehicleRecord>> list();
 
   Future<void> create({
     required String id,

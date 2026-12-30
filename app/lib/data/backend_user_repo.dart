@@ -4,6 +4,6 @@ import 'package:shared/model.dart';
 
 class BackendUserRepo(final TwApiClient _client) implements UserRepo {
   @override
-  Future<User> update(String id, {required bool sampleGaragePromptDisabled}) =>
+  Future<UserRecord> update(String id, {required bool sampleGaragePromptDisabled}) =>
       _client.updateUser(id, sampleGaragePromptDisabled: sampleGaragePromptDisabled);
 }

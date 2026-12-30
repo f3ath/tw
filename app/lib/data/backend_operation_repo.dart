@@ -6,7 +6,7 @@ import 'package:shared/model.dart';
 
 class BackendOperationRepo(final TwApiClient _client) implements OperationRepo {
   @override
-  Future<List<Operation>> list(String serviceId) => _client.listOperations(serviceId);
+  Future<List<OperationRecord>> list(String serviceId) => _client.listOperations(serviceId);
 
   @override
   Future<void> create(

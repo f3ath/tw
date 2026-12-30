@@ -7,8 +7,8 @@ import 'package:shared/time.dart';
 
 class const VehicleCard({
   super.key,
-  required final Vehicle vehicle,
-  required final List<Schedule> schedules,
+  required final VehicleRecord vehicle,
+  required final List<ScheduleRecord> schedules,
   required final CalendarDate asOf,
   required final ValueChanged<VehicleAction> onAction,
 }) extends StatelessWidget {

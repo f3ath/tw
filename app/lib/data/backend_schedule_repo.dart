@@ -6,7 +6,7 @@ import 'package:shared/model.dart';
 
 class BackendScheduleRepo(final TwApiClient _client) implements ScheduleRepo {
   @override
-  Future<List<Schedule>> list(String vehicleId) => _client.listSchedules(vehicleId);
+  Future<List<ScheduleRecord>> list(String vehicleId) => _client.listSchedules(vehicleId);
 
   @override
   Future<void> create(

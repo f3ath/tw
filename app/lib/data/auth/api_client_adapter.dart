@@ -14,7 +14,7 @@ class ApiClientAdapter(
   Future<void>? _logout;
 
   @override
-  Future<User?> restoreSession() async {
+  Future<UserRecord?> restoreSession() async {
     _client.token = await _preferences.getString(_tokenKey);
     if (_client.token == null) return null;
 
@@ -35,7 +35,7 @@ class ApiClientAdapter(
   Future<void> saveSession() => _preferences.setString(_tokenKey, _client.token!);
 
   @override
-  Future<User?> getCurrentUser() => _client.fetchCurrentUser();
+  Future<UserRecord?> getCurrentUser() => _client.fetchCurrentUser();
 
   @override
   Future<void> logout() => _logout ??= _deleteSession().whenComplete(() {

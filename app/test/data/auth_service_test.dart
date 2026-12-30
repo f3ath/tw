@@ -15,7 +15,7 @@ void main() {
   });
   group('AuthService', () {
     final oauthUri = Uri.parse('https://example.com');
-    final user = User('id', name: 'name', email: 'email');
+    final user = UserRecord('id', name: 'name', email: 'email');
     late AuthApi authApi;
     late LoginWindow window;
 

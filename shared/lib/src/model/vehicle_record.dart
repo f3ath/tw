@@ -1,7 +1,7 @@
 import 'package:shared/src/model/mileage_unit.dart';
 import 'package:shared/time.dart';
 
-class const Vehicle(
+class const VehicleRecord(
   final String id, {
   required final String name,
   required final CalendarDate manufactureDate,

@@ -8,7 +8,7 @@ import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
 import 'package:shared/time.dart';
 
-class const VehicleFormScreen({super.key, final Now now = DateTime.now, final Vehicle? vehicle})
+class const VehicleFormScreen({super.key, final Now now = DateTime.now, final VehicleRecord? vehicle})
     extends StatefulWidget {
   @override
   State<VehicleFormScreen> createState() => _VehicleFormScreenState();
