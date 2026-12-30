@@ -4,8 +4,8 @@ import 'package:json_api/document.dart';
 import 'package:json_api/query.dart';
 import 'package:json_api/routing.dart';
 import 'package:shared/model.dart';
-import 'package:shared/src/api/resource_to_model.dart';
 import 'package:shared/src/api/resource_type.dart';
+import 'package:shared/src/client/resource_to_model.dart';
 import 'package:shared/time.dart';
 
 class TwApiClient(UriDesign urlDesign, Handler handler) {

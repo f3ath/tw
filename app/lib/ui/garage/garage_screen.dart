@@ -1,20 +1,20 @@
-import 'package:app/ui/garage/logout_confirmation_dialog.dart';
-import 'package:app/ui/confirm_delete_and_refresh.dart';
-import 'package:app/ui/open_and_refresh.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/load_garage.dart';
-import 'package:app/app/vehicle_service.dart';
-import 'package:shared/model.dart';
 import 'package:app/app/vehicle_repo.dart';
-import 'package:app/ui/list_view_model.dart';
-import 'package:app/ui/list_state_view.dart';
+import 'package:app/app/vehicle_service.dart';
+import 'package:app/ui/confirm_delete_and_refresh.dart';
+import 'package:app/ui/garage/logout_confirmation_dialog.dart';
 import 'package:app/ui/garage/vehicle_card.dart';
-import 'package:app/ui/schedules/schedule_screen.dart';
-import 'package:app/ui/services/service_screen.dart';
-import 'package:app/ui/services/service_form_screen.dart';
-import 'package:app/ui/operations/operation_screen.dart';
 import 'package:app/ui/garage/vehicle_form_screen.dart';
+import 'package:app/ui/list_state_view.dart';
+import 'package:app/ui/list_view_model.dart';
+import 'package:app/ui/open_and_refresh.dart';
+import 'package:app/ui/operations/operation_screen.dart';
+import 'package:app/ui/schedules/schedule_screen.dart';
+import 'package:app/ui/services/service_form_screen.dart';
+import 'package:app/ui/services/service_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared/model.dart';
 import 'package:shared/time.dart';
 
 class const GarageScreen({

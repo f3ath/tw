@@ -1,5 +1,6 @@
 import 'package:app/app/user_repo.dart';
-import 'package:shared/api.dart';
+import 'package:shared/client.dart';
+import 'package:shared/model.dart';
 
 class BackendUserRepo(final TwApiClient _client) implements UserRepo {
   @override

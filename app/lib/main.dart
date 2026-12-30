@@ -11,8 +11,8 @@ import 'package:http/http.dart' as http;
 import 'package:http_interop_http/http_interop_http.dart';
 import 'package:json_api/routing.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared/api.dart';
 import 'package:shared/cache.dart';
+import 'package:shared/client.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {

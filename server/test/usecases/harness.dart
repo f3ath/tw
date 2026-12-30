@@ -6,7 +6,7 @@ import 'package:json_api/routing.dart';
 import 'package:server/src/log/sink_log.dart';
 import 'package:server/src/server/server.dart';
 import 'package:server/src/server/server_config.dart';
-import 'package:shared/api.dart';
+import 'package:shared/client.dart';
 import 'package:shared/resource_id.dart';
 import 'package:test/test.dart';
 

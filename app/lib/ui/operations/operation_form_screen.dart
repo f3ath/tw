@@ -1,16 +1,16 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:shared/model.dart';
-import 'package:shared/resource_id.dart';
-import 'package:app/ui/form/submit_form.dart';
+import 'package:app/app/app_dependencies.dart';
+import 'package:app/app/operation_repo.dart';
 import 'package:app/app/schedule_repo.dart';
+import 'package:app/app/vehicle_schedule.dart';
+import 'package:app/app/vehicle_service.dart';
+import 'package:app/ui/form/form_submission_controller.dart';
+import 'package:app/ui/form/submit_form.dart';
 import 'package:app/ui/list_view_model.dart';
 import 'package:app/ui/schedules/schedule_autocomplete_item.dart';
 import 'package:app/ui/schedules/schedule_summary.dart';
-import 'package:app/app/operation_repo.dart';
-import 'package:app/app/app_dependencies.dart';
-import 'package:app/app/vehicle_service.dart';
-import 'package:app/app/vehicle_schedule.dart';
-import 'package:app/ui/form/form_submission_controller.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared/model.dart';
+import 'package:shared/resource_id.dart';
 
 class const OperationFormScreen({
   super.key,

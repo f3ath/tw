@@ -9,6 +9,7 @@ import 'package:http_interop_http/http_interop_http.dart';
 import 'package:json_api/client.dart' show RequestFailure;
 import 'package:json_api/routing.dart';
 import 'package:shared/api.dart';
+import 'package:shared/client.dart';
 import 'package:shared/time.dart';
 
 void main() {

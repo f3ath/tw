@@ -1,8 +1,9 @@
 import 'package:app/app/create_conflict.dart';
 import 'package:app/app/vehicle_repo.dart';
 import 'package:json_api/client.dart' show RequestFailure;
-import 'package:shared/api.dart';
 import 'package:shared/cache.dart';
+import 'package:shared/client.dart';
+import 'package:shared/model.dart';
 import 'package:shared/time.dart';
 
 class BackendVehicleRepo(final TwApiClient _client, final Cache _cache) implements VehicleRepo {

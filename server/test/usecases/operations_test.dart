@@ -1,5 +1,7 @@
 import 'package:json_api/client.dart' show RequestFailure;
 import 'package:shared/api.dart';
+import 'package:shared/client.dart';
+import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
 import 'package:shared/time.dart';
 import 'package:test/test.dart';

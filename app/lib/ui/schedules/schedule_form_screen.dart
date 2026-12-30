@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:app/ui/form/form_submission_controller.dart';
 import 'package:app/app/app_dependencies.dart';
+import 'package:app/app/schedule_repo.dart';
+import 'package:app/ui/form/form_submission_controller.dart';
+import 'package:app/ui/form/submit_form.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
-import 'package:app/app/schedule_repo.dart';
-import 'package:app/ui/form/submit_form.dart';
 
 class const ScheduleFormScreen({
   super.key,

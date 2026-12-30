@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:app/app/auth/auth_exceptions.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _buildTime = String.fromEnvironment('BUILD_TIME');
 

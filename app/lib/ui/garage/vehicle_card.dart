@@ -1,6 +1,6 @@
 import 'package:app/ui/add_icon_button.dart';
-import 'package:app/ui/markdown_text.dart';
 import 'package:app/ui/garage/vehicle_due_schedules.dart';
+import 'package:app/ui/markdown_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 import 'package:shared/time.dart';

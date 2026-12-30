@@ -1,5 +1,5 @@
-import 'package:server/src/db/database_config.dart';
 import 'package:server/src/config/fallback_getter.dart';
+import 'package:server/src/db/database_config.dart';
 
 class SessionCleanupConfig(final DatabaseConfig database, final Duration pendingSessionMaxAge) {
   this {

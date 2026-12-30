@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:app/app/vehicle_schedule.dart';
 import 'package:app/ui/schedules/schedule_interval.dart';
+import 'package:material_ui/material_ui.dart';
 
 class const ScheduleAutocompleteItem({
   super.key,

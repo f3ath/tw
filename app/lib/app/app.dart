@@ -1,18 +1,18 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/auth_service.dart';
-import 'package:app/app/user_repo.dart';
-import 'package:app/app/vehicle_repo.dart';
+import 'package:app/app/operation_repo.dart';
 import 'package:app/app/schedule_repo.dart';
 import 'package:app/app/service_repo.dart';
-import 'package:app/app/app_dependencies.dart';
-import 'package:app/app/operation_repo.dart';
-import 'package:shared/model.dart';
+import 'package:app/app/user_repo.dart';
+import 'package:app/app/vehicle_repo.dart';
 import 'package:app/ui/error_retry_view.dart';
 import 'package:app/ui/garage/garage_screen.dart';
 import 'package:app/ui/garage/sample_garage_dialog.dart';
 import 'package:app/ui/loading_view.dart';
 import 'package:app/ui/theme/app_theme.dart';
 import 'package:app/ui/welcome/welcome_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared/model.dart';
 
 class const TwApp({
   super.key,

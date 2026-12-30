@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:shared/model.dart';
-import 'package:shared/time.dart';
 import 'package:app/app/auth_service.dart';
 import 'package:app/app/create_conflict.dart';
-import 'package:app/app/vehicle_repo.dart';
+import 'package:app/app/operation_repo.dart';
 import 'package:app/app/schedule_repo.dart';
 import 'package:app/app/service_repo.dart';
-import 'package:app/app/operation_repo.dart';
+import 'package:app/app/vehicle_repo.dart';
 import 'package:app/testing/in_memory_user_repo.dart';
 import 'package:app/testing/request_gate.dart';
+import 'package:shared/model.dart';
+import 'package:shared/time.dart';
 
 class InMemoryAuthService({required final InMemoryUserRepo _userRepo}) implements AuthService {
   @override

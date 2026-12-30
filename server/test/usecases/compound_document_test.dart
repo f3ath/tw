@@ -2,6 +2,8 @@ import 'package:json_api/client.dart';
 import 'package:json_api/http.dart';
 import 'package:json_api/query.dart';
 import 'package:shared/api.dart';
+import 'package:shared/client.dart';
+import 'package:shared/model.dart';
 import 'package:shared/time.dart';
 import 'package:test/test.dart';
 
@@ -47,6 +49,17 @@ void main() {
     });
 
     test('Include schedules', () async {
+      final result = await client.api.fetchCollection(
+        ResourceType.vehicles,
+        query: [
+          Include(['schedules']),
+        ],
+      );
+      expect(result.collection.single.id, civic.id);
+      expect(result.included.single.id, oil.id);
+    });
+
+    test('Include services', () async {
       final result = await client.api.fetchCollection(
         ResourceType.vehicles,
         query: [

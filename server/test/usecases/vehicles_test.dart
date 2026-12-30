@@ -1,5 +1,6 @@
 import 'package:json_api/client.dart' show RequestFailure;
 import 'package:shared/api.dart';
+import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
 import 'package:shared/time.dart';
 import 'package:test/test.dart';
@@ -110,7 +111,11 @@ void main() {
 
       for (final client in [owner, other]) {
         await expectLater(
-          client.createVehicle(id: id.toUpperCase(), name: 'Corolla', manufactureDate: manufactured),
+          client.createVehicle(
+            id: id.toUpperCase(),
+            name: 'Corolla',
+            manufactureDate: manufactured,
+          ),
           throwsConflict(ErrorCode.duplicateVehicleId, '/data/id'),
         );
       }
@@ -119,7 +124,6 @@ void main() {
       expect((await owner.listVehicles()).single.id, id);
       expect((await owner.fetchVehicle(id)).name, 'Civic');
     });
-
   });
 
   test('mileage units can be changed in both directions and omitted on updates', () async {
@@ -195,8 +199,6 @@ void main() {
     await client.updateVehicle(id, details: '');
     expect((await client.fetchVehicle(id)).details, isEmpty);
   });
-
-
 
   test('save edited vehicle fields while preserving its ID', () async {
     final client = await harness.login();

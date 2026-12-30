@@ -1,5 +1,6 @@
 import 'package:json_api/document.dart';
 import 'package:shared/api.dart';
+import 'package:shared/client.dart';
 import 'package:test/test.dart';
 
 void main() {

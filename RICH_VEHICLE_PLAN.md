@@ -16,20 +16,20 @@ After a write, invalidate the affected repository data. On the next read, rebuil
 from all its inputs. Only cache misses should cause network requests. Keep the existing
 refresh-on-return behavior, including returning from a cancelled form.
 
-## Models, records and rows
+## Shared models and records
 
-| Current shared type | Server database row | Shared record | Shared domain model |
-| --- | --- | --- | --- |
-| `Vehicle` | `VehicleRow` | `VehicleRecord` | `Vehicle` |
-| `Schedule` | `ScheduleRow` | `ScheduleRecord` | `Schedule` |
-| `Service` | `ServiceRow` | `ServiceRecord` | — |
-| `Operation` | `OperationRow` | `OperationRecord` | — |
-| `User` | `UserRow` | `UserRecord` | — |
-| `Session` | `SessionRow` | `SessionRecord` | — |
+| Current shared type | Shared record | Shared domain model |
+| --- | --- | --- |
+| `Vehicle` | `VehicleRecord` | `Vehicle` |
+| `Schedule` | `ScheduleRecord` | `Schedule` |
+| `Service` | `ServiceRecord` | — |
+| `Operation` | `OperationRecord` | — |
+| `User` | `UserRecord` | — |
+| `Session` | `SessionRecord` | — |
 
-- **Rows** live in `server/lib/src/` beside their DAOs. They own PostgreSQL mapping and
-  server-only data such as tenant IDs and session token hashes.
-- **Records** live in `shared/lib/src/records/` and are exported by `package:shared/records.dart`.
+- **Server records** keep their existing `*Record` names and files beside their DAOs.
+  They own PostgreSQL mapping and server-only data such as tenant IDs and session token hashes.
+- **Shared records** live in `shared/lib/src/records/` and are exported by `package:shared/records.dart`.
   They carry immutable facts between repositories and consumers. Both the API client and
   the domain depend on records. Records have no dependency on either layer or on PostgreSQL.
 - **Models** live in `shared/lib/src/model/` and are exported by `package:shared/model.dart`.
@@ -43,7 +43,7 @@ refresh-on-return behavior, including returning from a cancelled form.
 | Phase | Deliverable | Release dependency |
 | --- | --- | --- |
 | 1 | Complete, predictably ordered history | Deploy the compatible server change first |
-| 2 | Separate rows, records and models, then verify shared maintenance rules | Keep existing API fields available |
+| 2 | Separate shared records from domain models and verify maintenance rules | Keep existing API fields available |
 | 3 | Garage reads `Vehicle` snapshots | Requires phases 1 and 2 |
 | 4 | Cache raw inputs and share history across screens | Ship with phase 3 after testing both together |
 | 5 | Verify behavior and measure startup | Release the app against the compatible server |
@@ -75,7 +75,7 @@ readings. The public service model lacks creation time.
 - [ ] Keep using [BackendServiceRepo.list](app/lib/data/backend_service_repo.dart) with
   `includeOperations: true`. It already loads operations for a vehicle in the same request.
   Keep ordinary service reads without includes available to other callers.
-- [ ] Tighten [operation decoding](shared/lib/src/api/client/extensions/services_api.dart)
+- [ ] Tighten [operation decoding](shared/lib/src/client/tw_api_client.dart)
   for requested includes. An explicit empty relationship is valid. Missing linkage, an
   unresolved identifier or an operation belonging to a different service must fail the
   read. Today unresolved identifiers can disappear silently.
@@ -93,15 +93,7 @@ from one complete history request per vehicle, without requesting each service's
 
 ## Phase 2 — Put maintenance rules in shared
 
-### 2.1 Rename server database types first
-
-- [ ] Rename the six existing server `*Record` classes in the table to `*Row` and their files
-  from `*_record.dart` to `*_row.dart`. Update DAOs, controllers, resource serializers,
-  session handling, imports and tests. Leave unrelated names such as `InvalidRecord` alone.
-- [ ] Run server analysis and tests before introducing shared records with the vacated names.
-  Keep database tables, SQL, migrations and JSON:API responses unchanged in this step.
-
-### 2.2 Move shared data types into records
+### 2.1 Move shared data types into records
 
 - [ ] Move all six current shared types in the table from `src/model/` to `src/records/`.
   Rename each class and file together, e.g. `ServiceRecord` in `service_record.dart`.
@@ -111,9 +103,13 @@ from one complete history request per vehicle, without requesting each service's
   Keep `MileageUnit` as a value type. While records still reference `Odometer` and
   `ScheduleNextDue`, keep both value types available through the records library.
 - [ ] Update [api.dart](shared/lib/api.dart) to export records in place of models.
-  Rename [resource_to_model.dart](shared/lib/src/api/resource_to_model.dart) to
+  Rename [resource_to_model.dart](shared/lib/src/client/resource_to_model.dart) to
   `resource_to_record.dart`, update its extension, conversion methods and tests, and
   return the new record types throughout `TwApiClient`. Preserve wire names and payloads.
+- [ ] Resolve server import conflicts where they arise. Use selective imports such as
+  `import 'package:shared/api.dart' show ResourceType;` in resource serializers. When a
+  file needs both record types, use `import 'package:shared/records.dart' as shared;`
+  to distinguish `shared.VehicleRecord` from the server's `VehicleRecord`.
 - [ ] Migrate consumers in the same buildable change. Cover repository and authentication
   ports, adapters, forms, validated pairs, navigation results, sample data, fakes and tests.
   Use `package:shared/records.dart` for record consumers. Update the import guidance in
@@ -121,7 +117,7 @@ from one complete history request per vehicle, without requesting each service's
 - [ ] Verify all three packages compile and existing tests pass before reusing the old names.
   Check sign-in, session restoration and logout as well as maintenance reads and writes.
 
-### 2.3 Build immutable snapshots
+### 2.2 Build immutable snapshots
 
 - [ ] Add `Vehicle` and `Schedule` in `shared/lib/src/model/vehicle.dart` and
   `shared/lib/src/model/schedule.dart` respectively. Export both and their domain value types
@@ -139,7 +135,7 @@ from one complete history request per vehicle, without requesting each service's
 - [ ] Ignore any legacy derived fields in the inputs. Calculate new values solely from
   raw records. Keep stored due values independent of today's date.
 
-### 2.4 Preserve the current rules
+### 2.3 Preserve the current rules
 
 | Case | Expected result |
 | --- | --- |
@@ -358,7 +354,7 @@ complete history.
   if cross-device freshness becomes a requirement.
 - **Time** — Re-evaluating alerts uses the supplied date. Automatic midnight updates and
   a user's reminder time zone are separate product decisions.
-- **Reminders** — A future job can map tenant-scoped DAO rows to shared records, preserve
+- **Reminders** — A future job can map tenant-scoped server records to shared records, preserve
   phase 1 order, build a `Vehicle` and call `alerts(asOf)`. Defer delivery, scheduling and persisted
   summaries until needed. Avoid scanning every user's full history on each reminder run.
 - **Scope** — Persistent offline storage, routing changes, linked-schedule deletion policy

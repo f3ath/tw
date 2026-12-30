@@ -16,7 +16,8 @@ import 'package:server/src/validation/date.dart';
 import 'package:server/src/vehicles/vehicle_record.dart';
 import 'package:server/src/vehicles/vehicle_resource.dart';
 import 'package:server/src/vehicles/vehicles_dao.dart';
-import 'package:shared/api.dart' show ErrorCode, MileageUnit;
+import 'package:shared/api.dart';
+import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
 import 'package:shared/time.dart';
 

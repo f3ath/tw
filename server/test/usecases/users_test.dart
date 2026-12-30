@@ -1,6 +1,8 @@
 import 'package:http_interop/http_interop.dart';
 import 'package:json_api/routing.dart';
 import 'package:shared/api.dart';
+import 'package:shared/client.dart';
+import 'package:shared/model.dart';
 import 'package:shared/resource_id.dart';
 import 'package:test/test.dart';
 

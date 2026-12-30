@@ -1,7 +1,8 @@
-import 'package:json_api/client.dart' show RequestFailure;
-import 'package:shared/api.dart';
-import 'package:app/app/schedule_repo.dart';
 import 'package:app/app/create_conflict.dart';
+import 'package:app/app/schedule_repo.dart';
+import 'package:json_api/client.dart' show RequestFailure;
+import 'package:shared/client.dart';
+import 'package:shared/model.dart';
 
 class BackendScheduleRepo(final TwApiClient _client) implements ScheduleRepo {
   @override

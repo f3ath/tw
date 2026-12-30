@@ -1,14 +1,14 @@
-import 'package:app/ui/add_icon_button.dart';
-import 'package:app/ui/open_and_refresh.dart';
-import 'package:app/ui/confirm_delete_and_refresh.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:app/app/app_dependencies.dart';
-import 'package:shared/model.dart';
 import 'package:app/app/schedule_repo.dart';
-import 'package:app/ui/list_view_model.dart';
+import 'package:app/ui/add_icon_button.dart';
+import 'package:app/ui/confirm_delete_and_refresh.dart';
 import 'package:app/ui/list_state_view.dart';
+import 'package:app/ui/list_view_model.dart';
+import 'package:app/ui/open_and_refresh.dart';
 import 'package:app/ui/schedules/schedule_card.dart';
 import 'package:app/ui/schedules/schedule_form_screen.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared/model.dart';
 
 class const ScheduleScreen({super.key, required final Vehicle vehicle}) extends StatefulWidget {
   static const addButtonKey = ValueKey('schedules-add-button');
