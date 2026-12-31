@@ -1,5 +1,5 @@
 import 'package:app/app/app_dependencies.dart';
-import 'package:app/app/service_repo.dart';
+import 'package:app/app/vehicle_repo.dart';
 import 'package:app/app/vehicle_service.dart';
 import 'package:app/ui/add_icon_button.dart';
 import 'package:app/ui/confirm_delete_and_refresh.dart';
@@ -27,13 +27,13 @@ class const ServiceScreen({super.key, required final Vehicle vehicle}) extends S
 }
 
 class _ServiceScreenState extends State<ServiceScreen> {
-  late final ServiceRepo _repo;
+  late final VehicleRepo _repo;
   late final ListViewModel<ServiceRecord> _model;
 
   @override
   void initState() {
     super.initState();
-    _repo = AppDependencies.read(context).serviceRepo;
+    _repo = AppDependencies.read(context).vehicleRepo;
     _model = ListViewModel<ServiceRecord>(fetch: () => _repo.listServices(widget.vehicle.id));
     _model.load();
   }

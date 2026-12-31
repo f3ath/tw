@@ -346,14 +346,14 @@ class Harness({
   final ServiceRecord? service,
   Iterable<ServiceRecord> initialServices = const [],
 }) {
-  final repo = InMemoryServiceRepo(initialServices: initialServices);
+  final repo = InMemoryVehicleRepo(initialServices: initialServices);
   final _navigatorKey = GlobalKey<NavigatorState>();
   late Future<ServiceRecord?> result;
 
   Future<void> pumpForm(WidgetTester tester) async {
     await tester.pumpWidget(
       testDependencies(
-        serviceRepo: repo,
+        vehicleRepo: repo,
         child: MaterialApp(navigatorKey: _navigatorKey, home: const Scaffold()),
       ),
     );

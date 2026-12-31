@@ -1,5 +1,5 @@
 import 'package:app/app/app_dependencies.dart';
-import 'package:app/app/operation_repo.dart';
+import 'package:app/app/vehicle_repo.dart';
 import 'package:app/app/vehicle_service.dart';
 import 'package:app/ui/add_icon_button.dart';
 import 'package:app/ui/confirm_delete_and_refresh.dart';
@@ -29,13 +29,13 @@ class const OperationScreen({super.key, required final VehicleService vehicleSer
 }
 
 class _OperationScreenState extends State<OperationScreen> {
-  late final OperationRepo _repo;
+  late final VehicleRepo _repo;
   late final ListViewModel<OperationRecord> _model;
 
   @override
   void initState() {
     super.initState();
-    _repo = AppDependencies.read(context).operationRepo;
+    _repo = AppDependencies.read(context).vehicleRepo;
     _model = ListViewModel<OperationRecord>(
       fetch: () => _repo.listOperations(widget.vehicleService.service.id),
     );

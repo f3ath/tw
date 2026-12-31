@@ -64,7 +64,7 @@ void main() {
         odometer: Odometer(date: CalendarDate(2009, 10, 14), value: 20000), //TODO: remove
       );
       final harness = harness2(vehicle);
-      harness.scheduleRepo.schedules.addAll({
+      harness.repo.schedules.addAll({
         'brakes': dueTomorrow('brakes', vehicle, 'Brakes', details: 'Check the pads'),
         'oil': ScheduleRecord(
           id: 'oil',
@@ -76,7 +76,7 @@ void main() {
           nextDue: (date: null, odometer: 19800),
         ),
       });
-      harness.serviceRepo.services.addAll({
+      harness.repo.services.addAll({
         'service-id': ServiceRecord(
           'service-id',
           vehicleId: vehicle.id,
@@ -146,7 +146,7 @@ void main() {
 
       testWidgets('waits for schedules before showing the vehicles', (tester) async {
         final harness = Harness();
-        final completer = harness.scheduleRepo.pauseNextListSchedules();
+        final completer = harness.repo.pauseNextListSchedules();
         await harness.pumpScreen(tester);
         await tester.pump();
 
@@ -164,7 +164,7 @@ void main() {
         tester,
       ) async {
         final harness = Harness();
-        final pending = harness.scheduleRepo.pauseNextListSchedules();
+        final pending = harness.repo.pauseNextListSchedules();
         await harness.pumpScreen(tester);
         await tester.pump();
         pending.completeError(Exception('Schedule request failed'));
@@ -174,7 +174,7 @@ void main() {
         expect(find.text(samples.fourRunner.name), findsNothing);
 
         harness.repo.vehicles.remove(samples.fourRunner.id);
-        harness.scheduleRepo.schedules['oil'] = dueTomorrow('oil', samples.santaFe, 'Oil change');
+        harness.repo.schedules['oil'] = dueTomorrow('oil', samples.santaFe, 'Oil change');
         await GarageRobot(tester).tapRetry(pump: .settle);
 
         expectVehiclesVisible([samples.santaFe]);
@@ -339,7 +339,7 @@ void main() {
         final garage = GarageRobot(tester);
         final vehicle = samples.fourRunner;
         final rotation = samples.tireRotation;
-        harness.scheduleRepo.schedules.addAll({
+        harness.repo.schedules.addAll({
           samples.oilChange.id: samples.oilChange,
           rotation.id: dueTomorrow(rotation.id, vehicle, rotation.name),
         });
@@ -356,7 +356,7 @@ void main() {
         expect(find.text(samples.tireRotation.name), findsOneWidget);
         expect(find.text(samples.oilChange.name), findsNothing);
 
-        harness.scheduleRepo.schedules[rotation.id] = dueTomorrow(
+        harness.repo.schedules[rotation.id] = dueTomorrow(
           rotation.id,
           vehicle,
           'Rotate and balance',
@@ -378,12 +378,12 @@ void main() {
       ) async {
         final harness = Harness();
         final service = samples.santaFeOilService;
-        harness.serviceRepo.services[service.id] = service;
+        harness.repo.services[service.id] = service;
         await harness.pumpLoadedScreen(tester);
         await GarageRobot(tester).tapVehicleMenuServices(service.vehicleId);
         final services = ServiceRobot(tester);
         await services.tapServiceMenuDelete(service.id);
-        final deletion = harness.serviceRepo.pauseNextDeleteService();
+        final deletion = harness.repo.pauseNextDeleteService();
         await services.confirmServiceDeletion(pump: .frame);
 
         await tester.binding.handlePopRoute();
@@ -391,7 +391,7 @@ void main() {
         expect(services.findDeleteConfirmation, findsOneWidget);
         expect(findGarageScreen, findsNothing);
 
-        final reload = harness.serviceRepo.pauseNextListServices();
+        final reload = harness.repo.pauseNextListServices();
         deletion.complete();
         // Finish the dialog transition without settling the pending list spinner.
         await tester.pump();
@@ -425,8 +425,8 @@ void main() {
           odometer: 20000,
           details: '',
         );
-        harness.serviceRepo.services[service.id] = service;
-        harness.scheduleRepo.schedules['oil'] = ScheduleRecord(
+        harness.repo.services[service.id] = service;
+        harness.repo.schedules['oil'] = ScheduleRecord(
           id: 'oil',
           vehicleId: vehicle.id,
           name: 'Oil change',
@@ -469,7 +469,7 @@ void main() {
           final garage = GarageRobot(tester);
           final services = ServiceRobot(tester);
           final vehicle = harness.repo.vehicles[service.vehicleId]!;
-          harness.serviceRepo.services.addAll({
+          harness.repo.services.addAll({
             for (final sample in samples.sampleServices) sample.id: sample,
           });
           await harness.pumpLoadedScreen(tester);
@@ -518,7 +518,7 @@ void main() {
           expect(form.selectedDate, equals(CalendarDate.today(now: harness.now)));
           expect(form.odometer, isEmpty);
           await form.enterOdometer('12345');
-          harness.scheduleRepo.schedules['oil'] = dueTomorrow('oil', vehicle, 'Oil change');
+          harness.repo.schedules['oil'] = dueTomorrow('oil', vehicle, 'Oil change');
 
           await tester.pageBack();
           await tester.pumpAndSettle();
@@ -527,7 +527,7 @@ void main() {
           expect(findGarageScreen, findsOneWidget);
           expectVehiclesVisible(samples.sampleVehicles);
           expect(find.text('Oil change'), findsOneWidget);
-          expect(harness.serviceRepo.services, isEmpty);
+          expect(harness.repo.services, isEmpty);
         });
 
         testWidgets('saves a new service for ${vehicle.name} and opens its operations', (
@@ -548,14 +548,14 @@ void main() {
           expect(findServiceFormScreen, findsNothing);
           expect(findGarageScreen, findsNothing);
           expect(findOperationScreen, findsOneWidget);
-          final created = harness.serviceRepo.services.values.single;
+          final created = harness.repo.services.values.single;
           expect(created.vehicleId, equals(vehicle.id));
           expect(created.date, equals(CalendarDate.today(now: harness.now)));
           expect(created.odometer, equals(12345));
           expect(created.details, equals('Shortcut service'));
           expect(operations.selectedService, same(created));
           expect(operations.vehicleNameText.data, equals(vehicle.name));
-          harness.scheduleRepo.schedules['oil'] = dueTomorrow('oil', vehicle, 'Oil change');
+          harness.repo.schedules['oil'] = dueTomorrow('oil', vehicle, 'Oil change');
 
           await tester.pageBack();
           await tester.pumpAndSettle();
@@ -584,7 +584,7 @@ void main() {
         await harness.pumpLoadedScreen(tester);
         await garage.tapVehicleNewService(samples.fourRunner.id);
         await form.enterOdometer('42');
-        final pending = harness.serviceRepo.pauseNextCreateService();
+        final pending = harness.repo.pauseNextCreateService();
 
         await form.saveForm();
 
@@ -601,7 +601,7 @@ void main() {
 
         expect(findServiceFormScreen, findsNothing);
         expect(findOperationScreen, findsOneWidget);
-        expect(operations.selectedService, same(harness.serviceRepo.services.values.single));
+        expect(operations.selectedService, same(harness.repo.services.values.single));
         expect(operations.vehicleNameText.data, equals(samples.fourRunner.name));
       });
     });
@@ -615,11 +615,11 @@ void main() {
       await harness.pumpLoadedScreen(tester);
       await GarageRobot(tester).tapVehicleNewService(vehicle.id);
       await form.enterOdometer('42');
-      final pending = harness.serviceRepo.pauseNextCreateService();
+      final pending = harness.repo.pauseNextCreateService();
       await form.saveForm();
 
-      final id = harness.serviceRepo.createServiceIds.single;
-      harness.serviceRepo.services[id] = ServiceRecord(
+      final id = harness.repo.createServiceIds.single;
+      harness.repo.services[id] = ServiceRecord(
         id,
         vehicleId: vehicle.id,
         date: CalendarDate.today(now: harness.now),
@@ -632,9 +632,9 @@ void main() {
 
       expect(findServiceFormScreen, findsOneWidget);
       expect(findOperationScreen, findsNothing);
-      expect(harness.serviceRepo.createServiceIds, [id, id]);
+      expect(harness.repo.createServiceIds, [id, id]);
 
-      final retry = harness.serviceRepo.pauseNextCreateService();
+      final retry = harness.repo.pauseNextCreateService();
       await form.saveForm();
       await tester.tap(find.text('View history'));
       await tester.pumpAndSettle();
@@ -651,8 +651,8 @@ void main() {
       await ServiceRobot(tester).tapServiceMenuEdit(id);
       await form.enterOdometer('20300');
       await form.saveForm(pump: .settle);
-      expect(harness.serviceRepo.services[id]!.odometer, 20300);
-      harness.scheduleRepo.schedules['oil'] = dueTomorrow('oil', vehicle, 'Oil change');
+      expect(harness.repo.services[id]!.odometer, 20300);
+      harness.repo.schedules['oil'] = dueTomorrow('oil', vehicle, 'Oil change');
 
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -767,9 +767,6 @@ class Harness({Iterable<VehicleRecord>? initialVehicles}) {
   final repo = stub.InMemoryVehicleRepo(
     initialVehicles: initialVehicles ?? [samples.santaFe, samples.fourRunner],
   );
-  final scheduleRepo = stub.InMemoryScheduleRepo();
-  final serviceRepo = stub.InMemoryServiceRepo();
-  final operationRepo = stub.InMemoryOperationRepo();
   DateTime now() => DateTime(2009, 10, 15);
 
   Future<void> pumpLoadedScreen(WidgetTester tester, {String userName = 'John Doe'}) async {
@@ -781,9 +778,6 @@ class Harness({Iterable<VehicleRecord>? initialVehicles}) {
     await tester.pumpWidget(
       testDependencies(
         vehicleRepo: repo,
-        scheduleRepo: scheduleRepo,
-        serviceRepo: serviceRepo,
-        operationRepo: operationRepo,
         child: MaterialApp(
           home: GarageScreen(onLogout: () async {}, userName: userName, now: now),
         ),

@@ -1,18 +1,12 @@
-import 'package:app/app/schedule_repo.dart';
-import 'package:app/app/service_repo.dart';
 import 'package:app/app/vehicle_repo.dart';
 import 'package:shared/model.dart';
 
 typedef VehicleWithSchedules = ({Vehicle vehicle, List<ScheduleRecord> schedules});
 
-Future<List<VehicleWithSchedules>> loadGarage(
-  VehicleRepo vehicles,
-  ScheduleRepo schedules,
-  ServiceRepo services,
-) async {
+Future<List<VehicleWithSchedules>> loadGarage(VehicleRepo repo) async {
   Future<VehicleWithSchedules> loadVehicle(VehicleRecord vehicle) async {
-    final scheduleRecords = await schedules.listSchedules(vehicle.id);
-    final serviceRecords = await services.listServices(vehicle.id);
+    final scheduleRecords = await repo.listSchedules(vehicle.id);
+    final serviceRecords = await repo.listServices(vehicle.id);
     return (
       vehicle: Vehicle(vehicle, ServiceHistory(serviceRecords.map((it) => Service(it, [])))),
       schedules: List<ScheduleRecord>.unmodifiable(scheduleRecords),
@@ -20,6 +14,6 @@ Future<List<VehicleWithSchedules>> loadGarage(
   }
 
   /// TODO: Replace with compound call
-  final records = await vehicles.listVehicles();
+  final records = await repo.listVehicles();
   return Future.wait(records.map(loadVehicle), eagerError: true);
 }

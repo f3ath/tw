@@ -1,5 +1,5 @@
 import 'package:app/app/app_dependencies.dart';
-import 'package:app/app/schedule_repo.dart';
+import 'package:app/app/vehicle_repo.dart';
 import 'package:app/ui/add_icon_button.dart';
 import 'package:app/ui/confirm_delete_and_refresh.dart';
 import 'package:app/ui/list_state_view.dart';
@@ -24,13 +24,13 @@ class const ScheduleScreen({super.key, required final VehicleRecord vehicle}) ex
 }
 
 class _ScheduleScreenState extends State<ScheduleScreen> {
-  late final ScheduleRepo _repo;
+  late final VehicleRepo _repo;
   late final ListViewModel<ScheduleRecord> _model;
 
   @override
   void initState() {
     super.initState();
-    _repo = AppDependencies.read(context).scheduleRepo;
+    _repo = AppDependencies.read(context).vehicleRepo;
     _model = ListViewModel<ScheduleRecord>(fetch: () => _repo.listSchedules(widget.vehicle.id));
     _model.load();
   }

@@ -1,8 +1,5 @@
 import 'package:app/app/app_dependencies.dart';
 import 'package:app/app/auth_service.dart';
-import 'package:app/app/operation_repo.dart';
-import 'package:app/app/schedule_repo.dart';
-import 'package:app/app/service_repo.dart';
 import 'package:app/app/user_repo.dart';
 import 'package:app/app/vehicle_repo.dart';
 import 'package:app/ui/error_retry_view.dart';
@@ -19,9 +16,6 @@ class const TwApp({
   required final AuthService authService,
   required final UserRepo userRepo,
   required final VehicleRepo vehicleRepo,
-  required final ScheduleRepo scheduleRepo,
-  required final ServiceRepo serviceRepo,
-  required final OperationRepo operationRepo,
 }) extends StatefulWidget {
   @override
   State<TwApp> createState() => _TwAppState();
@@ -41,9 +35,6 @@ class _TwAppState() extends State<TwApp> {
   Widget build(BuildContext context) => AppDependencies(
     userRepo: widget.userRepo,
     vehicleRepo: widget.vehicleRepo,
-    scheduleRepo: widget.scheduleRepo,
-    serviceRepo: widget.serviceRepo,
-    operationRepo: widget.operationRepo,
     child: MaterialApp(
       title: 'TorqueWrench DIY',
       theme: AppTheme.light,

@@ -1,16 +1,10 @@
 import 'package:app/app/create_conflict.dart';
-import 'package:app/app/operation_repo.dart';
-import 'package:app/app/schedule_repo.dart';
-import 'package:app/app/service_repo.dart';
 import 'package:app/app/vehicle_repo.dart';
 import 'package:shared/sample_garage.dart';
 import 'package:shared/time.dart';
 
 final class const SampleGarageService({
   required final VehicleRepo _vehicleRepo,
-  required final ScheduleRepo _scheduleRepo,
-  required final ServiceRepo _serviceRepo,
-  required final OperationRepo _operationRepo,
   final Now _now = DateTime.now,
 }) {
   /// Throws [CreateConflict] if the garage is already populated.
@@ -28,7 +22,7 @@ final class const SampleGarageService({
     );
 
     for (final schedule in garage.schedules) {
-      await _scheduleRepo.createSchedule(
+      await _vehicleRepo.createSchedule(
         schedule.vehicleId,
         id: schedule.id,
         name: schedule.name,
@@ -39,7 +33,7 @@ final class const SampleGarageService({
     }
 
     for (final service in garage.services) {
-      await _serviceRepo.createService(
+      await _vehicleRepo.createService(
         service.vehicleId,
         id: service.id,
         date: service.date,
@@ -49,7 +43,7 @@ final class const SampleGarageService({
     }
 
     for (final operation in garage.operations) {
-      await _operationRepo.createOperationFromSchedule(
+      await _vehicleRepo.createOperationFromSchedule(
         operation.serviceId,
         id: operation.id,
         scheduleId: operation.scheduleId!,

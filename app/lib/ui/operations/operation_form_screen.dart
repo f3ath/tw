@@ -1,6 +1,5 @@
 import 'package:app/app/app_dependencies.dart';
-import 'package:app/app/operation_repo.dart';
-import 'package:app/app/schedule_repo.dart';
+import 'package:app/app/vehicle_repo.dart';
 import 'package:app/app/vehicle_schedule.dart';
 import 'package:app/app/vehicle_service.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
@@ -30,8 +29,7 @@ class const OperationFormScreen({
 }
 
 class _OperationFormScreenState extends State<OperationFormScreen> {
-  late final OperationRepo _repo = AppDependencies.read(context).operationRepo;
-  late final ScheduleRepo _scheduleRepo;
+  late final VehicleRepo _repo = AppDependencies.read(context).vehicleRepo;
   late final ListViewModel<ScheduleRecord> _schedules;
   late Future<void> _scheduleLoad;
   late final _changes = Listenable.merge([_submission, _schedules]);
@@ -56,9 +54,8 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
   @override
   void initState() {
     super.initState();
-    _scheduleRepo = AppDependencies.read(context).scheduleRepo;
     _schedules = ListViewModel<ScheduleRecord>(
-      fetch: () => _scheduleRepo.listSchedules(widget.vehicleService.vehicle.id),
+      fetch: () => _repo.listSchedules(widget.vehicleService.vehicle.id),
     );
     _scheduleLoad = _schedules.load();
   }

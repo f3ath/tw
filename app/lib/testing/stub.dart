@@ -2,9 +2,6 @@ import 'dart:async';
 
 import 'package:app/app/auth_service.dart';
 import 'package:app/app/create_conflict.dart';
-import 'package:app/app/operation_repo.dart';
-import 'package:app/app/schedule_repo.dart';
-import 'package:app/app/service_repo.dart';
 import 'package:app/app/vehicle_repo.dart';
 import 'package:app/testing/in_memory_user_repo.dart';
 import 'package:app/testing/request_gate.dart';
@@ -25,8 +22,15 @@ class InMemoryAuthService({required final InMemoryUserRepo _userRepo}) implement
   Future<void> logout() async {}
 }
 
-class InMemoryVehicleRepo({Iterable<VehicleRecord> initialVehicles = const []}) implements VehicleRepo {
-  final vehicles = <String, VehicleRecord>{for (final vehicle in initialVehicles) vehicle.id: vehicle};
+class InMemoryVehicleRepo({
+  Iterable<VehicleRecord> initialVehicles = const [],
+  Iterable<ScheduleRecord> initialSchedules = const [],
+  Iterable<ServiceRecord> initialServices = const [],
+  Iterable<OperationRecord> initialOperations = const [],
+}) implements VehicleRepo {
+  final vehicles = <String, VehicleRecord>{
+    for (final vehicle in initialVehicles) vehicle.id: vehicle,
+  };
   final createVehicleIds = <String>[];
   var listVehiclesCalls = 0;
 
@@ -97,10 +101,7 @@ class InMemoryVehicleRepo({Iterable<VehicleRecord> initialVehicles = const []}) 
     await _deleteVehicleGate.wait();
     if (vehicles.remove(id) == null) throw StateError('Invalid id');
   }
-}
 
-class InMemoryScheduleRepo({Iterable<ScheduleRecord> initialSchedules = const []})
-    implements ScheduleRepo {
   final schedules = <String, ScheduleRecord>{
     for (final schedule in initialSchedules) schedule.id: schedule,
   };
@@ -175,12 +176,11 @@ class InMemoryScheduleRepo({Iterable<ScheduleRecord> initialSchedules = const []
     await _deleteScheduleGate.wait();
     if (schedules.remove(scheduleId) == null) throw StateError('Schedule not found');
   }
-}
 
-class InMemoryServiceRepo({Iterable<ServiceRecord> initialServices = const []}) implements ServiceRepo {
-  final services = <String, ServiceRecord>{for (final service in initialServices) service.id: service};
+  final services = <String, ServiceRecord>{
+    for (final service in initialServices) service.id: service,
+  };
   final createServiceIds = <String>[];
-  Map<String, OperationRecord>? _operations;
   var listServicesCalls = 0;
   var updateServiceCalls = 0;
   var deleteServiceCalls = 0;
@@ -202,8 +202,6 @@ class InMemoryServiceRepo({Iterable<ServiceRecord> initialServices = const []}) 
     listServicesCalls++;
     await _listServicesGate.wait();
     final vehicleServices = services.values.where((service) => service.vehicleId == vehicleId);
-    final operations = _operations;
-    if (operations == null) return vehicleServices.toList();
 
     final operationsByService = <String, List<OperationRecord>>{};
     for (final operation in operations.values) {
@@ -272,19 +270,7 @@ class InMemoryServiceRepo({Iterable<ServiceRecord> initialServices = const []}) 
       operations: original.operations,
     );
   }
-}
 
-class InMemoryOperationRepo({
-  Iterable<OperationRecord> initialOperations = const [],
-  InMemoryServiceRepo? serviceRepo,
-  InMemoryScheduleRepo? scheduleRepo,
-}) implements OperationRepo {
-  this {
-    if (serviceRepo != null) serviceRepo._operations = operations;
-  }
-
-  final _serviceRepo = serviceRepo ?? InMemoryServiceRepo();
-  final _scheduleRepo = scheduleRepo ?? InMemoryScheduleRepo();
   final operations = <String, OperationRecord>{
     for (final operation in initialOperations) operation.id: operation,
   };
@@ -331,9 +317,9 @@ class InMemoryOperationRepo({
   }) async {
     createOperationIds.add(id);
     await _createOperationGate.wait();
-    final service = _serviceRepo.services[serviceId];
+    final service = services[serviceId];
     if (service == null) throw Exception('Service not found');
-    final schedule = _scheduleRepo.schedules[scheduleId];
+    final schedule = schedules[scheduleId];
     if (schedule == null) throw Exception('Schedule not found');
     if (schedule.vehicleId != service.vehicleId) {
       throw Exception('Schedule belongs to another vehicle');
@@ -367,8 +353,8 @@ class InMemoryOperationRepo({
     final original = operations[operationId];
     if (original == null) throw Exception('Operation not found');
     if (scheduleId != null) {
-      final service = _serviceRepo.services[original.serviceId];
-      final schedule = _scheduleRepo.schedules[scheduleId];
+      final service = services[original.serviceId];
+      final schedule = schedules[scheduleId];
       if (service == null || schedule == null || schedule.vehicleId != service.vehicleId) {
         throw Exception('Invalid schedule');
       }

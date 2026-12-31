@@ -1,5 +1,5 @@
 import 'package:app/app/app_dependencies.dart';
-import 'package:app/app/service_repo.dart';
+import 'package:app/app/vehicle_repo.dart';
 import 'package:app/ui/form/date_form_field.dart';
 import 'package:app/ui/form/form_submission_controller.dart';
 import 'package:app/ui/form/submit_form.dart';
@@ -26,7 +26,7 @@ class const ServiceFormScreen({
 }
 
 class _ServiceFormScreenState extends State<ServiceFormScreen> {
-  late final ServiceRepo _repo = AppDependencies.read(context).serviceRepo;
+  late final VehicleRepo _repo = AppDependencies.read(context).vehicleRepo;
   final _formKey = GlobalKey<FormState>();
   late CalendarDate _date;
   late int _odometer;

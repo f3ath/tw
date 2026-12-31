@@ -281,13 +281,13 @@ class Harness({
   final ScheduleRecord? schedule,
   Iterable<ScheduleRecord> initialSchedules = const [],
 }) {
-  final repo = InMemoryScheduleRepo(initialSchedules: initialSchedules);
+  final repo = InMemoryVehicleRepo(initialSchedules: initialSchedules);
   final _navigatorKey = GlobalKey<NavigatorState>();
 
   Future<void> pumpForm(WidgetTester tester) async {
     await tester.pumpWidget(
       testDependencies(
-        scheduleRepo: repo,
+        vehicleRepo: repo,
         child: MaterialApp(navigatorKey: _navigatorKey, home: const Scaffold()),
       ),
     );

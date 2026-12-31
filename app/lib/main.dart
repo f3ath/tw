@@ -2,9 +2,6 @@ import 'package:app/app/app.dart';
 import 'package:app/data/auth/api_client_adapter.dart';
 import 'package:app/data/auth/backend_auth_service.dart';
 import 'package:app/data/auth/login_window/open_login_window.dart';
-import 'package:app/data/backend_operation_repo.dart';
-import 'package:app/data/backend_schedule_repo.dart';
-import 'package:app/data/backend_service_repo.dart';
 import 'package:app/data/backend_user_repo.dart';
 import 'package:app/data/backend_vehicle_repo.dart';
 import 'package:http/http.dart' as http;
@@ -31,9 +28,6 @@ void main() {
       newWindow: openLoginWindow,
     ),
     userRepo: BackendUserRepo(twApiClient),
-    scheduleRepo: BackendScheduleRepo(twApiClient),
-    serviceRepo: BackendServiceRepo(twApiClient),
-    operationRepo: BackendOperationRepo(twApiClient),
     vehicleRepo: BackendVehicleRepo(twApiClient, cache),
   );
   runApp(app);

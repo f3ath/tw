@@ -158,7 +158,7 @@ void main() {
         initialOperations: [samples.oilChangeOperation, samples.brakeInspectionOperation],
       );
       final schedule = samples.oilChange;
-      harness.scheduleRepo.schedules[schedule.id] = ScheduleRecord(
+      harness.repo.schedules[schedule.id] = ScheduleRecord(
         id: schedule.id,
         vehicleId: schedule.vehicleId,
         name: 'Updated oil change',
@@ -567,21 +567,17 @@ void expectOperationsVisible(WidgetTester tester, Iterable<OperationRecord> oper
 class Harness({
   required final VehicleRecord vehicle,
   required final ServiceRecord service,
-  final Iterable<OperationRecord> initialOperations = const [],
+  Iterable<OperationRecord> initialOperations = const [],
 }) {
-  final serviceRepo = InMemoryServiceRepo(initialServices: [service]);
-  final scheduleRepo = InMemoryScheduleRepo(initialSchedules: samples.sampleSchedules);
-  late final repo = InMemoryOperationRepo(
+  final repo = InMemoryVehicleRepo(
+    initialServices: [service],
+    initialSchedules: samples.sampleSchedules,
     initialOperations: initialOperations,
-    serviceRepo: serviceRepo,
-    scheduleRepo: scheduleRepo,
   );
 
   Future<void> pumpScreen(WidgetTester tester) => tester.pumpWidget(
     testDependencies(
-      scheduleRepo: scheduleRepo,
-      serviceRepo: serviceRepo,
-      operationRepo: repo,
+      vehicleRepo: repo,
       child: MaterialApp(
         home: OperationScreen(
           vehicleService: VehicleService(vehicle: vehicle, service: service),

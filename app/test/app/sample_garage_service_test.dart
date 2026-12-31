@@ -7,35 +7,25 @@ import 'package:shared/time.dart';
 
 void main() {
   final today = CalendarDate(2026, 1, 1);
-  late InMemoryVehicleRepo vehicles;
-  late InMemoryScheduleRepo schedules;
-  late InMemoryServiceRepo services;
+  late InMemoryVehicleRepo repo;
   late SampleGarageService sampleGarageService;
 
   setUp(() {
-    vehicles = InMemoryVehicleRepo();
-    schedules = InMemoryScheduleRepo();
-    services = InMemoryServiceRepo();
-    sampleGarageService = SampleGarageService(
-      vehicleRepo: vehicles,
-      scheduleRepo: schedules,
-      serviceRepo: services,
-      operationRepo: InMemoryOperationRepo(serviceRepo: services, scheduleRepo: schedules),
-      now: today.toDateTime,
-    );
+    repo = InMemoryVehicleRepo();
+    sampleGarageService = SampleGarageService(vehicleRepo: repo, now: today.toDateTime);
   });
 
   test('creates the sample vehicle with service history linked to each schedule', () async {
     final sample = SampleGarage.generate(today: today);
     await sampleGarageService.create();
 
-    final vehicle = (await vehicles.listVehicles()).single;
+    final vehicle = (await repo.listVehicles()).single;
     expect(vehicle.name, sample.vehicle.name);
     expect(vehicle.mileageUnit, sample.vehicle.mileageUnit);
     expect(vehicle.manufactureDate, sample.vehicle.manufactureDate);
 
-    final savedSchedules = await schedules.listSchedules(vehicle.id);
-    final history = await services.listServices(vehicle.id);
+    final savedSchedules = await repo.listSchedules(vehicle.id);
+    final history = await repo.listServices(vehicle.id);
     expect(savedSchedules, hasLength(sample.schedules.length));
     expect(history, hasLength(sample.services.length));
     for (final expected in sample.schedules) {
@@ -48,7 +38,7 @@ void main() {
   });
 
   test('refuses to add a sample to a populated garage', () async {
-    await vehicles.createVehicle(
+    await repo.createVehicle(
       id: 'existing',
       name: 'Civic',
       manufactureDate: CalendarDate(2020),
@@ -56,6 +46,6 @@ void main() {
     );
 
     await expectLater(sampleGarageService.create(), throwsA(isA<CreateConflict>()));
-    expect((await vehicles.listVehicles()).single.id, 'existing');
+    expect((await repo.listVehicles()).single.id, 'existing');
   });
 }

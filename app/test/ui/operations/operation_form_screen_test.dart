@@ -72,7 +72,7 @@ void main() {
       await harness.pumpForm(tester);
       await harness.rebuild(tester);
       await tester.pumpAndSettle();
-      expect(harness.scheduleRepo.listSchedulesCalls, equals(1));
+      expect(harness.repo.listSchedulesCalls, equals(1));
     });
 
     testWidgets('filters suggestions and supports keyboard selection', (tester) async {
@@ -193,11 +193,11 @@ void main() {
         await selection.selectSchedule(samples.oilChange.id);
         switch (scenario) {
           case 'missing service':
-            harness.serviceRepo.services.remove(samples.santaFeOilService.id);
+            harness.repo.services.remove(samples.santaFeOilService.id);
           case 'missing schedule':
-            harness.scheduleRepo.schedules.remove(samples.oilChange.id);
+            harness.repo.schedules.remove(samples.oilChange.id);
           case 'wrong vehicle':
-            harness.scheduleRepo.schedules[samples.oilChange.id] = changedOilChange(
+            harness.repo.schedules[samples.oilChange.id] = changedOilChange(
               vehicleId: samples.fourRunner.id,
             );
           case 'duplicate':
@@ -211,8 +211,8 @@ void main() {
         expect(selection.findSaveError, findsOneWidget);
         expect(selection.saveButton.enabled, isTrue);
         expect(harness.repo.operations, equals(before));
-        harness.serviceRepo.services[samples.santaFeOilService.id] = samples.santaFeOilService;
-        harness.scheduleRepo.schedules[samples.oilChange.id] = samples.oilChange;
+        harness.repo.services[samples.santaFeOilService.id] = samples.santaFeOilService;
+        harness.repo.schedules[samples.oilChange.id] = samples.oilChange;
         if (scenario == 'duplicate') harness.repo.operations.clear();
 
         await selection.saveForm(pump: .settle);
@@ -235,7 +235,7 @@ void main() {
         initialSchedules: samples.sampleSchedules,
         initialOperations: [samples.oilChangeOperation],
       );
-      harness.serviceRepo.services[service.id] = service;
+      harness.repo.services[service.id] = service;
       final selection = OperationFormRobot(tester);
       await harness.pumpForm(tester);
       await selection.focusName();
@@ -289,7 +289,7 @@ void main() {
       tester,
     ) async {
       final harness = Harness(initialSchedules: [samples.oilChange]);
-      final pending = harness.scheduleRepo.pauseNextListSchedules();
+      final pending = harness.repo.pauseNextListSchedules();
       final form = OperationFormRobot(tester);
       await harness.pumpForm(tester, pump: .frame);
       await tester.pump(const Duration(seconds: 1));
@@ -308,7 +308,7 @@ void main() {
 
     testWidgets('suggestion failure still allows custom creation', (tester) async {
       final harness = Harness();
-      final pending = harness.scheduleRepo.pauseNextListSchedules();
+      final pending = harness.repo.pauseNextListSchedules();
       final form = OperationFormRobot(tester);
       await harness.pumpForm(tester, pump: .frame);
       pending.completeError(Exception('Network error'));
@@ -447,7 +447,7 @@ void main() {
         tester,
       ) async {
         final harness = Harness(initialSchedules: samples.sampleSchedules);
-        final pending = harness.scheduleRepo.pauseNextListSchedules();
+        final pending = harness.repo.pauseNextListSchedules();
         await harness.pumpForm(tester, pump: .frame);
         await tester.pump(const Duration(seconds: 1));
         await tester.pageBack();
@@ -477,23 +477,19 @@ ScheduleRecord changedOilChange({String? vehicleId}) => ScheduleRecord(
 
 class Harness({
   final VehicleService? vehicleService,
-  final Iterable<OperationRecord> initialOperations = const [],
+  Iterable<OperationRecord> initialOperations = const [],
   Iterable<ScheduleRecord> initialSchedules = const [],
 }) {
-  final scheduleRepo = InMemoryScheduleRepo(initialSchedules: initialSchedules);
-  final serviceRepo = InMemoryServiceRepo(initialServices: samples.sampleServices);
-  late final repo = InMemoryOperationRepo(
+  final repo = InMemoryVehicleRepo(
+    initialSchedules: initialSchedules,
+    initialServices: samples.sampleServices,
     initialOperations: initialOperations,
-    scheduleRepo: scheduleRepo,
-    serviceRepo: serviceRepo,
   );
   final _navigatorKey = GlobalKey<NavigatorState>();
 
   Future<void> rebuild(WidgetTester tester) => tester.pumpWidget(
     testDependencies(
-      scheduleRepo: scheduleRepo,
-      serviceRepo: serviceRepo,
-      operationRepo: repo,
+      vehicleRepo: repo,
       child: MaterialApp(navigatorKey: _navigatorKey, home: const Scaffold()),
     ),
   );

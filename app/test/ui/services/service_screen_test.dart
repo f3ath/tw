@@ -34,7 +34,7 @@ void main() {
       expect(find.text(samples.oilChangeOperation.name), findsOneWidget);
       expect(find.text(samples.brakeInspectionOperation.name), findsOneWidget);
       expect(find.text(samples.tireRotationOperation.name), findsNothing);
-      expect(harness.operationRepo.listOperationsCalls, isZero);
+      expect(harness.repo.listOperationsCalls, isZero);
       expect(find.byKey(ServiceScreen.serviceKey(samples.fourRunnerTireService.id)), findsNothing);
     });
 
@@ -241,7 +241,7 @@ void main() {
             );
           }
           expect(operations.findOperationCard(otherOperation.id), findsNothing);
-          await harness.operationRepo.createOperation(service.id, id: 'new-work', name: 'New work');
+          await harness.repo.createOperation(service.id, id: 'new-work', name: 'New work');
 
           await tester.pageBack();
           await tester.pumpAndSettle();
@@ -586,18 +586,16 @@ void expectServicesVisible(WidgetTester tester, List<ServiceRecord> services) {
 class Harness({
   required final VehicleRecord vehicle,
   Iterable<ServiceRecord> initialServices = const [],
-  final Iterable<OperationRecord> _initialOperations = const [],
+  Iterable<OperationRecord> initialOperations = const [],
 }) {
-  final repo = InMemoryServiceRepo(initialServices: initialServices);
-  late final operationRepo = InMemoryOperationRepo(
-    initialOperations: _initialOperations,
-    serviceRepo: repo,
+  final repo = InMemoryVehicleRepo(
+    initialServices: initialServices,
+    initialOperations: initialOperations,
   );
 
   Future<void> pumpScreen(WidgetTester tester) => tester.pumpWidget(
     testDependencies(
-      serviceRepo: repo,
-      operationRepo: operationRepo,
+      vehicleRepo: repo,
       child: MaterialApp(home: ServiceScreen(vehicle: Vehicle(vehicle, ServiceHistory([])))),
     ),
   );

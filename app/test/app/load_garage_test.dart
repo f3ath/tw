@@ -5,12 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('a slower schedule read preserves vehicle order and schedule ownership', () async {
-    final vehicles = InMemoryVehicleRepo(initialVehicles: samples.sampleVehicles);
-    final schedules = InMemoryScheduleRepo(initialSchedules: samples.sampleSchedules);
-    final services = InMemoryServiceRepo(initialServices: samples.sampleServices);
-    final first = schedules.pauseNextListSchedules();
+    final repo = InMemoryVehicleRepo(
+      initialVehicles: samples.sampleVehicles,
+      initialSchedules: samples.sampleSchedules,
+      initialServices: samples.sampleServices,
+    );
+    final first = repo.pauseNextListSchedules();
 
-    final garage = loadGarage(vehicles, schedules, services);
+    final garage = loadGarage(repo);
     await Future<void>.delayed(Duration.zero);
     first.complete();
 

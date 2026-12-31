@@ -35,7 +35,7 @@ void main() {
     _testSessionFlows();
     _testSampleGaragePrompt();
     _testSampleGarageErrors();
-    _testOperationRepository();
+    _testOperationNavigation();
 
     testWidgets('the garage shares user preferences and sample data with the app', (tester) async {
       final users = InMemoryUserRepo(samples.sampleUser);
@@ -52,23 +52,18 @@ void main() {
 
       expect(users.user.sampleGaragePromptDisabled, isTrue);
       final vehicle = (await app.vehicleRepo.listVehicles()).single;
-      expect(await app.scheduleRepo.listSchedules(vehicle.id), isNotEmpty);
-      expect((await app.serviceRepo.listServices(vehicle.id)).first.operations, isNotEmpty);
+      expect(await app.vehicleRepo.listSchedules(vehicle.id), isNotEmpty);
+      expect((await app.vehicleRepo.listServices(vehicle.id)).first.operations, isNotEmpty);
     });
   });
 }
 
 TwApp _emptyApp({AuthService? authService, InMemoryUserRepo? userRepo}) {
   final users = userRepo ?? InMemoryUserRepo(samples.sampleUser);
-  final schedules = InMemoryScheduleRepo();
-  final services = InMemoryServiceRepo();
   return TwApp(
     authService: authService ?? InMemoryAuthService(userRepo: users),
     userRepo: users,
     vehicleRepo: InMemoryVehicleRepo(),
-    scheduleRepo: schedules,
-    serviceRepo: services,
-    operationRepo: InMemoryOperationRepo(scheduleRepo: schedules, serviceRepo: services),
   );
 }
 
@@ -242,7 +237,7 @@ void _testSampleGarageErrors() {
 
   testWidgets('closing after a partial failure shows the saved vehicle', (tester) async {
     final app = await _loginToEmptyGarage(tester);
-    final pending = (app.scheduleRepo as InMemoryScheduleRepo).pauseNextCreateSchedule();
+    final pending = (app.vehicleRepo as InMemoryVehicleRepo).pauseNextCreateSchedule();
     final garage = GarageRobot(tester);
     await garage.addSampleVehicle(pump: .frame);
     pending.completeError(Exception('Offline'));
@@ -255,14 +250,16 @@ void _testSampleGarageErrors() {
   });
 }
 
-void _testOperationRepository() {
+void _testOperationNavigation() {
   testWidgets('Back from operations can reach Garage while service history reloads', (
     tester,
   ) async {
     final userRepo = InMemoryUserRepo(samples.sampleUser);
-    final vehicleRepo = InMemoryVehicleRepo(initialVehicles: samples.sampleVehicles);
-    final serviceRepo = InMemoryServiceRepo(initialServices: samples.sampleServices);
-    final operationRepo = InMemoryOperationRepo(initialOperations: samples.sampleOperations);
+    final vehicleRepo = InMemoryVehicleRepo(
+      initialVehicles: samples.sampleVehicles,
+      initialServices: samples.sampleServices,
+      initialOperations: samples.sampleOperations,
+    );
     final welcome = WelcomeRobot(tester);
     final garage = GarageRobot(tester);
     final services = ServiceRobot(tester);
@@ -272,9 +269,6 @@ void _testOperationRepository() {
         authService: InMemoryAuthService(userRepo: userRepo),
         userRepo: userRepo,
         vehicleRepo: vehicleRepo,
-        scheduleRepo: InMemoryScheduleRepo(),
-        serviceRepo: serviceRepo,
-        operationRepo: operationRepo,
       ),
     );
     await tester.pumpAndSettle();
@@ -294,7 +288,7 @@ void _testOperationRepository() {
     expect(operations.findOperationCard(samples.tireRotationOperation.id), findsOneWidget);
     expect(operations.findOperationCard(samples.oilChangeOperation.id), findsNothing);
 
-    final history = serviceRepo.pauseNextListServices();
+    final history = vehicleRepo.pauseNextListServices();
     await tester.pageBack();
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

@@ -387,11 +387,11 @@ void expectSchedulesVisible(List<ScheduleRecord> schedules) {
 }
 
 class Harness({required final VehicleRecord vehicle, Iterable<ScheduleRecord> initialSchedules = const []}) {
-  final repo = InMemoryScheduleRepo(initialSchedules: initialSchedules);
+  final repo = InMemoryVehicleRepo(initialSchedules: initialSchedules);
 
   Future<void> pumpScreen(WidgetTester tester) => tester.pumpWidget(
     testDependencies(
-      scheduleRepo: repo,
+      vehicleRepo: repo,
       child: MaterialApp(home: ScheduleScreen(vehicle: vehicle)),
     ),
   );

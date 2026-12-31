@@ -53,11 +53,8 @@ class _GarageScreenState extends State<GarageScreen> {
   @override
   void initState() {
     super.initState();
-    final dependencies = AppDependencies.read(context);
-    _repo = dependencies.vehicleRepo;
-    final schedules = dependencies.scheduleRepo;
-    final services = dependencies.serviceRepo;
-    _model = ListViewModel(fetch: () => loadGarage(_repo, schedules, services));
+    _repo = AppDependencies.read(context).vehicleRepo;
+    _model = ListViewModel(fetch: () => loadGarage(_repo));
     if (widget.onEmptyGarage != null) _model.addListener(_onFirstLoad);
     _model.load();
   }
