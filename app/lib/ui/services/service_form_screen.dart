@@ -10,7 +10,7 @@ import 'package:shared/time.dart';
 
 class const ServiceFormScreen({
   super.key,
-  required final VehicleRecord vehicle,
+  required final Vehicle vehicle,
   final ServiceRecord? service,
   final Now now = DateTime.now,
   final VoidCallback? onViewHistory,

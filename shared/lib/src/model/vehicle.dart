@@ -2,7 +2,9 @@ import 'package:shared/model.dart';
 import 'package:shared/src/model/service_history.dart';
 import 'package:shared/time.dart';
 
-class Vehicle(final VehicleRecord _record, final ServiceHistory _services) {
+class Vehicle(final VehicleRecord _record, final ServiceHistory _services)
+    implements VehicleRecord {
+ // {
   String get id => _record.id;
   String get name => _record.name;
   CalendarDate get manufactureDate => _record.manufactureDate;

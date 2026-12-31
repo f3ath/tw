@@ -61,9 +61,9 @@ void main() {
         manufactureDate: CalendarDate(2008),
         mileageUnit: .km,
         details: '## Engine',
-        odometer: Odometer(date: CalendarDate(2009, 10, 14), value: 20000),
+        odometer: Odometer(date: CalendarDate(2009, 10, 14), value: 20000), //TODO: remove
       );
-      final harness = Harness(initialVehicles: [vehicle, samples.santaFe]);
+      final harness = harness2(vehicle);
       harness.scheduleRepo.schedules.addAll({
         'brakes': dueTomorrow('brakes', vehicle, 'Brakes', details: 'Check the pads'),
         'oil': ScheduleRecord(
@@ -74,6 +74,15 @@ void main() {
           intervalMonths: null,
           details: 'Replace the filter',
           nextDue: (date: null, odometer: 19800),
+        ),
+      });
+      harness.serviceRepo.services.addAll({
+        'service-id': ServiceRecord(
+          'service-id',
+          vehicleId: vehicle.id,
+          date: CalendarDate(2009, 10, 14),
+          details: '',
+          odometer: 20000,
         ),
       });
 
@@ -713,15 +722,18 @@ void main() {
   });
 }
 
-ScheduleRecord dueTomorrow(String id, VehicleRecord vehicle, String name, {String details = ''}) => ScheduleRecord(
-  id: id,
-  vehicleId: vehicle.id,
-  name: name,
-  intervalDistance: null,
-  intervalMonths: 6,
-  details: details,
-  nextDue: (date: CalendarDate(2009, 10, 16), odometer: null),
-);
+Harness harness2(VehicleRecord vehicle) => Harness(initialVehicles: [vehicle, samples.santaFe]);
+
+ScheduleRecord dueTomorrow(String id, VehicleRecord vehicle, String name, {String details = ''}) =>
+    ScheduleRecord(
+      id: id,
+      vehicleId: vehicle.id,
+      name: name,
+      intervalDistance: null,
+      intervalMonths: 6,
+      details: details,
+      nextDue: (date: CalendarDate(2009, 10, 16), odometer: null),
+    );
 
 Finder expectScheduleAlert(
   WidgetTester tester,

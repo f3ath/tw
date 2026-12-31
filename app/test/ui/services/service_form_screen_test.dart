@@ -360,7 +360,7 @@ class Harness({
     result = _navigatorKey.currentState!.push<ServiceRecord>(
       MaterialPageRoute(
         builder: (_) => ServiceFormScreen(
-          vehicle: vehicle ?? samples.santaFe,
+          vehicle: Vehicle(vehicle ?? samples.santaFe, ServiceHistory([])),
           service: service,
           now: () => DateTime(2026, 11, 28, 15, 30),
         ),

@@ -12,7 +12,7 @@ import 'package:app/ui/services/service_form_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared/model.dart';
 
-class const ServiceScreen({super.key, required final VehicleRecord vehicle}) extends StatefulWidget {
+class const ServiceScreen({super.key, required final Vehicle vehicle}) extends StatefulWidget {
   static const addButtonKey = ValueKey('services-add-button');
   static const loadingIndicatorKey = ValueKey('services-loading-indicator');
   static const errorTextKey = ValueKey('services-error-text');
@@ -91,7 +91,7 @@ class _ServiceScreenState extends State<ServiceScreen> {
 
 class const _ServiceActions({
   required final BuildContext context,
-  required final VehicleRecord vehicle,
+  required final Vehicle vehicle,
   required final Future<void> Function(String) delete,
   required final Future<void> Function() reload,
 }) {

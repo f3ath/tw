@@ -598,7 +598,7 @@ class Harness({
     testDependencies(
       serviceRepo: repo,
       operationRepo: operationRepo,
-      child: MaterialApp(home: ServiceScreen(vehicle: vehicle)),
+      child: MaterialApp(home: ServiceScreen(vehicle: Vehicle(vehicle, ServiceHistory([])))),
     ),
   );
 
