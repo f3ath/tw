@@ -138,7 +138,7 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
   Future<void> _persistSchedule() async {
     final schedule = widget.schedule;
     if (schedule == null) {
-      await _repo.create(
+      await _repo.createSchedule(
         widget.vehicle.id,
         id: _draftId,
         name: _name,
@@ -147,7 +147,7 @@ class _ScheduleFormScreenState extends State<ScheduleFormScreen> {
         details: _details,
       );
     } else {
-      await _repo.update(
+      await _repo.updateSchedule(
         schedule.id,
         name: _name,
         intervalDistance: _intervalDistance,

@@ -6,18 +6,19 @@ import 'package:shared/model.dart';
 
 class BackendOperationRepo(final TwApiClient _client) implements OperationRepo {
   @override
-  Future<List<OperationRecord>> list(String serviceId) => _client.listOperations(serviceId);
+  Future<List<OperationRecord>> listOperations(String serviceId) =>
+      _client.listOperations(serviceId);
 
   @override
-  Future<void> create(
+  Future<void> createOperation(
     String serviceId, {
     required String id,
     required String name,
     String details = '',
-  }) => _create(serviceId, id: id, name: name, details: details);
+  }) => _createOperation(serviceId, id: id, name: name, details: details);
 
   @override
-  Future<void> update(
+  Future<void> updateOperation(
     String operationId, {
     required String name,
     required String details,
@@ -32,17 +33,17 @@ class BackendOperationRepo(final TwApiClient _client) implements OperationRepo {
   }
 
   @override
-  Future<void> delete(String operationId) => _client.deleteOperation(operationId);
+  Future<void> deleteOperation(String operationId) => _client.deleteOperation(operationId);
 
   @override
-  Future<void> createFromSchedule(
+  Future<void> createOperationFromSchedule(
     String serviceId, {
     required String id,
     required String scheduleId,
     String details = '',
-  }) => _create(serviceId, id: id, scheduleId: scheduleId, details: details);
+  }) => _createOperation(serviceId, id: id, scheduleId: scheduleId, details: details);
 
-  Future<void> _create(
+  Future<void> _createOperation(
     String serviceId, {
     required String id,
     String? name,

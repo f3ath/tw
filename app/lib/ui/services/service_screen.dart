@@ -34,7 +34,7 @@ class _ServiceScreenState extends State<ServiceScreen> {
   void initState() {
     super.initState();
     _repo = AppDependencies.read(context).serviceRepo;
-    _model = ListViewModel<ServiceRecord>(fetch: () => _repo.list(widget.vehicle.id));
+    _model = ListViewModel<ServiceRecord>(fetch: () => _repo.listServices(widget.vehicle.id));
     _model.load();
   }
 
@@ -49,7 +49,7 @@ class _ServiceScreenState extends State<ServiceScreen> {
     final actions = _ServiceActions(
       context: context,
       vehicle: widget.vehicle,
-      delete: _repo.delete,
+      delete: _repo.deleteService,
       reload: _model.load,
     );
     return Scaffold(

@@ -51,9 +51,9 @@ void main() {
       await dependencies.sampleGarageService.create();
 
       expect(users.user.sampleGaragePromptDisabled, isTrue);
-      final vehicle = (await app.vehicleRepo.list()).single;
-      expect(await app.scheduleRepo.list(vehicle.id), isNotEmpty);
-      expect((await app.serviceRepo.list(vehicle.id)).first.operations, isNotEmpty);
+      final vehicle = (await app.vehicleRepo.listVehicles()).single;
+      expect(await app.scheduleRepo.listSchedules(vehicle.id), isNotEmpty);
+      expect((await app.serviceRepo.listServices(vehicle.id)).first.operations, isNotEmpty);
     });
   });
 }
@@ -152,12 +152,12 @@ void _testSampleGaragePrompt() {
   ) async {
     final app = await _loginToEmptyGarage(tester);
     expect(_samplePrompt, findsOneWidget);
-    expect(await app.vehicleRepo.list(), isEmpty);
+    expect(await app.vehicleRepo.listVehicles(), isEmpty);
 
     final garage = GarageRobot(tester);
     await garage.declineSampleVehicle();
     expect(_samplePrompt, findsNothing);
-    expect(await app.vehicleRepo.list(), isEmpty);
+    expect(await app.vehicleRepo.listVehicles(), isEmpty);
 
     await garage.logout();
     await WelcomeRobot(tester).tapLoginButton(pump: .settle);
@@ -171,7 +171,7 @@ void _testSampleGaragePrompt() {
     ) async {
       final app = await _loginToEmptyGarage(tester);
       final vehicle = samples.santaFe;
-      await app.vehicleRepo.create(
+      await app.vehicleRepo.createVehicle(
         id: vehicle.id,
         name: vehicle.name,
         mileageUnit: vehicle.mileageUnit,
@@ -194,14 +194,14 @@ void _testSampleGaragePrompt() {
       await tester.pump();
       if (approve) {
         await garage.addSampleVehicle();
-        final vehicle = (await app.vehicleRepo.list()).single;
+        final vehicle = (await app.vehicleRepo.listVehicles()).single;
         expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
         await garage.tapVehicleMenuDelete(vehicle.id);
         await garage.confirmVehicleDeletion();
       } else {
         await garage.declineSampleVehicle();
       }
-      expect(await app.vehicleRepo.list(), isEmpty);
+      expect(await app.vehicleRepo.listVehicles(), isEmpty);
       expect(_samplePrompt, findsNothing);
       await garage.logout();
       await WelcomeRobot(tester).tapLoginButton(pump: .settle);
@@ -214,7 +214,7 @@ void _testSampleGaragePrompt() {
 void _testSampleGarageErrors() {
   testWidgets('only offers a sample after the first successful empty load', (tester) async {
     final app = _emptyApp();
-    final pending = (app.vehicleRepo as InMemoryVehicleRepo).pauseNextList();
+    final pending = (app.vehicleRepo as InMemoryVehicleRepo).pauseNextListVehicles();
     await tester.pumpWidget(app);
     await tester.pumpAndSettle();
     await WelcomeRobot(tester).tapLoginButton();
@@ -229,20 +229,20 @@ void _testSampleGarageErrors() {
 
   testWidgets('a failed sample creation can be retried', (tester) async {
     final app = await _loginToEmptyGarage(tester);
-    final pending = (app.vehicleRepo as InMemoryVehicleRepo).pauseNextCreate();
+    final pending = (app.vehicleRepo as InMemoryVehicleRepo).pauseNextCreateVehicle();
     final garage = GarageRobot(tester);
     await garage.addSampleVehicle(pump: .frame);
     pending.completeError(Exception('Offline'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Could not add'), findsOneWidget);
     await garage.addSampleVehicle();
-    final vehicle = (await app.vehicleRepo.list()).single;
+    final vehicle = (await app.vehicleRepo.listVehicles()).single;
     expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
   });
 
   testWidgets('closing after a partial failure shows the saved vehicle', (tester) async {
     final app = await _loginToEmptyGarage(tester);
-    final pending = (app.scheduleRepo as InMemoryScheduleRepo).pauseNextCreate();
+    final pending = (app.scheduleRepo as InMemoryScheduleRepo).pauseNextCreateSchedule();
     final garage = GarageRobot(tester);
     await garage.addSampleVehicle(pump: .frame);
     pending.completeError(Exception('Offline'));
@@ -250,7 +250,7 @@ void _testSampleGarageErrors() {
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    final vehicle = (await app.vehicleRepo.list()).single;
+    final vehicle = (await app.vehicleRepo.listVehicles()).single;
     expect(garage.findVehicleCard(vehicle.id), findsOneWidget);
   });
 }
@@ -294,7 +294,7 @@ void _testOperationRepository() {
     expect(operations.findOperationCard(samples.tireRotationOperation.id), findsOneWidget);
     expect(operations.findOperationCard(samples.oilChangeOperation.id), findsNothing);
 
-    final history = serviceRepo.pauseNextList();
+    final history = serviceRepo.pauseNextListServices();
     await tester.pageBack();
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

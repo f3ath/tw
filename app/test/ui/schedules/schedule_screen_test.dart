@@ -14,7 +14,7 @@ void main() {
   group('ScheduleScreen', () {
     testWidgets('shows only the selected vehicle schedules after loading', (tester) async {
       final harness = Harness(vehicle: samples.santaFe, initialSchedules: samples.sampleSchedules);
-      final pending = harness.repo.pauseNextList();
+      final pending = harness.repo.pauseNextListSchedules();
       await harness.pumpScreen(tester);
 
       expect(find.byKey(ScheduleScreen.loadingIndicatorKey), findsOneWidget);
@@ -33,12 +33,12 @@ void main() {
     testWidgets('rebuilding does not reload schedules', (tester) async {
       final harness = Harness(vehicle: samples.santaFe, initialSchedules: samples.sampleSchedules);
       await harness.pumpLoadedScreen(tester);
-      expect(harness.repo.listCalls, equals(1));
+      expect(harness.repo.listSchedulesCalls, equals(1));
       expectSchedulesVisible([samples.oilChange]);
 
       await harness.pumpLoadedScreen(tester);
 
-      expect(harness.repo.listCalls, equals(1));
+      expect(harness.repo.listSchedulesCalls, equals(1));
       expectSchedulesVisible([samples.oilChange]);
     });
 
@@ -57,7 +57,7 @@ void main() {
         initialSchedules: samples.sampleSchedules,
       );
       final schedules = ScheduleRobot(tester);
-      final pending = harness.repo.pauseNextList();
+      final pending = harness.repo.pauseNextListSchedules();
       await harness.pumpScreen(tester);
 
       pending.completeError(Exception('Network error'));
@@ -67,7 +67,7 @@ void main() {
       expect(find.byKey(ScheduleScreen.loadingIndicatorKey), findsNothing);
       expect(find.byKey(ScheduleScreen.emptyTextKey), findsNothing);
 
-      final retry = harness.repo.pauseNextList();
+      final retry = harness.repo.pauseNextListSchedules();
       await schedules.tapRetry();
       expect(find.byKey(ScheduleScreen.loadingIndicatorKey), findsOneWidget);
 
@@ -197,10 +197,10 @@ void main() {
       await ScheduleRobot(tester).tapNewSchedule();
       final form = ScheduleFormRobot(tester);
       await form.fill(name: 'Inspection', distance: '', months: '6', details: 'Check brakes');
-      final pending = harness.repo.pauseNextCreate();
+      final pending = harness.repo.pauseNextCreateSchedule();
       await form.saveForm();
 
-      final id = harness.repo.createIds.single;
+      final id = harness.repo.createScheduleIds.single;
       final saved = ScheduleRecord(
         id: id,
         vehicleId: samples.santaFe.id,
@@ -225,7 +225,7 @@ void main() {
       expect(form.intervalMonths, '6');
       expect(form.details, 'Check brakes');
       expect(form.saveButton.enabled, isTrue);
-      expect(harness.repo.createIds, [id, id]);
+      expect(harness.repo.createScheduleIds, [id, id]);
 
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -260,7 +260,7 @@ void main() {
       expect(dialog, findsNothing);
       expectSchedulesVisible([samples.oilChange, inspection]);
       expect(harness.repo.schedules, hasLength(2));
-      expect(harness.repo.listCalls, equals(1));
+      expect(harness.repo.listSchedulesCalls, equals(1));
     });
 
     testWidgets('dismissing deletion confirmation preserves the schedule without reloading', (
@@ -277,7 +277,7 @@ void main() {
       expect(find.byKey(DeleteConfirmationDialog.confirmationKey), findsNothing);
       expectSchedulesVisible([samples.oilChange]);
       expect(harness.repo.schedules[samples.oilChange.id], same(samples.oilChange));
-      expect(harness.repo.listCalls, equals(1));
+      expect(harness.repo.listSchedulesCalls, equals(1));
     });
 
     testWidgets('deleting the selected schedule preserves the other schedules', (tester) async {
@@ -294,7 +294,7 @@ void main() {
         initialSchedules: [samples.oilChange, inspection, samples.tireRotation],
       );
       final schedules = ScheduleRobot(tester);
-      final pending = harness.repo.pauseNextDelete();
+      final pending = harness.repo.pauseNextDeleteSchedule();
       await harness.pumpLoadedScreen(tester);
       await schedules.tapScheduleMenuDelete(inspection.id);
       await schedules.confirmScheduleDeletion(pump: .frame);
@@ -336,7 +336,7 @@ void main() {
       ) async {
         final harness = Harness(vehicle: samples.santaFe, initialSchedules: [samples.oilChange]);
         final schedules = ScheduleRobot(tester);
-        final pending = harness.repo.pauseNextDelete();
+        final pending = harness.repo.pauseNextDeleteSchedule();
         await harness.pumpLoadedScreen(tester);
         await schedules.tapScheduleMenuDelete(samples.oilChange.id);
         await schedules.confirmScheduleDeletion(pump: .frame);
@@ -363,7 +363,7 @@ void main() {
 
     testWidgets('can leave while a request is pending', (tester) async {
       final harness = Harness(vehicle: samples.santaFe);
-      final pending = harness.repo.pauseNextList();
+      final pending = harness.repo.pauseNextListSchedules();
       await harness.pumpScreen(tester);
 
       await tester.pumpWidget(const SizedBox());

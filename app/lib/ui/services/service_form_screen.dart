@@ -127,7 +127,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
   Future<ServiceRecord?> _persistService() async {
     final service = widget.service;
     if (service == null) {
-      return _repo.create(
+      return _repo.createService(
         widget.vehicle.id,
         id: _draftId,
         date: _date,
@@ -135,7 +135,7 @@ class _ServiceFormScreenState extends State<ServiceFormScreen> {
         details: _details,
       );
     }
-    await _repo.update(service.id, date: _date, odometer: _odometer, details: _details);
+    await _repo.updateService(service.id, date: _date, odometer: _odometer, details: _details);
     return null;
   }
 }

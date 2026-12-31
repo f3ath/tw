@@ -16,11 +16,11 @@ final class const SampleGarageService({
   /// Throws [CreateConflict] if the garage is already populated.
   /// Each write is independent, so earlier writes remain if a later one fails.
   Future<void> create() async {
-    if ((await _vehicleRepo.list()).isNotEmpty) throw const CreateConflict();
+    if ((await _vehicleRepo.listVehicles()).isNotEmpty) throw const CreateConflict();
 
     final garage = SampleGarage.generate(today: CalendarDate.today(now: _now));
     final vehicle = garage.vehicle;
-    await _vehicleRepo.create(
+    await _vehicleRepo.createVehicle(
       id: vehicle.id,
       name: vehicle.name,
       manufactureDate: vehicle.manufactureDate,
@@ -28,7 +28,7 @@ final class const SampleGarageService({
     );
 
     for (final schedule in garage.schedules) {
-      await _scheduleRepo.create(
+      await _scheduleRepo.createSchedule(
         schedule.vehicleId,
         id: schedule.id,
         name: schedule.name,
@@ -39,7 +39,7 @@ final class const SampleGarageService({
     }
 
     for (final service in garage.services) {
-      await _serviceRepo.create(
+      await _serviceRepo.createService(
         service.vehicleId,
         id: service.id,
         date: service.date,
@@ -49,7 +49,7 @@ final class const SampleGarageService({
     }
 
     for (final operation in garage.operations) {
-      await _operationRepo.createFromSchedule(
+      await _operationRepo.createOperationFromSchedule(
         operation.serviceId,
         id: operation.id,
         scheduleId: operation.scheduleId!,

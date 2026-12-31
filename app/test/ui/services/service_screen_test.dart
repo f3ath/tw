@@ -17,7 +17,7 @@ void main() {
         initialServices: samples.sampleServices,
         initialOperations: samples.sampleOperations,
       );
-      final pending = harness.repo.pauseNextList();
+      final pending = harness.repo.pauseNextListServices();
       await harness.pumpScreen(tester);
 
       expect(find.byKey(ServiceScreen.loadingIndicatorKey), findsOneWidget);
@@ -34,18 +34,18 @@ void main() {
       expect(find.text(samples.oilChangeOperation.name), findsOneWidget);
       expect(find.text(samples.brakeInspectionOperation.name), findsOneWidget);
       expect(find.text(samples.tireRotationOperation.name), findsNothing);
-      expect(harness.operationRepo.listCalls, isZero);
+      expect(harness.operationRepo.listOperationsCalls, isZero);
       expect(find.byKey(ServiceScreen.serviceKey(samples.fourRunnerTireService.id)), findsNothing);
     });
 
     testWidgets('rebuilding does not reload services', (tester) async {
       final harness = Harness(vehicle: samples.santaFe, initialServices: samples.sampleServices);
       await harness.pumpLoadedScreen(tester);
-      expect(harness.repo.listCalls, equals(1));
+      expect(harness.repo.listServicesCalls, equals(1));
 
       await harness.pumpLoadedScreen(tester);
 
-      expect(harness.repo.listCalls, equals(1));
+      expect(harness.repo.listServicesCalls, equals(1));
       expectServicesVisible(tester, [samples.santaFeOilService]);
       expect(find.byType(Divider), findsNothing);
     });
@@ -65,7 +65,7 @@ void main() {
     testWidgets('failed loading shows an error and can be retried', (tester) async {
       final harness = Harness(vehicle: samples.fourRunner, initialServices: samples.sampleServices);
       final services = ServiceRobot(tester);
-      final pending = harness.repo.pauseNextList();
+      final pending = harness.repo.pauseNextListServices();
       await harness.pumpScreen(tester);
 
       pending.completeError(Exception('Network error'));
@@ -75,7 +75,7 @@ void main() {
       expect(find.byKey(ServiceScreen.loadingIndicatorKey), findsNothing);
       expect(find.byKey(ServiceScreen.emptyTextKey), findsNothing);
 
-      final retry = harness.repo.pauseNextList();
+      final retry = harness.repo.pauseNextListServices();
       await services.tapRetry();
       expect(find.byKey(ServiceScreen.loadingIndicatorKey), findsOneWidget);
 
@@ -159,10 +159,10 @@ void main() {
       await history.tapNewService();
       await form.enterOdometer('42');
       await form.enterDetails('Oil change');
-      final pending = harness.repo.pauseNextCreate();
+      final pending = harness.repo.pauseNextCreateService();
       await form.saveForm();
 
-      final id = harness.repo.createIds.single;
+      final id = harness.repo.createServiceIds.single;
       final saved = ServiceRecord(
         id,
         vehicleId: samples.santaFe.id,
@@ -184,7 +184,7 @@ void main() {
       expect(form.odometer, '42');
       expect(form.details, 'Oil change');
       expect(form.saveButton.enabled, isTrue);
-      expect(harness.repo.createIds, [id, id]);
+      expect(harness.repo.createServiceIds, [id, id]);
 
       await tester.pageBack();
       await tester.pumpAndSettle();
@@ -241,7 +241,7 @@ void main() {
             );
           }
           expect(operations.findOperationCard(otherOperation.id), findsNothing);
-          await harness.operationRepo.create(service.id, id: 'new-work', name: 'New work');
+          await harness.operationRepo.createOperation(service.id, id: 'new-work', name: 'New work');
 
           await tester.pageBack();
           await tester.pumpAndSettle();
@@ -297,7 +297,7 @@ void main() {
         expect(findServiceScreen, findsOneWidget);
         expectServicesVisible(tester, [inspection]);
         expect(services.findServiceCard(samples.santaFeOilService.id), findsNothing);
-        expect(harness.repo.updateCalls, equals(0));
+        expect(harness.repo.updateServiceCalls, equals(0));
         expect(harness.repo.services[inspection.id], same(inspection));
       });
 
@@ -315,7 +315,7 @@ void main() {
         await form.selectDayAndConfirm('13');
         await form.enterOdometer('123456');
         await form.enterDetails('Updated inspection');
-        final refresh = harness.repo.pauseNextList();
+        final refresh = harness.repo.pauseNextListServices();
 
         await form.saveForm();
         await tester.pump(const Duration(seconds: 1));
@@ -326,7 +326,7 @@ void main() {
         await tester.pumpAndSettle();
 
         final updated = harness.repo.services[inspection.id]!;
-        expect(harness.repo.updateCalls, equals(1));
+        expect(harness.repo.updateServiceCalls, equals(1));
         expect(harness.repo.services, hasLength(3));
         expect(updated.vehicleId, equals(inspection.vehicleId));
         expect(updated.date, equals(CalendarDate(2026, 11, 13)));
@@ -364,7 +364,7 @@ void main() {
         await harness.pumpLoadedScreen(tester);
         await services.tapServiceMenuEdit(service.id);
         await form.enterDetails('Updated tire service');
-        final pending = harness.repo.pauseNextUpdate();
+        final pending = harness.repo.pauseNextUpdateService();
 
         await form.saveForm();
         pending.completeError(Exception('Network error'));
@@ -379,7 +379,7 @@ void main() {
 
         expect(findServiceFormScreen, findsNothing);
         expect(findServiceScreen, findsOneWidget);
-        expect(harness.repo.updateCalls, equals(2));
+        expect(harness.repo.updateServiceCalls, equals(2));
         expectServicesVisible(tester, [harness.repo.services[service.id]!]);
         expect(find.textContaining(' at 45,000 mi'), findsOneWidget);
         expect(find.text('Updated tire service'), findsOneWidget);
@@ -400,7 +400,7 @@ void main() {
             await services.tapServiceMenuDelete(service.id);
 
             expect(services.findDeleteConfirmation, findsOneWidget);
-            expect(harness.repo.deleteCalls, equals(0));
+            expect(harness.repo.deleteServiceCalls, equals(0));
             if (dismiss) {
               await services.dismissServiceDeletion();
             } else {
@@ -411,8 +411,8 @@ void main() {
             expectServicesVisible(tester, [service]);
             expect(harness.repo.services, hasLength(2));
             expect(harness.repo.services[service.id], same(service));
-            expect(harness.repo.deleteCalls, equals(0));
-            expect(harness.repo.listCalls, equals(1));
+            expect(harness.repo.deleteServiceCalls, equals(0));
+            expect(harness.repo.listServicesCalls, equals(1));
           },
         );
       }
@@ -432,16 +432,16 @@ void main() {
           initialServices: [...samples.sampleServices, inspection],
         );
         final services = ServiceRobot(tester);
-        final pending = harness.repo.pauseNextDelete();
+        final pending = harness.repo.pauseNextDeleteService();
         await harness.pumpLoadedScreen(tester);
         await services.tapServiceMenuDelete(inspection.id);
 
         expect(find.text('Delete this service? This cannot be undone.'), findsOneWidget);
         await services.confirmServiceDeletion(pump: .frame);
 
-        expect(harness.repo.deleteCalls, equals(1));
+        expect(harness.repo.deleteServiceCalls, equals(1));
         expect(harness.repo.services, hasLength(3));
-        final refresh = harness.repo.pauseNextList();
+        final refresh = harness.repo.pauseNextListServices();
         pending.complete();
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
@@ -480,7 +480,7 @@ void main() {
         expect(harness.repo.services, isEmpty);
         expect(services.findServiceCard(service.id), findsNothing);
         expect(find.byKey(ServiceScreen.emptyTextKey), findsOneWidget);
-        expect(harness.repo.deleteCalls, equals(1));
+        expect(harness.repo.deleteServiceCalls, equals(1));
       });
 
       for (final deleted in [false, true]) {
@@ -490,7 +490,7 @@ void main() {
           final service = samples.santaFeOilService;
           final harness = Harness(vehicle: samples.santaFe, initialServices: [service]);
           final services = ServiceRobot(tester);
-          final pending = harness.repo.pauseNextDelete();
+          final pending = harness.repo.pauseNextDeleteService();
           await harness.pumpLoadedScreen(tester);
           await services.tapServiceMenuDelete(service.id);
           await services.confirmServiceDeletion(pump: .frame);
@@ -503,7 +503,7 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(services.findDeleteError, findsOneWidget);
-          expect(harness.repo.deleteCalls, equals(1));
+          expect(harness.repo.deleteServiceCalls, equals(1));
           if (deleted) {
             expect(services.findServiceCard(service.id), findsNothing);
             expect(find.byKey(ServiceScreen.emptyTextKey), findsOneWidget);
@@ -521,7 +521,7 @@ void main() {
           final service = samples.santaFeOilService;
           final harness = Harness(vehicle: samples.santaFe, initialServices: [service]);
           final services = ServiceRobot(tester);
-          final pending = harness.repo.pauseNextDelete();
+          final pending = harness.repo.pauseNextDeleteService();
           await harness.pumpLoadedScreen(tester);
           await services.tapServiceMenuDelete(service.id);
           await services.confirmServiceDeletion(pump: .frame);
@@ -535,8 +535,8 @@ void main() {
           await tester.pumpAndSettle();
 
           expect(tester.takeException(), isNull);
-          expect(harness.repo.deleteCalls, equals(1));
-          expect(harness.repo.listCalls, equals(1));
+          expect(harness.repo.deleteServiceCalls, equals(1));
+          expect(harness.repo.listServicesCalls, equals(1));
         });
       }
     });
@@ -546,7 +546,7 @@ void main() {
         tester,
       ) async {
         final harness = Harness(vehicle: samples.santaFe);
-        final pending = harness.repo.pauseNextList();
+        final pending = harness.repo.pauseNextListServices();
         await harness.pumpScreen(tester);
 
         await tester.pumpWidget(const SizedBox());

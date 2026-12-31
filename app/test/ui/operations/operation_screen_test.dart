@@ -24,7 +24,7 @@ void main() {
           initialOperations: samples.sampleOperations,
         );
         final operations = OperationRobot(tester);
-        final pending = harness.repo.pauseNextList();
+        final pending = harness.repo.pauseNextListOperations();
         await harness.pumpScreen(tester);
 
         expect(find.byKey(OperationScreen.loadingIndicatorKey), findsOneWidget);
@@ -87,7 +87,7 @@ void main() {
         initialOperations: samples.sampleOperations,
       );
       final operations = OperationRobot(tester);
-      final pending = harness.repo.pauseNextList();
+      final pending = harness.repo.pauseNextListOperations();
       await harness.pumpScreen(tester);
 
       pending.completeError(Exception('Network error'));
@@ -97,7 +97,7 @@ void main() {
       expect(find.byKey(OperationScreen.loadingIndicatorKey), findsNothing);
       expect(find.byKey(OperationScreen.emptyTextKey), findsNothing);
       expect(find.byType(ListTile), findsNothing);
-      final retry = harness.repo.pauseNextList();
+      final retry = harness.repo.pauseNextListOperations();
 
       await operations.tapRetry();
 
@@ -122,18 +122,18 @@ void main() {
         initialOperations: samples.sampleOperations,
       );
       await harness.pumpLoadedScreen(tester);
-      expect(harness.repo.listCalls, equals(1));
+      expect(harness.repo.listOperationsCalls, equals(1));
 
       await harness.pumpLoadedScreen(tester);
 
-      expect(harness.repo.listCalls, equals(1));
+      expect(harness.repo.listOperationsCalls, equals(1));
       expectOperationsVisible(tester, [samples.tireRotationOperation]);
     });
 
     testWidgets('shows newly recorded scheduled work for the selected service', (tester) async {
       final harness = Harness(vehicle: samples.santaFe, service: samples.santaFeOilService);
 
-      await harness.repo.createFromSchedule(
+      await harness.repo.createOperationFromSchedule(
         samples.santaFeOilService.id,
         id: ResourceId.generate(),
         scheduleId: samples.oilChange.id,
@@ -206,7 +206,7 @@ void main() {
           expect(updated.scheduleId, equals(original.scheduleId));
           expect(updated.serviceId, equals(original.serviceId));
           expect(harness.repo.operations, hasLength(samples.sampleOperations.length));
-          expect(harness.repo.createIds, isEmpty);
+          expect(harness.repo.createOperationIds, isEmpty);
           expect(
             harness.repo.operations[samples.tireRotationOperation.id],
             same(samples.tireRotationOperation),
@@ -273,7 +273,7 @@ void main() {
         expect(form.nameError, isNotEmpty);
         await form.enterName('  Renamed oil work  ');
         await form.enterDetails('   ');
-        final pending = harness.repo.pauseNextUpdate();
+        final pending = harness.repo.pauseNextUpdateOperation();
         await form.saveForm();
         await form.saveForm();
         expect(form.saveButton.enabled, isFalse);
@@ -316,7 +316,7 @@ void main() {
               await operations.cancelOperationDeletion();
             }
             expect(harness.repo.operations, hasLength(1));
-            expect(harness.repo.listCalls, equals(1));
+            expect(harness.repo.listOperationsCalls, equals(1));
           },
         );
       }
@@ -334,10 +334,10 @@ void main() {
             final operations = OperationRobot(tester);
             await harness.pumpLoadedScreen(tester);
             await operations.tapOperationMenuDelete(original.id);
-            final pending = harness.repo.pauseNextDelete();
+            final pending = harness.repo.pauseNextDeleteOperation();
             await operations.confirmOperationDeletion(pump: .frame);
             expect(harness.repo.operations[original.id], same(original));
-            final refresh = harness.repo.pauseNextList();
+            final refresh = harness.repo.pauseNextListOperations();
             if (fails) {
               pending.completeError(Exception('Network error'));
             } else {
@@ -411,7 +411,7 @@ void main() {
           await operations.tapNewOperation();
           await form.enterName('  Inspection  ');
           await form.enterDetails('  Check brakes  ');
-          final refresh = harness.repo.pauseNextList();
+          final refresh = harness.repo.pauseNextListOperations();
 
           await form.saveForm();
           await tester.pump(const Duration(seconds: 1));
@@ -467,10 +467,10 @@ void main() {
         await form.focusName();
         await form.selectSchedule(samples.oilChange.id);
         await form.enterDetails('Notes');
-        final pending = harness.repo.pauseNextCreate();
+        final pending = harness.repo.pauseNextCreateOperation();
         await form.saveForm();
 
-        final id = harness.repo.createIds.single;
+        final id = harness.repo.createOperationIds.single;
         final saved = OperationRecord(
           id,
           serviceId: samples.santaFeOilService.id,
@@ -491,7 +491,7 @@ void main() {
         );
         expect(form.details, 'Notes');
         expect(form.findSummaryText(samples.oilChange.details), findsOneWidget);
-        expect(harness.repo.createIds, [id, id]);
+        expect(harness.repo.createOperationIds, [id, id]);
 
         await tester.pageBack();
         await tester.pumpAndSettle();
@@ -505,7 +505,7 @@ void main() {
         await harness.pumpLoadedScreen(tester);
         await operations.tapNewOperation();
         await form.enterName('Inspection');
-        final pending = harness.repo.pauseNextCreate();
+        final pending = harness.repo.pauseNextCreateOperation();
 
         await form.saveForm();
         pending.completeError(Exception('Network error'));
@@ -530,7 +530,7 @@ void main() {
         tester,
       ) async {
         final harness = Harness(vehicle: samples.santaFe, service: samples.santaFeOilService);
-        final pending = harness.repo.pauseNextList();
+        final pending = harness.repo.pauseNextListOperations();
         await harness.pumpScreen(tester);
 
         await tester.pumpWidget(const SizedBox());

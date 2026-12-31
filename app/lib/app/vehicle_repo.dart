@@ -2,9 +2,9 @@ import 'package:shared/model.dart';
 import 'package:shared/time.dart';
 
 abstract interface class VehicleRepo {
-  Future<List<VehicleRecord>> list();
+  Future<List<VehicleRecord>> listVehicles();
 
-  Future<void> create({
+  Future<void> createVehicle({
     required String id,
     required String name,
     required CalendarDate manufactureDate,
@@ -12,7 +12,7 @@ abstract interface class VehicleRepo {
     String details = '',
   });
 
-  Future<void> update(
+  Future<void> updateVehicle(
     String id, {
     required String name,
     required CalendarDate manufactureDate,
@@ -20,5 +20,5 @@ abstract interface class VehicleRepo {
     String? details,
   });
 
-  Future<void> delete(String id);
+  Future<void> deleteVehicle(String id);
 }

@@ -31,7 +31,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
   void initState() {
     super.initState();
     _repo = AppDependencies.read(context).scheduleRepo;
-    _model = ListViewModel<ScheduleRecord>(fetch: () => _repo.list(widget.vehicle.id));
+    _model = ListViewModel<ScheduleRecord>(fetch: () => _repo.listSchedules(widget.vehicle.id));
     _model.load();
   }
 
@@ -46,7 +46,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> {
     final actions = _ScheduleActions(
       context: context,
       vehicle: widget.vehicle,
-      delete: _repo.delete,
+      delete: _repo.deleteSchedule,
       reload: _model.load,
     );
     return Scaffold(

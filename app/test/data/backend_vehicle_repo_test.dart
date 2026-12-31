@@ -30,7 +30,7 @@ void main() {
       final repo = BackendVehicleRepo(client, MemoryCache());
 
       await expectLater(
-        repo.create(id: id, name: 'Civic', manufactureDate: CalendarDate(2020), mileageUnit: .mi),
+        repo.createVehicle(id: id, name: 'Civic', manufactureDate: CalendarDate(2020), mileageUnit: .mi),
         throwsA(status == 409 ? isA<CreateConflict>() : isA<RequestFailure>()),
       );
     });

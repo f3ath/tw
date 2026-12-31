@@ -29,13 +29,13 @@ void main() {
     final sample = SampleGarage.generate(today: today);
     await sampleGarageService.create();
 
-    final vehicle = (await vehicles.list()).single;
+    final vehicle = (await vehicles.listVehicles()).single;
     expect(vehicle.name, sample.vehicle.name);
     expect(vehicle.mileageUnit, sample.vehicle.mileageUnit);
     expect(vehicle.manufactureDate, sample.vehicle.manufactureDate);
 
-    final savedSchedules = await schedules.list(vehicle.id);
-    final history = await services.list(vehicle.id);
+    final savedSchedules = await schedules.listSchedules(vehicle.id);
+    final history = await services.listServices(vehicle.id);
     expect(savedSchedules, hasLength(sample.schedules.length));
     expect(history, hasLength(sample.services.length));
     for (final expected in sample.schedules) {
@@ -48,7 +48,7 @@ void main() {
   });
 
   test('refuses to add a sample to a populated garage', () async {
-    await vehicles.create(
+    await vehicles.createVehicle(
       id: 'existing',
       name: 'Civic',
       manufactureDate: CalendarDate(2020),
@@ -56,6 +56,6 @@ void main() {
     );
 
     await expectLater(sampleGarageService.create(), throwsA(isA<CreateConflict>()));
-    expect((await vehicles.list()).single.id, 'existing');
+    expect((await vehicles.listVehicles()).single.id, 'existing');
   });
 }

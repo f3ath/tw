@@ -8,7 +8,7 @@ void main() {
     final vehicles = InMemoryVehicleRepo(initialVehicles: samples.sampleVehicles);
     final schedules = InMemoryScheduleRepo(initialSchedules: samples.sampleSchedules);
     final services = InMemoryServiceRepo(initialServices: samples.sampleServices);
-    final first = schedules.pauseNextList();
+    final first = schedules.pauseNextListSchedules();
 
     final garage = loadGarage(vehicles, schedules, services);
     await Future<void>.delayed(Duration.zero);

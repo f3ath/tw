@@ -1,9 +1,9 @@
 import 'package:shared/model.dart';
 
 abstract interface class ScheduleRepo {
-  Future<List<ScheduleRecord>> list(String vehicleId);
+  Future<List<ScheduleRecord>> listSchedules(String vehicleId);
 
-  Future<void> create(
+  Future<void> createSchedule(
     String vehicleId, {
     required String id,
     required String name,
@@ -12,7 +12,7 @@ abstract interface class ScheduleRepo {
     String details = '',
   });
 
-  Future<void> update(
+  Future<void> updateSchedule(
     String scheduleId, {
     required String name,
     required int? intervalDistance,
@@ -20,5 +20,5 @@ abstract interface class ScheduleRepo {
     required String details,
   });
 
-  Future<void> delete(String scheduleId);
+  Future<void> deleteSchedule(String scheduleId);
 }

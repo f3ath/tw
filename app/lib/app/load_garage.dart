@@ -11,8 +11,8 @@ Future<List<VehicleWithSchedules>> loadGarage(
   ServiceRepo services,
 ) async {
   Future<VehicleWithSchedules> loadVehicle(VehicleRecord vehicle) async {
-    final scheduleRecords = await schedules.list(vehicle.id);
-    final serviceRecords = await services.list(vehicle.id);
+    final scheduleRecords = await schedules.listSchedules(vehicle.id);
+    final serviceRecords = await services.listServices(vehicle.id);
     return (
       vehicle: Vehicle(vehicle, ServiceHistory(serviceRecords.map((it) => Service(it, [])))),
       schedules: List<ScheduleRecord>.unmodifiable(scheduleRecords),
@@ -20,6 +20,6 @@ Future<List<VehicleWithSchedules>> loadGarage(
   }
 
   /// TODO: Replace with compound call
-  final records = await vehicles.list();
+  final records = await vehicles.listVehicles();
   return Future.wait(records.map(loadVehicle), eagerError: true);
 }

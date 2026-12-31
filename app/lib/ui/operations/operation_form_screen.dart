@@ -58,7 +58,7 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
     super.initState();
     _scheduleRepo = AppDependencies.read(context).scheduleRepo;
     _schedules = ListViewModel<ScheduleRecord>(
-      fetch: () => _scheduleRepo.list(widget.vehicleService.vehicle.id),
+      fetch: () => _scheduleRepo.listSchedules(widget.vehicleService.vehicle.id),
     );
     _scheduleLoad = _schedules.load();
   }
@@ -244,18 +244,23 @@ class _OperationFormScreenState extends State<OperationFormScreen> {
     _nameFocus.unfocus();
     final operation = widget.operation;
     if (operation != null) {
-      return _repo.update(operation.id, name: _name, details: _details, scheduleId: _scheduleId);
+      return _repo.updateOperation(
+        operation.id,
+        name: _name,
+        details: _details,
+        scheduleId: _scheduleId,
+      );
     }
     final schedule = _selectedSchedule;
     if (schedule != null) {
-      return _repo.createFromSchedule(
+      return _repo.createOperationFromSchedule(
         widget.vehicleService.service.id,
         id: _draftId,
         scheduleId: schedule.id,
         details: _details,
       );
     }
-    return _repo.create(
+    return _repo.createOperation(
       widget.vehicleService.service.id,
       id: _draftId,
       name: _name,

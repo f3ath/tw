@@ -100,11 +100,11 @@ void main() {
     final auth = createAdapter(client, cache.clear);
 
     await auth.startLogin();
-    expect((await vehicles.list()).single.name, 'Civic');
+    expect((await vehicles.listVehicles()).single.name, 'Civic');
     cache.write('untagged', 'old');
     await auth.logout();
     client.token = 'second-session';
-    expect(await vehicles.list(), isEmpty);
+    expect(await vehicles.listVehicles(), isEmpty);
     expect(await cache.read('untagged', () async => 'fresh'), 'fresh');
   });
 

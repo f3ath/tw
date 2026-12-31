@@ -131,12 +131,12 @@ void main() {
       await form.selectDayAndConfirm('14');
       await form.enterOdometer(' 42 ');
       await form.enterDetails('  Oil change  ');
-      final pending = harness.repo.pauseNextCreate();
+      final pending = harness.repo.pauseNextCreateService();
 
       await form.saveForm();
       await form.saveForm();
 
-      final draftId = harness.repo.createIds.single;
+      final draftId = harness.repo.createServiceIds.single;
       expect(form.saveButton.enabled, isFalse);
       expect(form.odometerEnabled, isFalse);
       expect(form.detailsEnabled, isFalse);
@@ -158,7 +158,7 @@ void main() {
       expect(form.selectedDate, equals(selectedDate));
       expect(harness.repo.services, isEmpty);
 
-      final retry = harness.repo.pauseNextCreate();
+      final retry = harness.repo.pauseNextCreateService();
       await form.saveForm();
       await form.saveForm();
       retry.complete();
@@ -166,7 +166,7 @@ void main() {
 
       expect(findServiceFormScreen, findsNothing);
       final created = harness.repo.services.values.single;
-      expect(harness.repo.createIds, [draftId, draftId]);
+      expect(harness.repo.createServiceIds, [draftId, draftId]);
       expect(created.id, draftId);
       expect(created.odometer, equals(42));
       expect(created.date, equals(selectedDate));
@@ -192,7 +192,7 @@ void main() {
         final form = ServiceFormRobot(tester);
         await harness.pumpForm(tester);
         await form.enterOdometer('0');
-        final pending = harness.repo.pauseNextCreate();
+        final pending = harness.repo.pauseNextCreateService();
         await form.saveForm();
         await expectBackBlocked(tester, findServiceFormScreen);
         expect(find.text('Saving...'), findsOneWidget);
@@ -242,23 +242,23 @@ void main() {
       await form.selectDayAndConfirm('13');
       await form.enterOdometer(' 123456 ');
       await form.enterDetails('   ');
-      final pending = harness.repo.pauseNextUpdate();
+      final pending = harness.repo.pauseNextUpdateService();
 
       await form.saveForm();
-      await form.saveForm(); // validated by updateCalls==1
+      await form.saveForm(); // validated by updateServiceCalls==1
 
       expect(form.saveButton.enabled, isFalse);
       expect(form.dateEnabled, isFalse);
       expect(form.odometerEnabled, isFalse);
       expect(form.detailsEnabled, isFalse);
       expect(harness.repo.services[service.id], same(service));
-      expect(harness.repo.updateCalls, equals(1));
+      expect(harness.repo.updateServiceCalls, equals(1));
       pending.complete();
       await tester.pumpAndSettle();
 
       expect(findServiceFormScreen, findsNothing);
       expect(harness.repo.services, hasLength(2));
-      expect(harness.repo.createIds, isEmpty);
+      expect(harness.repo.createServiceIds, isEmpty);
       final updated = harness.repo.services[service.id]!;
       expect(updated.id, equals(service.id));
       expect(updated.vehicleId, equals(service.vehicleId));
@@ -281,7 +281,7 @@ void main() {
       await form.selectDayAndConfirm('14');
       await form.enterOdometer(' 123456 ');
       await form.enterDetails('  Inspection  ');
-      final pending = harness.repo.pauseNextUpdate();
+      final pending = harness.repo.pauseNextUpdateService();
 
       await form.saveForm();
       pending.completeError(Exception('Network error'));

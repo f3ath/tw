@@ -50,8 +50,8 @@ void main() {
 
         await expectLater(
           linked
-              ? repo.createFromSchedule(serviceId, id: id, scheduleId: scheduleId)
-              : repo.create(serviceId, id: id, name: 'Inspection'),
+              ? repo.createOperationFromSchedule(serviceId, id: id, scheduleId: scheduleId)
+              : repo.createOperation(serviceId, id: id, name: 'Inspection'),
           throwsA(status == 409 ? isA<CreateConflict>() : isA<RequestFailure>()),
         );
       });

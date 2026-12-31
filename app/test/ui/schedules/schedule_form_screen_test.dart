@@ -43,7 +43,7 @@ void main() {
             months: scenario.months,
             details: '',
           );
-          final pending = harness.repo.pauseNextUpdate();
+          final pending = harness.repo.pauseNextUpdateSchedule();
 
           await form.saveForm();
 
@@ -55,7 +55,7 @@ void main() {
           expect(findScheduleFormScreen, findsNothing);
           final updated = harness.repo.schedules[samples.oilChange.id]!;
           expect(harness.repo.schedules, hasLength(2));
-          expect(harness.repo.createIds, isEmpty);
+          expect(harness.repo.createScheduleIds, isEmpty);
           expect(updated.id, equals(samples.oilChange.id));
           expect(updated.vehicleId, equals(samples.santaFe.id));
           expect(updated.name, equals('Updated inspection'));
@@ -82,7 +82,7 @@ void main() {
           months: '9',
           details: 'Updated details',
         );
-        final pending = harness.repo.pauseNextUpdate();
+        final pending = harness.repo.pauseNextUpdateSchedule();
         await form.saveForm();
         expect(form.saveButton.enabled, isFalse);
         await form.saveForm();
@@ -148,7 +148,7 @@ void main() {
             details: '  Check brakes  ',
           );
 
-          final pending = harness.repo.pauseNextCreate();
+          final pending = harness.repo.pauseNextCreateSchedule();
           await form.saveForm();
           expect(form.saveButton.enabled, isFalse);
           expect(findScheduleFormScreen, findsOneWidget);
@@ -247,12 +247,12 @@ void main() {
         await harness.pumpForm(tester);
 
         await form.fill(name: 'Inspection', distance: '7500', months: '6', details: 'Check brakes');
-        final pending = harness.repo.pauseNextCreate();
+        final pending = harness.repo.pauseNextCreateSchedule();
         await form.saveForm();
-        final draftId = harness.repo.createIds.single;
+        final draftId = harness.repo.createScheduleIds.single;
         expect(form.saveButton.enabled, isFalse);
         await form.saveForm();
-        expect(harness.repo.createIds, [draftId]);
+        expect(harness.repo.createScheduleIds, [draftId]);
 
         pending.completeError(Exception('Network error'));
         await tester.pumpAndSettle();
@@ -269,7 +269,7 @@ void main() {
         await form.saveForm(pump: .settle);
 
         expect(findScheduleFormScreen, findsNothing);
-        expect(harness.repo.createIds, [draftId, draftId]);
+        expect(harness.repo.createScheduleIds, [draftId, draftId]);
         expect(harness.repo.schedules.keys, [draftId]);
       });
     });

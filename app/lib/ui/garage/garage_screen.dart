@@ -92,7 +92,7 @@ class _GarageScreenState extends State<GarageScreen> {
       context: context,
       now: widget.now,
       reload: _model.load,
-      delete: _repo.delete,
+      delete: _repo.deleteVehicle,
     );
     return Scaffold(
       appBar: AppBar(

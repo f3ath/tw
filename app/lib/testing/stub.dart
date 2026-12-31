@@ -27,32 +27,32 @@ class InMemoryAuthService({required final InMemoryUserRepo _userRepo}) implement
 
 class InMemoryVehicleRepo({Iterable<VehicleRecord> initialVehicles = const []}) implements VehicleRepo {
   final vehicles = <String, VehicleRecord>{for (final vehicle in initialVehicles) vehicle.id: vehicle};
-  final createIds = <String>[];
-  var listCalls = 0;
+  final createVehicleIds = <String>[];
+  var listVehiclesCalls = 0;
 
-  final _listGate = RequestGate();
-  final _createGate = RequestGate();
-  final _updateGate = RequestGate();
-  final _deleteGate = RequestGate();
+  final _listVehiclesGate = RequestGate();
+  final _createVehicleGate = RequestGate();
+  final _updateVehicleGate = RequestGate();
+  final _deleteVehicleGate = RequestGate();
 
-  Completer<void> pauseNextList() => _listGate.pause();
+  Completer<void> pauseNextListVehicles() => _listVehiclesGate.pause();
 
-  Completer<void> pauseNextCreate() => _createGate.pause();
+  Completer<void> pauseNextCreateVehicle() => _createVehicleGate.pause();
 
-  Completer<void> pauseNextUpdate() => _updateGate.pause();
+  Completer<void> pauseNextUpdateVehicle() => _updateVehicleGate.pause();
 
-  Completer<void> pauseNextDelete() => _deleteGate.pause();
+  Completer<void> pauseNextDeleteVehicle() => _deleteVehicleGate.pause();
 
   @override
-  Future<void> create({
+  Future<void> createVehicle({
     required String id,
     required String name,
     required CalendarDate manufactureDate,
     required MileageUnit mileageUnit,
     String details = '',
   }) async {
-    createIds.add(id);
-    await _createGate.wait();
+    createVehicleIds.add(id);
+    await _createVehicleGate.wait();
     if (vehicles.containsKey(id)) throw const CreateConflict();
     vehicles[id] = VehicleRecord(
       id,
@@ -64,21 +64,21 @@ class InMemoryVehicleRepo({Iterable<VehicleRecord> initialVehicles = const []}) 
   }
 
   @override
-  Future<List<VehicleRecord>> list() async {
-    listCalls++;
-    await _listGate.wait();
+  Future<List<VehicleRecord>> listVehicles() async {
+    listVehiclesCalls++;
+    await _listVehiclesGate.wait();
     return vehicles.values.toList();
   }
 
   @override
-  Future<void> update(
+  Future<void> updateVehicle(
     String id, {
     required String name,
     required CalendarDate manufactureDate,
     MileageUnit? mileageUnit,
     String? details,
   }) async {
-    await _updateGate.wait();
+    await _updateVehicleGate.wait();
     final existing = vehicles[id];
     if (existing == null) {
       throw StateError('Vehicle not found');
@@ -93,8 +93,8 @@ class InMemoryVehicleRepo({Iterable<VehicleRecord> initialVehicles = const []}) 
   }
 
   @override
-  Future<void> delete(String id) async {
-    await _deleteGate.wait();
+  Future<void> deleteVehicle(String id) async {
+    await _deleteVehicleGate.wait();
     if (vehicles.remove(id) == null) throw StateError('Invalid id');
   }
 }
@@ -104,30 +104,30 @@ class InMemoryScheduleRepo({Iterable<ScheduleRecord> initialSchedules = const []
   final schedules = <String, ScheduleRecord>{
     for (final schedule in initialSchedules) schedule.id: schedule,
   };
-  final createIds = <String>[];
-  var listCalls = 0;
-  final _listGate = RequestGate();
-  final _createGate = RequestGate();
-  final _updateGate = RequestGate();
-  final _deleteGate = RequestGate();
+  final createScheduleIds = <String>[];
+  var listSchedulesCalls = 0;
+  final _listSchedulesGate = RequestGate();
+  final _createScheduleGate = RequestGate();
+  final _updateScheduleGate = RequestGate();
+  final _deleteScheduleGate = RequestGate();
 
-  Completer<void> pauseNextList() => _listGate.pause();
+  Completer<void> pauseNextListSchedules() => _listSchedulesGate.pause();
 
-  Completer<void> pauseNextCreate() => _createGate.pause();
+  Completer<void> pauseNextCreateSchedule() => _createScheduleGate.pause();
 
-  Completer<void> pauseNextUpdate() => _updateGate.pause();
+  Completer<void> pauseNextUpdateSchedule() => _updateScheduleGate.pause();
 
-  Completer<void> pauseNextDelete() => _deleteGate.pause();
+  Completer<void> pauseNextDeleteSchedule() => _deleteScheduleGate.pause();
 
   @override
-  Future<List<ScheduleRecord>> list(String vehicleId) async {
-    listCalls++;
-    await _listGate.wait();
+  Future<List<ScheduleRecord>> listSchedules(String vehicleId) async {
+    listSchedulesCalls++;
+    await _listSchedulesGate.wait();
     return schedules.values.where((schedule) => schedule.vehicleId == vehicleId).toList();
   }
 
   @override
-  Future<void> create(
+  Future<void> createSchedule(
     String vehicleId, {
     required String id,
     required String name,
@@ -135,8 +135,8 @@ class InMemoryScheduleRepo({Iterable<ScheduleRecord> initialSchedules = const []
     int? intervalMonths,
     String details = '',
   }) async {
-    createIds.add(id);
-    await _createGate.wait();
+    createScheduleIds.add(id);
+    await _createScheduleGate.wait();
     if (schedules.containsKey(id)) throw const CreateConflict();
     schedules[id] = ScheduleRecord(
       id: id,
@@ -149,14 +149,14 @@ class InMemoryScheduleRepo({Iterable<ScheduleRecord> initialSchedules = const []
   }
 
   @override
-  Future<void> update(
+  Future<void> updateSchedule(
     String scheduleId, {
     required String name,
     required int? intervalDistance,
     required int? intervalMonths,
     required String details,
   }) async {
-    await _updateGate.wait();
+    await _updateScheduleGate.wait();
     final original = schedules[scheduleId];
     if (original == null) throw StateError('Schedule not found');
     schedules[scheduleId] = ScheduleRecord(
@@ -171,36 +171,36 @@ class InMemoryScheduleRepo({Iterable<ScheduleRecord> initialSchedules = const []
   }
 
   @override
-  Future<void> delete(String scheduleId) async {
-    await _deleteGate.wait();
+  Future<void> deleteSchedule(String scheduleId) async {
+    await _deleteScheduleGate.wait();
     if (schedules.remove(scheduleId) == null) throw StateError('Schedule not found');
   }
 }
 
 class InMemoryServiceRepo({Iterable<ServiceRecord> initialServices = const []}) implements ServiceRepo {
   final services = <String, ServiceRecord>{for (final service in initialServices) service.id: service};
-  final createIds = <String>[];
+  final createServiceIds = <String>[];
   Map<String, OperationRecord>? _operations;
-  var listCalls = 0;
-  var updateCalls = 0;
-  var deleteCalls = 0;
-  final _listGate = RequestGate();
-  final _createGate = RequestGate();
-  final _updateGate = RequestGate();
-  final _deleteGate = RequestGate();
+  var listServicesCalls = 0;
+  var updateServiceCalls = 0;
+  var deleteServiceCalls = 0;
+  final _listServicesGate = RequestGate();
+  final _createServiceGate = RequestGate();
+  final _updateServiceGate = RequestGate();
+  final _deleteServiceGate = RequestGate();
 
-  Completer<void> pauseNextList() => _listGate.pause();
+  Completer<void> pauseNextListServices() => _listServicesGate.pause();
 
-  Completer<void> pauseNextCreate() => _createGate.pause();
+  Completer<void> pauseNextCreateService() => _createServiceGate.pause();
 
-  Completer<void> pauseNextUpdate() => _updateGate.pause();
+  Completer<void> pauseNextUpdateService() => _updateServiceGate.pause();
 
-  Completer<void> pauseNextDelete() => _deleteGate.pause();
+  Completer<void> pauseNextDeleteService() => _deleteServiceGate.pause();
 
   @override
-  Future<List<ServiceRecord>> list(String vehicleId) async {
-    listCalls++;
-    await _listGate.wait();
+  Future<List<ServiceRecord>> listServices(String vehicleId) async {
+    listServicesCalls++;
+    await _listServicesGate.wait();
     final vehicleServices = services.values.where((service) => service.vehicleId == vehicleId);
     final operations = _operations;
     if (operations == null) return vehicleServices.toList();
@@ -224,22 +224,22 @@ class InMemoryServiceRepo({Iterable<ServiceRecord> initialServices = const []}) 
   }
 
   @override
-  Future<void> delete(String serviceId) async {
-    deleteCalls++;
-    await _deleteGate.wait();
+  Future<void> deleteService(String serviceId) async {
+    deleteServiceCalls++;
+    await _deleteServiceGate.wait();
     if (services.remove(serviceId) == null) throw StateError('Service not found');
   }
 
   @override
-  Future<ServiceRecord> create(
+  Future<ServiceRecord> createService(
     String vehicleId, {
     required String id,
     required CalendarDate date,
     required int odometer,
     String details = '',
   }) async {
-    createIds.add(id);
-    await _createGate.wait();
+    createServiceIds.add(id);
+    await _createServiceGate.wait();
     if (services.containsKey(id)) throw const CreateConflict();
     final service = ServiceRecord(
       id,
@@ -253,14 +253,14 @@ class InMemoryServiceRepo({Iterable<ServiceRecord> initialServices = const []}) 
   }
 
   @override
-  Future<void> update(
+  Future<void> updateService(
     String serviceId, {
     required CalendarDate date,
     required int odometer,
     required String details,
   }) async {
-    updateCalls++;
-    await _updateGate.wait();
+    updateServiceCalls++;
+    await _updateServiceGate.wait();
     final original = services[serviceId];
     if (original == null) throw StateError('Service not found');
     services[serviceId] = ServiceRecord(
@@ -288,49 +288,49 @@ class InMemoryOperationRepo({
   final operations = <String, OperationRecord>{
     for (final operation in initialOperations) operation.id: operation,
   };
-  final createIds = <String>[];
-  var listCalls = 0;
-  final _listGate = RequestGate();
-  final _createGate = RequestGate();
-  final _updateGate = RequestGate();
-  final _deleteGate = RequestGate();
+  final createOperationIds = <String>[];
+  var listOperationsCalls = 0;
+  final _listOperationsGate = RequestGate();
+  final _createOperationGate = RequestGate();
+  final _updateOperationGate = RequestGate();
+  final _deleteOperationGate = RequestGate();
 
-  Completer<void> pauseNextList() => _listGate.pause();
+  Completer<void> pauseNextListOperations() => _listOperationsGate.pause();
 
-  Completer<void> pauseNextCreate() => _createGate.pause();
+  Completer<void> pauseNextCreateOperation() => _createOperationGate.pause();
 
-  Completer<void> pauseNextUpdate() => _updateGate.pause();
+  Completer<void> pauseNextUpdateOperation() => _updateOperationGate.pause();
 
-  Completer<void> pauseNextDelete() => _deleteGate.pause();
+  Completer<void> pauseNextDeleteOperation() => _deleteOperationGate.pause();
 
   @override
-  Future<List<OperationRecord>> list(String serviceId) async {
-    listCalls++;
-    await _listGate.wait();
+  Future<List<OperationRecord>> listOperations(String serviceId) async {
+    listOperationsCalls++;
+    await _listOperationsGate.wait();
     return operations.values.where((operation) => operation.serviceId == serviceId).toList();
   }
 
   @override
-  Future<void> create(
+  Future<void> createOperation(
     String serviceId, {
     required String id,
     required String name,
     String details = '',
   }) async {
-    createIds.add(id);
-    await _createGate.wait();
+    createOperationIds.add(id);
+    await _createOperationGate.wait();
     _addOperation(serviceId, id: id, name: name, details: details);
   }
 
   @override
-  Future<void> createFromSchedule(
+  Future<void> createOperationFromSchedule(
     String serviceId, {
     required String id,
     required String scheduleId,
     String details = '',
   }) async {
-    createIds.add(id);
-    await _createGate.wait();
+    createOperationIds.add(id);
+    await _createOperationGate.wait();
     final service = _serviceRepo.services[serviceId];
     if (service == null) throw Exception('Service not found');
     final schedule = _scheduleRepo.schedules[scheduleId];
@@ -357,13 +357,13 @@ class InMemoryOperationRepo({
   }
 
   @override
-  Future<void> update(
+  Future<void> updateOperation(
     String operationId, {
     required String name,
     required String details,
     required String? scheduleId,
   }) async {
-    await _updateGate.wait();
+    await _updateOperationGate.wait();
     final original = operations[operationId];
     if (original == null) throw Exception('Operation not found');
     if (scheduleId != null) {
@@ -394,8 +394,8 @@ class InMemoryOperationRepo({
   }
 
   @override
-  Future<void> delete(String operationId) async {
-    await _deleteGate.wait();
+  Future<void> deleteOperation(String operationId) async {
+    await _deleteOperationGate.wait();
     if (operations.remove(operationId) == null) throw Exception('Operation not found');
   }
 

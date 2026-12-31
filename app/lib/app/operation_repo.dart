@@ -1,25 +1,25 @@
 import 'package:shared/model.dart';
 
 abstract interface class OperationRepo {
-  Future<List<OperationRecord>> list(String serviceId);
+  Future<List<OperationRecord>> listOperations(String serviceId);
 
-  Future<void> create(
+  Future<void> createOperation(
     String serviceId, {
     required String id,
     required String name,
     String details = '',
   });
 
-  Future<void> update(
+  Future<void> updateOperation(
     String operationId, {
     required String name,
     required String details,
     required String? scheduleId,
   });
 
-  Future<void> delete(String operationId);
+  Future<void> deleteOperation(String operationId);
 
-  Future<void> createFromSchedule(
+  Future<void> createOperationFromSchedule(
     String serviceId, {
     required String id,
     required String scheduleId,

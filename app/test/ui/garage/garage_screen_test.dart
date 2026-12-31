@@ -132,7 +132,7 @@ void main() {
     group('Loading', () {
       testWidgets('shows an empty state when no vehicles exist', (WidgetTester tester) async {
         final harness = Harness(initialVehicles: []);
-        final completer = harness.repo.pauseNextList();
+        final completer = harness.repo.pauseNextListVehicles();
         await harness.pumpScreen(tester);
 
         expect(find.byKey(GarageScreen.loadingIndicatorKey), findsOne);
@@ -146,7 +146,7 @@ void main() {
 
       testWidgets('waits for schedules before showing the vehicles', (tester) async {
         final harness = Harness();
-        final completer = harness.scheduleRepo.pauseNextList();
+        final completer = harness.scheduleRepo.pauseNextListSchedules();
         await harness.pumpScreen(tester);
         await tester.pump();
 
@@ -164,7 +164,7 @@ void main() {
         tester,
       ) async {
         final harness = Harness();
-        final pending = harness.scheduleRepo.pauseNextList();
+        final pending = harness.scheduleRepo.pauseNextListSchedules();
         await harness.pumpScreen(tester);
         await tester.pump();
         pending.completeError(Exception('Schedule request failed'));
@@ -184,7 +184,7 @@ void main() {
 
       testWidgets('failed loading can be retried', (WidgetTester tester) async {
         final harness = Harness();
-        var completer = harness.repo.pauseNextList();
+        var completer = harness.repo.pauseNextListVehicles();
         await harness.pumpScreen(tester);
 
         expect(find.byKey(GarageScreen.loadingIndicatorKey), findsOne);
@@ -197,7 +197,7 @@ void main() {
         expect(find.byKey(GarageScreen.loadingIndicatorKey), findsNothing);
         expect(find.byKey(GarageScreen.emptyTextKey), findsNothing);
 
-        completer = harness.repo.pauseNextList();
+        completer = harness.repo.pauseNextListVehicles();
         await GarageRobot(tester).tapRetry();
 
         expect(find.byKey(GarageScreen.loadingIndicatorKey), findsOne);
@@ -214,7 +214,7 @@ void main() {
         final harness = Harness();
         await harness.pumpLoadedScreen(tester, userName: 'First');
 
-        expect(harness.repo.listCalls, equals(1));
+        expect(harness.repo.listVehiclesCalls, equals(1));
         expect(find.byKey(GarageScreen.loadingIndicatorKey), findsNothing);
         expect(find.byKey(GarageScreen.emptyTextKey), findsNothing);
         expectVehiclesVisible([samples.santaFe, samples.fourRunner]);
@@ -224,7 +224,7 @@ void main() {
         expect(find.byKey(GarageScreen.loadingIndicatorKey), findsNothing);
         expect(find.byKey(GarageScreen.emptyTextKey), findsNothing);
         expectVehiclesVisible([samples.santaFe, samples.fourRunner]);
-        expect(harness.repo.listCalls, equals(1));
+        expect(harness.repo.listVehiclesCalls, equals(1));
       });
     });
 
@@ -241,7 +241,7 @@ void main() {
 
         expect(findVehicleFormScreen, findsNothing);
         expectVehiclesVisible([samples.santaFe]);
-        expect(harness.repo.createIds, isEmpty);
+        expect(harness.repo.createVehicleIds, isEmpty);
       });
 
       testWidgets('saving a new vehicle refreshes the garage', (WidgetTester tester) async {
@@ -273,10 +273,10 @@ void main() {
         final form = VehicleFormRobot(tester);
         await form.enterName('New Car');
         await form.selectDayAndConfirm('2');
-        final pending = harness.repo.pauseNextCreate();
+        final pending = harness.repo.pauseNextCreateVehicle();
         await form.saveForm();
 
-        final id = harness.repo.createIds.single;
+        final id = harness.repo.createVehicleIds.single;
         final saved = VehicleRecord(
           id,
           name: 'New Car',
@@ -297,7 +297,7 @@ void main() {
         );
         expect(form.name, 'New Car');
         expect(form.saveButton.enabled, isTrue);
-        expect(harness.repo.createIds, [id, id]);
+        expect(harness.repo.createVehicleIds, [id, id]);
 
         await tester.pageBack();
         await tester.pumpAndSettle();
@@ -383,7 +383,7 @@ void main() {
         await GarageRobot(tester).tapVehicleMenuServices(service.vehicleId);
         final services = ServiceRobot(tester);
         await services.tapServiceMenuDelete(service.id);
-        final deletion = harness.serviceRepo.pauseNextDelete();
+        final deletion = harness.serviceRepo.pauseNextDeleteService();
         await services.confirmServiceDeletion(pump: .frame);
 
         await tester.binding.handlePopRoute();
@@ -391,7 +391,7 @@ void main() {
         expect(services.findDeleteConfirmation, findsOneWidget);
         expect(findGarageScreen, findsNothing);
 
-        final reload = harness.serviceRepo.pauseNextList();
+        final reload = harness.serviceRepo.pauseNextListServices();
         deletion.complete();
         // Finish the dialog transition without settling the pending list spinner.
         await tester.pump();
@@ -484,7 +484,7 @@ void main() {
           for (final other in samples.sampleServices.where((s) => s.vehicleId != vehicle.id)) {
             expect(services.findServiceCard(other.id), findsNothing);
           }
-          await harness.repo.update(
+          await harness.repo.updateVehicle(
             vehicle.id,
             name: 'Renamed vehicle',
             manufactureDate: vehicle.manufactureDate,
@@ -584,7 +584,7 @@ void main() {
         await harness.pumpLoadedScreen(tester);
         await garage.tapVehicleNewService(samples.fourRunner.id);
         await form.enterOdometer('42');
-        final pending = harness.serviceRepo.pauseNextCreate();
+        final pending = harness.serviceRepo.pauseNextCreateService();
 
         await form.saveForm();
 
@@ -615,10 +615,10 @@ void main() {
       await harness.pumpLoadedScreen(tester);
       await GarageRobot(tester).tapVehicleNewService(vehicle.id);
       await form.enterOdometer('42');
-      final pending = harness.serviceRepo.pauseNextCreate();
+      final pending = harness.serviceRepo.pauseNextCreateService();
       await form.saveForm();
 
-      final id = harness.serviceRepo.createIds.single;
+      final id = harness.serviceRepo.createServiceIds.single;
       harness.serviceRepo.services[id] = ServiceRecord(
         id,
         vehicleId: vehicle.id,
@@ -632,9 +632,9 @@ void main() {
 
       expect(findServiceFormScreen, findsOneWidget);
       expect(findOperationScreen, findsNothing);
-      expect(harness.serviceRepo.createIds, [id, id]);
+      expect(harness.serviceRepo.createServiceIds, [id, id]);
 
-      final retry = harness.serviceRepo.pauseNextCreate();
+      final retry = harness.serviceRepo.pauseNextCreateService();
       await form.saveForm();
       await tester.tap(find.text('View history'));
       await tester.pumpAndSettle();
@@ -704,7 +704,7 @@ void main() {
         final garage = GarageRobot(tester);
         final harness = Harness();
         final vehicle = harness.repo.vehicles.values.first;
-        final completer = harness.repo.pauseNextDelete();
+        final completer = harness.repo.pauseNextDeleteVehicle();
         await harness.pumpScreen(tester);
         await tester.pumpAndSettle();
         await garage.tapVehicleMenuDelete(vehicle.id);

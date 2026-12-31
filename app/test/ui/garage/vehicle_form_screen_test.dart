@@ -128,12 +128,12 @@ void main() {
         await form.enterName('   Ford T');
         await form.selectDayAndConfirm('13');
         await form.selectMileageUnit('km');
-        final pending = harness.repo.pauseNextCreate();
+        final pending = harness.repo.pauseNextCreateVehicle();
 
         await form.saveForm();
 
         await expectBackBlocked(tester, findVehicleFormScreen);
-        final draftId = harness.repo.createIds.single;
+        final draftId = harness.repo.createVehicleIds.single;
         expect(form.nameError, isNull);
         expect(form.dateError, isNull);
         expect(form.saveButton.enabled, isFalse);
@@ -149,7 +149,7 @@ void main() {
         await tester.pump();
         expect(form.findDatePickerDialog, findsNothing);
         await form.saveForm();
-        expect(harness.repo.createIds, [draftId]);
+        expect(harness.repo.createVehicleIds, [draftId]);
 
         pending.completeError(Exception('Network error'));
         await tester.pumpAndSettle();
@@ -171,7 +171,7 @@ void main() {
 
         expect(findVehicleFormScreen, findsNothing);
         expect(harness.repo.vehicles.values.single.name, equals('Ford T'));
-        expect(harness.repo.createIds, [draftId, draftId]);
+        expect(harness.repo.createVehicleIds, [draftId, draftId]);
         expect(harness.repo.vehicles.keys.single, draftId);
       });
     });
@@ -221,7 +221,7 @@ void main() {
         await form.enterName('  Updated car  ');
         await form.selectMileageUnit('mi');
         await form.selectDayAndConfirm('13');
-        final pending = harness.repo.pauseNextUpdate();
+        final pending = harness.repo.pauseNextUpdateVehicle();
 
         await form.saveForm();
         expect(form.saveButton.enabled, isFalse);
@@ -231,7 +231,7 @@ void main() {
 
         expect(findVehicleFormScreen, findsNothing);
         expect(harness.repo.vehicles, hasLength(2));
-        expect(harness.repo.createIds, isEmpty);
+        expect(harness.repo.createVehicleIds, isEmpty);
         final updated = harness.repo.vehicles[vehicle.id]!;
         expect(updated.id, equals(vehicle.id));
         expect(updated.name, equals('Updated car'));
@@ -247,7 +247,7 @@ void main() {
         await harness.pumpForm(tester);
         await form.enterName('Updated car');
         await form.selectDayAndConfirm('13');
-        final pending = harness.repo.pauseNextUpdate();
+        final pending = harness.repo.pauseNextUpdateVehicle();
         await form.saveForm();
         expect(form.saveButton.enabled, isFalse);
 

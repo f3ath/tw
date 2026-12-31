@@ -6,10 +6,10 @@ import 'package:shared/model.dart';
 
 class BackendScheduleRepo(final TwApiClient _client) implements ScheduleRepo {
   @override
-  Future<List<ScheduleRecord>> list(String vehicleId) => _client.listSchedules(vehicleId);
+  Future<List<ScheduleRecord>> listSchedules(String vehicleId) => _client.listSchedules(vehicleId);
 
   @override
-  Future<void> create(
+  Future<void> createSchedule(
     String vehicleId, {
     required String id,
     required String name,
@@ -33,7 +33,7 @@ class BackendScheduleRepo(final TwApiClient _client) implements ScheduleRepo {
   }
 
   @override
-  Future<void> update(
+  Future<void> updateSchedule(
     String scheduleId, {
     required String name,
     required int? intervalDistance,
@@ -50,5 +50,5 @@ class BackendScheduleRepo(final TwApiClient _client) implements ScheduleRepo {
   }
 
   @override
-  Future<void> delete(String scheduleId) => _client.deleteSchedule(scheduleId);
+  Future<void> deleteSchedule(String scheduleId) => _client.deleteSchedule(scheduleId);
 }

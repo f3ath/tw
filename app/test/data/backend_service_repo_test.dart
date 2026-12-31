@@ -44,7 +44,7 @@ void main() {
       final repo = BackendServiceRepo(client);
 
       await expectLater(
-        repo.create(vehicleId, id: id, date: CalendarDate(2026), odometer: 42),
+        repo.createService(vehicleId, id: id, date: CalendarDate(2026), odometer: 42),
         throwsA(status == 409 ? isA<CreateConflict>() : isA<RequestFailure>()),
       );
     });

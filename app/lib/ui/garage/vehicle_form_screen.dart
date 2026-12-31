@@ -134,7 +134,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
   Future<void> _persistVehicle() async {
     final vehicle = widget.vehicle;
     if (vehicle != null) {
-      await _repo.update(
+      await _repo.updateVehicle(
         vehicle.id,
         name: _name,
         details: _details,
@@ -142,7 +142,7 @@ class _VehicleFormScreenState extends State<VehicleFormScreen> {
         mileageUnit: _mileageUnit,
       );
     } else {
-      await _repo.create(
+      await _repo.createVehicle(
         id: _draftId,
         name: _name,
         details: _details,

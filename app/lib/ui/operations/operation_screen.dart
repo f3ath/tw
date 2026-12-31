@@ -36,7 +36,9 @@ class _OperationScreenState extends State<OperationScreen> {
   void initState() {
     super.initState();
     _repo = AppDependencies.read(context).operationRepo;
-    _model = ListViewModel<OperationRecord>(fetch: () => _repo.list(widget.vehicleService.service.id));
+    _model = ListViewModel<OperationRecord>(
+      fetch: () => _repo.listOperations(widget.vehicleService.service.id),
+    );
     _model.load();
   }
 
@@ -109,7 +111,7 @@ class _OperationScreenState extends State<OperationScreen> {
     context: context,
     title: 'Delete operation?',
     message: 'Delete "${operation.name}"? This cannot be undone.',
-    delete: () => _repo.delete(operation.id),
+    delete: () => _repo.deleteOperation(operation.id),
     refresh: _model.load,
     errorSnackBarKey: OperationScreen.deleteErrorSnackBarKey,
   );

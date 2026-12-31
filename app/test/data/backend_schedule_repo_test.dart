@@ -43,7 +43,7 @@ void main() {
       final repo = BackendScheduleRepo(client);
 
       await expectLater(
-        repo.create(vehicleId, id: id, name: 'Inspection', intervalMonths: 6),
+        repo.createSchedule(vehicleId, id: id, name: 'Inspection', intervalMonths: 6),
         throwsA(status == 409 ? isA<CreateConflict>() : isA<RequestFailure>()),
       );
     });
